@@ -137,9 +137,11 @@
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = e => padKeys.delete(e.pointerId);
   }
   const pad = document.querySelector('#pad');
-  pad.onselectstart = pad.oncontextmenu = e => e.preventDefault();
+  // addEventListener, not onselectstart: WebKit does not expose that handler property on elements.
+  for (const type of ['selectstart','contextmenu']) pad.addEventListener(type, e => e.preventDefault());
   // Last resort: if a long press still starts a text selection, the release may never arrive.
-  // Drop the pad press and the selection; other selections (e.g. the debug panel) are left alone.
+  // While a pad button is held, any new selection (even outside the pad) is cleared and the pad
+  // press dropped. With no pad button held, selections such as the debug panel's are left alone.
   document.addEventListener('selectionchange', () => {
     const selection = getSelection();
     if (!padKeys.size || !selection || selection.isCollapsed) return;
