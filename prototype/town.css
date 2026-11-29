@@ -10,7 +10,7 @@ header { top: 14px; left: 14px; display: flex; align-items: center; gap: 16px; p
 h1 { margin: 0; font: bold 19px/1.25 Georgia, serif; letter-spacing: .06em }
 .modes { display: flex; gap: 2px }
 button, select { color: inherit; font: inherit; cursor: pointer }
-button { touch-action: manipulation; user-select: none }
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none }
 .modes button { min-height: 38px; padding: 4px 12px; border: 0; border-radius: 5px; background: transparent }
 .modes button[aria-pressed=true] { background: #f4e1b6; color: #25372f }
 button:focus-visible, select:focus-visible { outline: 2px solid #ecad4f; outline-offset: 2px }
@@ -19,6 +19,9 @@ nav select { padding: 8px; min-height: 44px }
 footer { bottom: 14px; left: 14px; padding: 8px 14px; display: grid }
 footer span { font-size: 12px }
 #pad, #touch-help { display: none }
+/* iOS Safari reads only the prefixed user-select; a long press would otherwise select the arrow
+   glyph, open the magnifier and swallow the release, leaving the walk running. */
+#pad, #pad button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
 #pad button { touch-action: none; height: 44px }
 #pad button:active { background: #715e43 }
 @media(max-width:760px), (pointer:coarse) {

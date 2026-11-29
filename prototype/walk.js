@@ -48,10 +48,14 @@
     return Math.min(maxFov, 2*THREE.MathUtils.radToDeg(Math.atan(half)));
   }
 
-  function clearInput() {
+  function releasePad() {
     for (const [id,btn] of padKeys) if (btn.hasPointerCapture(id)) btn.releasePointerCapture(id);
+    padKeys.clear();
+  }
+  function clearInput() {
+    releasePad();
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
-    keys.clear(); padKeys.clear(); pointers.clear();
+    keys.clear(); pointers.clear();
   }
   function size() {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -129,8 +133,18 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput() });
   for (const b of document.querySelectorAll('[data-key]')) {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); padKeys.set(e.pointerId,b) };
-    b.onlostpointercapture = e => padKeys.delete(e.pointerId);
+    // Any one of these ends the press, so a browser that skips one cannot leave the walk running.
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = e => padKeys.delete(e.pointerId);
   }
+  const pad = document.querySelector('#pad');
+  pad.onselectstart = pad.oncontextmenu = e => e.preventDefault();
+  // Last resort: if a long press still starts a text selection, the release may never arrive.
+  // Drop the pad press and the selection; other selections (e.g. the debug panel) are left alone.
+  document.addEventListener('selectionchange', () => {
+    const selection = getSelection();
+    if (!padKeys.size || !selection || selection.isCollapsed) return;
+    releasePad(); selection.removeAllRanges();
+  });
   canvas.oncontextmenu = e => e.preventDefault();
   canvas.onwheel = e => {
     if (!isOverview()) return;
