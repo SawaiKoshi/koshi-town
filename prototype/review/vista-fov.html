@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橋の眺めの画角（#13 候補の比較） ｜ 川辺の制作街</title>
+<style>
+  * { box-sizing: border-box }
+  body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.55 system-ui,sans-serif }
+  header, .options, .open { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem }
+  header { justify-content: space-between; margin-bottom: .6rem }
+  h1, h2 { font-family: Georgia,serif; line-height: 1.3 }
+  h1 { margin: 0; font-size: 1.55rem }
+  h2 { margin: 1.6rem 0 .4rem; font-size: 1.18rem }
+  p { margin: .3rem 0 .6rem; max-width: 76ch }
+  a, input { accent-color: #325642; color: #325642 }
+  .open a { padding: .35rem .8rem; border: 1px solid #32564266; border-radius: 6px; text-decoration: none; background: #fffaf0 }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start }
+  .pair { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  figure { margin: 0 } figcaption { margin-bottom: .35rem; font-size: .86rem }
+  figcaption b { font-size: .95rem }
+  img { width: 100%; height: auto; display: block; border-radius: 5px }
+  ul { margin: .2rem 0 .4rem; padding-left: 1.2rem; font-size: .9rem; max-width: 84ch }
+  .scroll { overflow-x: auto }
+  table { border-collapse: collapse; font-size: .86rem; margin: .4rem 0 }
+  th, td { border-bottom: 1px solid #d9d0bf; padding: .28rem .6rem; text-align: right; white-space: nowrap }
+  th:first-child, td:first-child { text-align: left }
+  tr.group th { text-align: left; background: #efe6d3; font-family: Georgia,serif }
+  .ng { color: #a3341f }
+  .note { font-size: .86rem; color: #5a5f57 }
+  [hidden] { display: none }
+  @media(max-width:760px){
+    body{padding:12px 16px}
+    .grid{grid-template-columns:1fr 1fr}
+    .pair{grid-template-columns:1fr}
+  }
+</style>
+<header><h1>橋の眺めの画角（#13 候補の比較）</h1>
+  <div class="open">
+    <a data-try="now" href="walk.html?debug=1#fov-now">今</a>
+    <a data-try="a" href="walk.html?debug=1#fov-a">案A</a>
+    <a data-try="b" href="walk.html?debug=1#fov-b">案B</a>
+    <a data-try="c" href="walk.html?debug=1#fov-c">案C</a>
+  </div>
+</header>
+<p>iPhone 16 の Safari（縦 393×635）で、橋の眺めが引き伸ばされて見え、少し画面酔いする問題（#13）の候補です。今の縦長の構図は、どの窓でも画角84°を下限にし、さらに画面を下へ22.9%ずらしているため、画面の下端が光軸から52.7°離れ、強く伸びていました。3案は視点を後ろへ下げて画角を詰め、ずらしの強さを変えています。上のボタンで各案を操作して試せます（鑑賞中は右上・スマホでは見出しの下に「今・案A・案B・案C」の切り替えが出ます）。</p>
+<div class="options" role="group" aria-label="撮影サイズ">
+  <label><input type="radio" name="size" value="s393" checked> iPhone 縦 · 393 × 635</label>
+  <label><input type="radio" name="size" value="s375"> 縦長 · 375 × 812</label>
+</div>
+
+<section data-size="s393" aria-label="iPhone 縦の比較">
+  <h2>iPhone 縦（393 × 635）</h2>
+  <div class="grid">
+    <figure><figcaption><b>今</b> · 84°・ずらし22.9%</figcaption><a href="fov13-now-393x635.jpg"><img src="fov13-now-393x635.jpg" alt="今の構図。画面の下4割が橋の上面と水面で、左下の欄干が大きく引き伸ばされている"></a></figure>
+    <figure><figcaption><b>案A</b> · 7m下がる・ずらし22.9%</figcaption><a href="fov13-a-393x635.jpg"><img src="fov13-a-393x635.jpg" alt="案A。今と同じく縦の線がまっすぐで、店が少し大きい"></a></figure>
+    <figure><figcaption><b>案B</b> · 12m下がる・ずらし8%</figcaption><a href="fov13-b-393x635.jpg"><img src="fov13-b-393x635.jpg" alt="案B。街が画面の中ほどに収まり、手前の橋の伸びが目立たない"></a></figure>
+    <figure><figcaption><b>案C</b> · 20m下がる・ずらしなし</figcaption><a href="fov13-c-393x635.jpg"><img src="fov13-c-393x635.jpg" alt="案C。歪みが最も少ないが、店は今と同じくらいの大きさで、手前に水面と南岸が広い"></a></figure>
+  </div>
+</section>
+<section data-size="s375" aria-label="縦長の比較" hidden>
+  <h2>縦長（375 × 812）</h2>
+  <div class="grid">
+    <figure><figcaption><b>今</b></figcaption><a href="fov13-now-375x812.jpg"><img src="fov13-now-375x812.jpg" alt="今の構図（375×812）"></a></figure>
+    <figure><figcaption><b>案A</b></figcaption><a href="fov13-a-375x812.jpg"><img src="fov13-a-375x812.jpg" alt="案A（375×812）"></a></figure>
+    <figure><figcaption><b>案B</b></figcaption><a href="fov13-b-375x812.jpg"><img src="fov13-b-375x812.jpg" alt="案B（375×812）"></a></figure>
+    <figure><figcaption><b>案C</b></figcaption><a href="fov13-c-375x812.jpg"><img src="fov13-c-375x812.jpg" alt="案C（375×812）"></a></figure>
+  </div>
+  <p class="note">393×635 より縦長の窓では、PISOLA・SISTER・展示館が端から12px内側に入るまで画角が自動で広がります。</p>
+</section>
+
+<h2>各案の構図（393 × 635 の値）</h2>
+<div class="scroll"><table>
+  <tr><th>項目</th><th>今</th><th>案A</th><th>案B</th><th>案C</th></tr>
+  <tr><td>カメラ位置</td><td>(6, 12, 25)</td><td>(7.79, 12, 31.77)</td><td>(9.06, 12, 36.6)</td><td>(11.11, 12, 44.34)</td></tr>
+  <tr><td>注視点</td><td>(-1.64, 9.91, -3.94)</td><td>(-1.64, 9.42, -3.94)</td><td>(-1.64, 7.22, -3.94)</td><td>(-1.64, 3.2, -3.94)</td></tr>
+  <tr><td>下がる距離・見下ろし・ずらし</td><td>0・4°・22.9%</td><td>7m・4°・22.9%</td><td>12m・6.5°・8%</td><td>20m・10°・なし</td></tr>
+  <tr><td>構図の画角（camera.fov）</td><td>84°</td><td>60°</td><td>57°</td><td>52.5°</td></tr>
+  <tr><td>縦の画角（上／下）</td><td>78.7°（26.0／52.7）</td><td>57.5°（17.4／40.1）</td><td>56.7°（24.5／32.2）</td><td>52.5°（26.3／26.3）</td></tr>
+  <tr><td>横の画角</td><td>58.3°</td><td>39.3°</td><td>37.1°</td><td>33.9°</td></tr>
+  <tr><td>端の最大の角度（伸び）</td><td>55.0°（1.74）</td><td>42.4°（1.36）</td><td>35.5°（1.23）</td><td>30.1°（1.16）</td></tr>
+  <tr><td>縦の線の傾き</td><td>1.5°</td><td>1.2°</td><td>1.7°</td><td>2.2°</td></tr>
+  <tr><td>展示館の上端より上・両店の足元より下</td><td>22%・40%</td><td>19%・38%</td><td>30%・32%</td><td>31%・36%</td></tr>
+  <tr><td>SISTERの正面の高さ</td><td>108px</td><td>128px</td><td>115px</td><td>102px</td></tr>
+  <tr><td>店までの霧</td><td>約4%</td><td>約6%</td><td>約8%</td><td>約11%</td></tr>
+</table></div>
+<ul>
+  <li><b>案A</b>：今の作り方（シフトレンズで縦の線をまっすぐ保つ）のまま7m下がります。見た目は今に最も近く、店は大きくなりますが、ずらしが残るので下端の伸びは375×812で1.53倍と、ほかの案より大きく残ります。</li>
+  <li><b>案B</b>：12m下がり、ずらしを8%に弱めました。下端の伸びが大きく減り（下端の角度52.7°→32.2°）、店は今より少し大きく見えます。</li>
+  <li><b>案C</b>：20m下がり、ずらしをやめました。伸びは最も少ない一方、店は今と同じくらいの大きさで、手前の水面と南岸が広く、少し霞みます。</li>
+</ul>
+
+<h2>縦長7サイズの余白と画角（受け入れ条件1・3）</h2>
+<p>余白は、要所のうち画面の端に最も近い点までの距離（CSS px）です。PISOLAは全体（左右の軒の端・三角の看板・青緑の柱・2本のヤシの上端）、SISTERは正面（軒・看板・緑のひさし・白い椅子）、展示館は正面の左右の端と上端です。12px未満と、縦の画角が目安の72°を超えるものを<b class="ng">赤</b>で示します。300×1200のような極端な縦長は、画角の上限90°で止まるため、どの案も両店の外側が切れます（今と同じ制約）。</p>
+<div class="scroll"><table>
+  <tr><th>窓（CSS px）</th><th>PISOLAの余白</th><th>SISTERの余白</th><th>展示館の余白</th><th>縦の画角（上／下）</th><th>横の画角</th><th>端の最大の角度（伸び）</th></tr>
+  <tr class="group"><th colspan="7">今</th></tr>
+  <tr><td>393×635</td><td>65.4</td><td>69.7</td><td>66</td><td><b class="ng">78.7°</b>（26／52.7）</td><td>58.3°</td><td>55°（1.74）</td></tr>
+  <tr><td>393×760</td><td>39.6</td><td>44.7</td><td>40.3</td><td><b class="ng">78.7°</b>（26／52.7）</td><td>49.9°</td><td>54.3°（1.71）</td></tr>
+  <tr><td>375×812</td><td>19.9</td><td>25.3</td><td>20.6</td><td><b class="ng">78.7°</b>（26／52.7）</td><td>45.2°</td><td>54°（1.7）</td></tr>
+  <tr><td>360×800</td><td>14.9</td><td>20.2</td><td>15.5</td><td><b class="ng">78.7°</b>（26／52.7）</td><td>44.1°</td><td>54°（1.7）</td></tr>
+  <tr><td>430×932</td><td>22.6</td><td>28.8</td><td>23.4</td><td><b class="ng">78.7°</b>（26／52.7）</td><td>45.1°</td><td>54°（1.7）</td></tr>
+  <tr><td>300×1200</td><td><b class="ng">-73</b></td><td><b class="ng">-65.8</b></td><td><b class="ng">-72.1</b></td><td><b class="ng">84°</b>（28.5／55.6）</td><td>28.1°</td><td>55.9°（1.79）</td></tr>
+  <tr><td>799×1000</td><td>193.1</td><td>199.8</td><td>193.9</td><td><b class="ng">78.7°</b>（26／52.7）</td><td>71.5°</td><td>56.3°（1.8）</td></tr>
+  <tr class="group"><th colspan="7">案A</th></tr>
+  <tr><td>393×635</td><td>27.6</td><td>54.5</td><td>15.7</td><td>57.5°（17.4／40.1）</td><td>39.3°</td><td>42.4°（1.36）</td></tr>
+  <tr><td>393×760</td><td>24.1</td><td>51.6</td><td>12</td><td>64.8°（20.1／44.6）</td><td>38.6°</td><td>46.3°（1.45）</td></tr>
+  <tr><td>375×812</td><td>23.5</td><td>49.7</td><td>12</td><td>70.3°（22.4／47.9）</td><td>38.7°</td><td>49.3°（1.53）</td></tr>
+  <tr><td>360×800</td><td>23</td><td>48.1</td><td>12</td><td>71.8°（23／48.8）</td><td>38.8°</td><td>50.1°（1.56）</td></tr>
+  <tr><td>430×932</td><td>25.3</td><td>55.6</td><td>12</td><td>70°（22.2／47.7）</td><td>38.4°</td><td>49.1°（1.53）</td></tr>
+  <tr><td>300×1200</td><td><b class="ng">-34.3</b></td><td><b class="ng">-4.9</b></td><td><b class="ng">-47.2</b></td><td><b class="ng">84°</b>（28.5／55.6）</td><td>28.1°</td><td>55.9°（1.79）</td></tr>
+  <tr><td>799×1000</td><td>133.5</td><td>176</td><td>114.9</td><td>57.5°（17.4／40.1）</td><td>49.5°</td><td>43.8°（1.39）</td></tr>
+  <tr class="group"><th colspan="7">案B</th></tr>
+  <tr><td>393×635</td><td>35.5</td><td>71.3</td><td>17.7</td><td>56.7°（24.5／32.2）</td><td>37.1°</td><td>35.5°（1.23）</td></tr>
+  <tr><td>393×760</td><td>30.3</td><td>67.3</td><td>12</td><td>64°（27.9／36.1）</td><td>36.1°</td><td>38.6°（1.28）</td></tr>
+  <tr><td>375×812</td><td>29.4</td><td>64.6</td><td>12</td><td>70.1°（30.7／39.4）</td><td>36.2°</td><td>41.4°（1.33）</td></tr>
+  <tr><td>360×800</td><td>28.7</td><td>62.3</td><td>12</td><td>71.6°（31.4／40.2）</td><td>36.3°</td><td>42.2°（1.35）</td></tr>
+  <tr><td>430×932</td><td>32.1</td><td>72.8</td><td>12</td><td>69.7°（30.5／39.1）</td><td>35.9°</td><td>41.2°（1.33）</td></tr>
+  <tr><td>300×1200</td><td><b class="ng">-15.2</b></td><td>21.5</td><td><b class="ng">-33.4</b></td><td><b class="ng">89.3°</b>（40／49.2）</td><td>28.1°</td><td>49.9°（1.55）</td></tr>
+  <tr><td>799×1000</td><td>145.9</td><td>202.3</td><td>118</td><td>56.7°（24.5／32.2）</td><td>46.9°</td><td>37.4°（1.26）</td></tr>
+  <tr class="group"><th colspan="7">案C</th></tr>
+  <tr><td>393×635</td><td>43.7</td><td>87.6</td><td>18.8</td><td>52.5°（26.3／26.3）</td><td>33.9°</td><td>30.1°（1.16）</td></tr>
+  <tr><td>393×760</td><td>37.8</td><td>83.5</td><td>12</td><td>59.2°（29.6／29.6）</td><td>32.8°</td><td>32.6°（1.19）</td></tr>
+  <tr><td>375×812</td><td>36.5</td><td>80</td><td>12</td><td>65.1°（32.6／32.6）</td><td>32.9°</td><td>35.1°（1.22）</td></tr>
+  <tr><td>360×800</td><td>35.5</td><td>77.1</td><td>12</td><td>66.6°（33.3／33.3）</td><td>32.9°</td><td>35.8°（1.23）</td></tr>
+  <tr><td>430×932</td><td>40.4</td><td>90.6</td><td>12</td><td>64.7°（32.4／32.4）</td><td>32.6°</td><td>34.9°（1.22）</td></tr>
+  <tr><td>300×1200</td><td><b class="ng">7.6</b></td><td>48.6</td><td><b class="ng">-15.6</b></td><td><b class="ng">90°</b>（45／45）</td><td>28.1°</td><td>45.9°（1.44）</td></tr>
+  <tr><td>799×1000</td><td>158.8</td><td>228.1</td><td>119.7</td><td>52.5°（26.3／26.3）</td><td>43°</td><td>32.3°（1.18）</td></tr>
+</table></div>
+<p class="note">極端な縦長の300×1200を除く6サイズで、どの案もPISOLAの全体とSISTERの正面が12px以上内側に入ります（受け入れ条件1）。縦の画角も、案A〜Cとも6サイズすべてで72°以下です。799×1000は縦横比0.8の境目のすぐ下です。</p>
+
+<h2>横長（iPhone 横 852 × 393）</h2>
+<p>横長は3案とも共通で、視点はそのままに、横の画角を70°までに抑えます（要所が入らないときは要所を優先）。852×393では横の画角が83.8°から70°に、端の最大の角度が44.7°（伸び1.41）から37.6°（1.26）になります。坂と展示館の正面は入ったままです（展示館の余白50px）。</p>
+<div class="pair">
+  <figure><figcaption><b>今</b> · 縦45°・横83.8°</figcaption><a href="fov13-now-852x393.jpg"><img src="fov13-now-852x393.jpg" alt="今の横長の構図。左右に広く、端の水面と街灯が引き伸ばされている"></a></figure>
+  <figure><figcaption><b>上限70°</b>（案A〜C共通） · 縦35.8°・横70°</figcaption><a href="fov13-cap-852x393.jpg"><img src="fov13-cap-852x393.jpg" alt="横の画角を70°に抑えた構図。PISOLAとSISTERが大きくなり、奥に坂と展示館が見える"></a></figure>
+</div>
+<div class="scroll"><table>
+  <tr><th>窓</th><th>今 縦・横</th><th>上限70° 縦・横</th><th>上限70°の展示館の余白</th></tr>
+  <tr><td>852×393</td><td>45°・83.8°</td><td>35.8°・70°</td><td>50.2px</td></tr>
+  <tr><td>852×340</td><td>45°・92.1°</td><td>31.2°・70°</td><td>23.7px</td></tr>
+  <tr><td>1280×800（PC）</td><td>45°・67.1°</td><td>変わらない（画素の差0）</td><td>167.8px</td></tr>
+  <tr><td>1920×1080</td><td>45°・72.7°</td><td>43.0°・70°</td><td>210.4px</td></tr>
+  <tr><td>800×1000</td><td>45°・36.7°（展示館の右端が8px切れる）</td><td>47.1°・38.4°（切れない）</td><td>12px</td></tr>
+</table></div>
+<figure style="max-width:780px"><figcaption>PC · 1280 × 800（今。案A〜Cでも同じ画）</figcaption><a href="fov13-now-1280x800.jpg"><img src="fov13-now-1280x800.jpg" alt="PCの橋の眺め。変更なし"></a></figure>
+
+<h2>見回しの速さ</h2>
+<p>案A〜Cでは、タッチの1本指で見回すとき、指の下の景色が指と一緒に動く速さにしました（画角が狭いと、今の速さでは景色が指の約1.7〜1.9倍動くため）。PCのマウスとQ/Eは今のままです。「今」は main と同じ動きです。</p>
+
+<h2>測り方</h2>
+<ul>
+  <li>実際のページ（この版の <code>index.html</code>）をWindows版Chrome 158（ヘッドレス、SwiftShader）で開き、窓の大きさちょうど・画素比1で、カメラの投影行列から測りました。今の375×812の余白19.9px・展示館20.6pxは、READMEの記録と一致します。</li>
+  <li>縦の画角は、画面中央の列で上端と下端へ向かう視線のなす角（ずらしがあると上下で違う）。横の画角は光軸の高さの行で左端と右端のなす角。端の最大の角度θは、四隅のうち光軸から最も離れた点の角度で、伸びは1/cosθ（小さな丸が楕円に見える比）です。</li>
+  <li>画像は同じページを同じ条件で撮り、canvas以外（見出し・現在地など）を隠しました。iPhoneでは見出しが画面の上を覆います。</li>
+  <li>iPhoneでは、上のボタンか <code>walk.html?debug=1&amp;v=&lt;数字&gt;#fov-b</code> で開くと、診断表示の「画角」の行に、その窓での実際の縦・横の画角と端の角度が出ます。</li>
+</ul>
+<script>
+  for (const input of document.querySelectorAll('[name=size]')) input.onchange = () => {
+    for (const section of document.querySelectorAll('[data-size]')) section.hidden = section.dataset.size !== input.value;
+  };
+  // iPhone may reuse an old walk.html; give every visit its own address.
+  for (const a of document.querySelectorAll('[data-try]')) a.onclick = () => {
+    a.href = 'walk.html?debug=1&v=' + Date.now() + '#fov-' + a.dataset.try;
+  };
+</script>
+</html>
