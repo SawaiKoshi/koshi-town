@@ -98,7 +98,7 @@
         if (firstRender === null) firstRender = now();
       }
     };
-    link = {renderer: renderer, size: new THREE.Vector2()};
+    link = {renderer: renderer, size: new THREE.Vector2(), camera: t.camera};
     const gl = renderer.getContext();
     let name = gl.getParameter(gl.RENDERER);
     // Chrome and Safari mask the name; Firefox gives it directly and warns about the extension.
@@ -166,6 +166,15 @@
     const s = samples.length ? fpsLine().replace(/（.*$/, '').replace('FPS 平均 ', 'FPS ').replace(' ／ 最低 ', '/') : 'FPS -';
     return (text.hidden ? '▸ ' : '▾ ') + '診断  ' + s + '  エラー ' + counts.error + '  警告 ' + counts.warn;
   }
+  // The angles the picture actually spans, read from the projection (a shifted frame is uneven):
+  // vertical = above + below the axis, across = left + right, edge = the corner farthest off the axis.
+  function lens(camera) {
+    const e = camera.projectionMatrix.elements, deg = a => Math.atan(a) * 180 / Math.PI;
+    const up = (1 + e[9]) / e[5], down = (1 - e[9]) / e[5], right = (1 + e[8]) / e[0], left = (1 - e[8]) / e[0];
+    const edge = deg(Math.hypot(Math.max(left, right), Math.max(up, down)));
+    return '画角 縦 ' + (deg(up) + deg(down)).toFixed(1) + '°（上 ' + deg(up).toFixed(1) + '・下 ' + deg(down).toFixed(1) +
+      '）　横 ' + (deg(left) + deg(right)).toFixed(1) + '°　端 ' + edge.toFixed(1) + '°';
+  }
   function update() {
     toggle.textContent = summary();
     if (text.hidden) return;
@@ -186,7 +195,7 @@
       const off = Math.abs(cw - s.x) > 1 || Math.abs(ch - s.y) > 1;
       lines.push('canvas ' + cw + '×' + ch + '　描画 ' + s.x + '×' + s.y + (off ? '　⚠ 不一致' : ''),
         '描画バッファ ' + link.gl.drawingBufferWidth + '×' + link.gl.drawingBufferHeight +
-        '　ピクセル比 ' + r.getPixelRatio());
+        '　ピクセル比 ' + r.getPixelRatio(), lens(link.camera));
     }
     lines.push('visualViewport ' + (vv ? Math.round(vv.width) + '×' + Math.round(vv.height) + ' ×' + vv.scale.toFixed(2) : 'なし'),
       '画面 ' + screen.width + '×' + screen.height + '　' + orientation,

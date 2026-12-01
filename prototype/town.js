@@ -914,5 +914,7 @@ const vistaKeep=[
   [-5.89,4.97,0],[5.89,4.97,0],[0,5.29,3.47],[-5.54,3.5,3.68],[-5.54,0,3.68],[5.54,3.5,3.68],[5.54,0,3.68],[-6.02,5.85,2.7],[6.18,4.95,1.4]]),
  ...onSite(salon,[[-4.12,6.8,3.12],[4.12,6.8,3.12],[-4.12,0,3.12],[4.12,0,3.12],[-1.05,2.69,4.07],[3.78,2.69,4.07],[.45,0,4.4],[2.16,0,4.4]])
 ];
-return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,vistaKeep};
+// The gallery front (both ends, foot and roof line) at the top of the slope, kept in frame as well.
+const vistaGallery=onSite({x:2,z:-37,angle:.035},[[-9.5,0,3.5],[9.5,0,3.5],[-9.5,5.1,3.5],[9.5,5.1,3.5]]);
+return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,vistaKeep,vistaGallery};
 })();
