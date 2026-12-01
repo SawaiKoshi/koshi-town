@@ -135,6 +135,9 @@
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); padKeys.set(e.pointerId,b) };
     // Any one of these ends the press, so a browser that skips one cannot leave the walk running.
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = e => padKeys.delete(e.pointerId);
+    // Cancel the touch's default actions (selection, magnifier, callout) on iOS. Pointer events
+    // still arrive; the pad buttons use no click.
+    b.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
   }
   const pad = document.querySelector('#pad');
   // addEventListener, not onselectstart: WebKit does not expose that handler property on elements.

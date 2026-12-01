@@ -22,6 +22,9 @@ footer span { font-size: 12px }
 /* iOS Safari reads only the prefixed user-select; a long press would otherwise select the arrow
    glyph, open the magnifier and swallow the release, leaving the walk running. */
 #pad, #pad button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+/* A finger that slides during a long press would select the nearby title, picker or footer help.
+   The debug panel stays selectable. */
+header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
 #pad button { touch-action: none; height: 44px }
 #pad button:active { background: #715e43 }
 @media(max-width:760px), (pointer:coarse) {
