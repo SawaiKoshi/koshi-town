@@ -682,7 +682,10 @@ const sunView=new T.Vector3();
 scene.onBeforeRender=(_,__,view)=>sunView.copy(sun.position).sub(sun.target.position).transformDirection(view.matrixWorldInverse);
 const sky=new T.Mesh(new T.SphereGeometry(170,40,20),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
- vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ // A camera far from the origin (the pulled-back overview, the outer lanes) puts the opposite side
+ // of the dome beyond camera.far. Only the depth of
+ // those vertices moves to the far plane, so they are drawn; screen position and colour are unchanged.
+ vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=min(gl_Position.z,gl_Position.w);}',
  fragmentShader:`
  varying vec3 v;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
