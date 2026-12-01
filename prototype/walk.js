@@ -48,10 +48,14 @@
     return Math.min(maxFov, 2*THREE.MathUtils.radToDeg(Math.atan(half)));
   }
 
-  function clearInput() {
+  function releasePad() {
     for (const [id,btn] of padKeys) if (btn.hasPointerCapture(id)) btn.releasePointerCapture(id);
+    padKeys.clear();
+  }
+  function clearInput() {
+    releasePad();
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
-    keys.clear(); padKeys.clear(); pointers.clear();
+    keys.clear(); pointers.clear();
   }
   function size() {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -129,8 +133,23 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput() });
   for (const b of document.querySelectorAll('[data-key]')) {
     b.onpointerdown = e => { b.setPointerCapture(e.pointerId); padKeys.set(e.pointerId,b) };
-    b.onlostpointercapture = e => padKeys.delete(e.pointerId);
+    // Any one of these ends the press, so a browser that skips one cannot leave the walk running.
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = e => padKeys.delete(e.pointerId);
+    // Cancel the touch's default actions (selection, magnifier, callout) on iOS. Pointer events
+    // still arrive; the pad buttons use no click.
+    b.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
   }
+  const pad = document.querySelector('#pad');
+  // addEventListener, not onselectstart: WebKit does not expose that handler property on elements.
+  for (const type of ['selectstart','contextmenu']) pad.addEventListener(type, e => e.preventDefault());
+  // Last resort: if a long press still starts a text selection, the release may never arrive.
+  // While a pad button is held, any new selection (even outside the pad) is cleared and the pad
+  // press dropped. With no pad button held, selections such as the debug panel's are left alone.
+  document.addEventListener('selectionchange', () => {
+    const selection = getSelection();
+    if (!padKeys.size || !selection || selection.isCollapsed) return;
+    releasePad(); selection.removeAllRanges();
+  });
   canvas.oncontextmenu = e => e.preventDefault();
   canvas.onwheel = e => {
     if (!isOverview()) return;
