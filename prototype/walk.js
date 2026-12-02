@@ -9,13 +9,14 @@
     ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1], ['ゲーム展示館の入口',2.15,-32.55]
   ];
   // A fixed vantage on the east bank: the bridge and river in front, PISOLA left, SISTER right,
-  // the curving lane and the whole gallery front behind. Portrait screens get their own framing:
-  // a higher eye that looks almost level, with the frame shifted down (a shift lens) so verticals
-  // stay upright while the town fills the middle of the screen. shift is the share of the screen
-  // height the frame moves down.
+  // the curving lane and the whole gallery front behind. Portrait screens get their own framing,
+  // composed on the iPhone Safari window (393x635): a higher eye stepped back 12m so a narrower lens
+  // takes in both shops, looking down 6.5 degrees with the frame shifted down a little (a shift
+  // lens) so verticals stay nearly upright. shift is the share of the screen height the frame moves
+  // down; a strong shift stretches the bottom edge, which #13 found tiring on a phone.
   const vista = {
     wide:{eye:[10,6.2,32.5],target:[-2,1,-7],fov:45,shift:0},
-    narrow:{eye:[6,12,25],target:[-1.64,9.91,-3.94],fov:84,shift:.229}
+    narrow:{eye:[9.06,12,36.6],target:[-1.64,7.22,-3.94],fov:57,shift:.08}
   };
   const select = document.querySelector('#views');
   const keys = new Set(), pointers = new Map(), padKeys = new Map();
@@ -30,22 +31,25 @@
   let current = 'walk', dirty = true, last = performance.now();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
-  // Widen the composed lens only as far as it takes to keep all of PISOLA and SISTER's front
-  // 12px inside the window, and never past 90 degrees.
-  const keepMargin = 12, maxFov = 90;
+  // Widen the composed lens only as far as it takes to keep all of PISOLA, SISTER's front and the
+  // gallery front 12px inside the window, and never past 90 degrees. Wide windows are held within
+  // maxAcross degrees across (a narrower picture) unless those points need more.
+  const keepMargin = 12, maxFov = 90, maxAcross = 70;
   function lens({eye,target,fov,shift}) {
     const look = new THREE.Matrix4().lookAt(new THREE.Vector3(...eye), new THREE.Vector3(...target), camera.up);
     const toView = look.transpose(), from = new THREE.Vector3(...eye);
     const across = 1 - 2*keepMargin/innerWidth, up = 1 - 2*shift - 2*keepMargin/innerHeight,
       down = 1 + 2*shift - 2*keepMargin/innerHeight;
-    let half = Math.tan(THREE.MathUtils.degToRad(fov)/2);
-    for (const point of town.vistaKeep) {
+    let need = 0;
+    for (const point of [...town.vistaKeep, ...town.vistaGallery]) {
       const v = point.clone().sub(from).applyMatrix4(toView), depth = -v.z;
       if (depth <= 0) continue;
       const x = Math.abs(v.x/depth), y = v.y/depth;
-      half = Math.max(half, x/(camera.aspect*across), y > 0 ? y/up : -y/down);
+      need = Math.max(need, x/(camera.aspect*across), y > 0 ? y/up : -y/down);
     }
-    return Math.min(maxFov, 2*THREE.MathUtils.radToDeg(Math.atan(half)));
+    const half = Math.min(Math.tan(THREE.MathUtils.degToRad(fov)/2),
+      Math.tan(THREE.MathUtils.degToRad(maxAcross)/2)/camera.aspect);
+    return Math.min(maxFov, 2*THREE.MathUtils.radToDeg(Math.atan(Math.max(half, need))));
   }
 
   function releasePad() {
@@ -179,7 +183,9 @@
       pan((old.x-now.x)*units,(now.y-old.y)*units);
       zoom(old.span/now.span);
     } else if (current === 'vista') {
-      if (pointers.size === 1) look(-dx*.003,-dy*.003);
+      // A touch drag keeps the scene under the finger whatever the lens; the mouse keeps its speed.
+      const k = e.pointerType === 'touch' ? 2*Math.tan(camera.fov*Math.PI/360)/innerHeight : .003;
+      if (pointers.size === 1) look(-dx*k,-dy*k);
     } else if (isOverview() && (e.buttons === 2 || e.shiftKey)) {
       pan(-dx*units,dy*units);
     } else if (isOverview()) {
