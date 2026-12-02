@@ -9,25 +9,15 @@
     ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1], ['ゲーム展示館の入口',2.15,-32.55]
   ];
   // A fixed vantage on the east bank: the bridge and river in front, PISOLA left, SISTER right,
-  // the curving lane and the whole gallery front behind. Portrait screens get their own framing:
-  // a higher eye that looks almost level, with the frame shifted down (a shift lens) so verticals
-  // stay upright while the town fills the middle of the screen. shift is the share of the screen
-  // height the frame moves down.
+  // the curving lane and the whole gallery front behind. Portrait screens get their own framing,
+  // composed on the iPhone Safari window (393x635): a higher eye stepped back 12m so a narrower lens
+  // takes in both shops, looking down 6.5 degrees with the frame shifted down a little (a shift
+  // lens) so verticals stay nearly upright. shift is the share of the screen height the frame moves
+  // down; a strong shift stretches the bottom edge, which #13 found tiring on a phone.
   const vista = {
     wide:{eye:[10,6.2,32.5],target:[-2,1,-7],fov:45,shift:0},
-    narrow:{eye:[6,12,25],target:[-1.64,9.91,-3.94],fov:84,shift:.229}
+    narrow:{eye:[9.06,12,36.6],target:[-1.64,7.22,-3.94],fov:57,shift:.08}
   };
-  // #13 (temporary, until one is adopted): portrait framings that step back from the vantage and
-  // narrow the lens, composed on the iPhone Safari window (393x635). "now" is the framing above with
-  // its lens rule unchanged. The candidates also keep the gallery front in frame, cap landscape
-  // lenses at maxAcross degrees across, and let a touch drag move the scene with the finger.
-  const fovCandidates = {
-    a:{eye:[7.79,12,31.77],target:[-1.64,9.42,-3.94],fov:60,shift:.229},
-    b:{eye:[9.06,12,36.6],target:[-1.64,7.22,-3.94],fov:57,shift:.08},
-    c:{eye:[11.11,12,44.34],target:[-1.64,3.2,-3.94],fov:52.5,shift:0}
-  };
-  let candidate = 'now';
-  const fovPicker = document.querySelector('#fov');
   const select = document.querySelector('#views');
   const keys = new Set(), pointers = new Map(), padKeys = new Map();
   const aliases = {arrowup:'w', arrowdown:'s', arrowleft:'a', arrowright:'d'};
@@ -40,27 +30,25 @@
   const orbit = {x:0, z:-4, bearing:-.45, elevation:.47, distance:62};
   let current = 'walk', dirty = true, last = performance.now();
   const isOverview = () => current === 'overview';
-  const pose = () => camera.aspect >= .8 ? vista.wide : fovCandidates[candidate] || vista.narrow;
-  // Widen the composed lens only as far as it takes to keep all of PISOLA and SISTER's front
-  // 12px inside the window, and never past 90 degrees. The #13 candidates add the gallery front to
-  // what must stay in frame and keep wide windows within maxAcross degrees across unless the kept
-  // points need more.
+  const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
+  // Widen the composed lens only as far as it takes to keep all of PISOLA, SISTER's front and the
+  // gallery front 12px inside the window, and never past 90 degrees. Wide windows are held within
+  // maxAcross degrees across (a narrower picture) unless those points need more.
   const keepMargin = 12, maxFov = 90, maxAcross = 70;
   function lens({eye,target,fov,shift}) {
     const look = new THREE.Matrix4().lookAt(new THREE.Vector3(...eye), new THREE.Vector3(...target), camera.up);
     const toView = look.transpose(), from = new THREE.Vector3(...eye);
     const across = 1 - 2*keepMargin/innerWidth, up = 1 - 2*shift - 2*keepMargin/innerHeight,
       down = 1 + 2*shift - 2*keepMargin/innerHeight;
-    const trial = candidate !== 'now';
     let need = 0;
-    for (const point of trial ? [...town.vistaKeep, ...town.vistaGallery] : town.vistaKeep) {
+    for (const point of [...town.vistaKeep, ...town.vistaGallery]) {
       const v = point.clone().sub(from).applyMatrix4(toView), depth = -v.z;
       if (depth <= 0) continue;
       const x = Math.abs(v.x/depth), y = v.y/depth;
       need = Math.max(need, x/(camera.aspect*across), y > 0 ? y/up : -y/down);
     }
-    let half = Math.tan(THREE.MathUtils.degToRad(fov)/2);
-    if (trial) half = Math.min(half, Math.tan(THREE.MathUtils.degToRad(maxAcross)/2)/camera.aspect);
+    const half = Math.min(Math.tan(THREE.MathUtils.degToRad(fov)/2),
+      Math.tan(THREE.MathUtils.degToRad(maxAcross)/2)/camera.aspect);
     return Math.min(maxFov, 2*THREE.MathUtils.radToDeg(Math.atan(Math.max(half, need))));
   }
 
@@ -104,7 +92,6 @@
       b.setAttribute('aria-pressed', String(b.dataset.mode === next));
     }
     select.hidden = next !== 'walk';
-    fovPicker.hidden = next !== 'vista';
     document.querySelector('#pad').hidden = next !== 'walk';
     document.querySelector('#desktop-help').textContent = help[next][0];
     document.querySelector('#touch-help').textContent = help[next][1];
@@ -126,14 +113,6 @@
     };
   }
   for (const b of document.querySelectorAll('[data-mode]')) onTap(b, () => mode(b.dataset.mode));
-  function pick(name) {
-    candidate = name; glance = {yaw:0, pitch:0};
-    for (const b of fovPicker.querySelectorAll('[data-fov]')) b.setAttribute('aria-pressed', String(b.dataset.fov === name));
-    size();
-  }
-  for (const b of fovPicker.querySelectorAll('[data-fov]')) {
-    onTap(b, () => { pick(b.dataset.fov); canvas.focus({preventScroll:true}) });
-  }
   select.onchange = () => {
     clearInput();
     if (select.value) [x,z,yaw,pitch] = views[select.value];
@@ -204,9 +183,8 @@
       pan((old.x-now.x)*units,(now.y-old.y)*units);
       zoom(old.span/now.span);
     } else if (current === 'vista') {
-      // A candidate's touch drag keeps the scene under the finger; the mouse keeps its speed.
-      const k = e.pointerType === 'touch' && candidate !== 'now'
-        ? 2*Math.tan(camera.fov*Math.PI/360)/innerHeight : .003;
+      // A touch drag keeps the scene under the finger whatever the lens; the mouse keeps its speed.
+      const k = e.pointerType === 'touch' ? 2*Math.tan(camera.fov*Math.PI/360)/innerHeight : .003;
       if (pointers.size === 1) look(-dx*k,-dy*k);
     } else if (isOverview() && (e.buttons === 2 || e.shiftKey)) {
       pan(-dx*units,dy*units);
@@ -279,9 +257,7 @@
     requestAnimationFrame(frame);
   }
   // #vista-b is kept for links made while two vistas were compared; #vista-a opens on the bridge.
-  const openings = {vista:'vista', 'vista-b':'vista', overview:'overview',
-    'fov-now':'vista', 'fov-a':'vista', 'fov-b':'vista', 'fov-c':'vista'};
-  if (start.startsWith('fov-') && Object.hasOwn(openings,start)) pick(start.slice(4));
+  const openings = {vista:'vista', 'vista-b':'vista', overview:'overview'};
   if (Object.hasOwn(openings,start)) mode(openings[start]);
   onresize=size; size(); requestAnimationFrame(frame);
 })();

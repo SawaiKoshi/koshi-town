@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>橋の眺めの画角（#13 候補の比較） ｜ 川辺の制作街</title>
+<title>橋の眺めの画角（#13 採用案B） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.55 system-ui,sans-serif }
@@ -33,43 +33,38 @@
     .pair{grid-template-columns:1fr}
   }
 </style>
-<header><h1>橋の眺めの画角（#13 候補の比較）</h1>
-  <div class="open">
-    <a data-try="now" href="walk.html?debug=1#fov-now">今</a>
-    <a data-try="a" href="walk.html?debug=1#fov-a">案A</a>
-    <a data-try="b" href="walk.html?debug=1#fov-b">案B</a>
-    <a data-try="c" href="walk.html?debug=1#fov-c">案C</a>
-  </div>
+<header><h1>橋の眺めの画角（#13 採用案B）</h1>
+  <div class="open"><a href="walk.html#vista">操作して見る →</a></div>
 </header>
-<p>iPhone 16 の Safari（縦 393×635）で、橋の眺めが引き伸ばされて見え、少し画面酔いする問題（#13）の候補です。今の縦長の構図は、どの窓でも画角84°を下限にし、さらに画面を下へ22.9%ずらしているため、画面の下端が光軸から52.7°離れ、強く伸びていました。3案は視点を後ろへ下げて画角を詰め、ずらしの強さを変えています。上のボタンで各案を操作して試せます（鑑賞中は右上・スマホでは見出しの下に「今・案A・案B・案C」の切り替えが出ます）。</p>
+<p>iPhone 16 の Safari（縦 393×635）で、橋の眺めが引き伸ばされて見え、少し画面酔いする問題（#13）を直しました。以前の縦長の構図は、どの窓でも画角84°を下限にし、さらに画面を下へ22.9%ずらしていたため、画面の下端が光軸から52.7°離れ、強く伸びていました。視点を後ろへ下げて画角を詰めた3案を比べ、ユーザーが<b>案B（12m下がる・ずらし8%）</b>を選びました。iPhoneで縦・横とも確かめたうえでの選択です。</p>
+<p><b>選んだ理由（ユーザー）</b>：今はPISOLAとSISTERを際立たせたいので、店が大きく写る案Bが無難。<b>案Cは将来の候補</b>で、建物が増えて街並み全体を見せたくなったときに検討する（値と画はこのページの下に残しています）。</p>
 <div class="options" role="group" aria-label="撮影サイズ">
   <label><input type="radio" name="size" value="s393" checked> iPhone 縦 · 393 × 635</label>
   <label><input type="radio" name="size" value="s375"> 縦長 · 375 × 812</label>
 </div>
 
-<section data-size="s393" aria-label="iPhone 縦の比較">
+<section data-size="s393" aria-label="iPhone 縦の前後">
   <h2>iPhone 縦（393 × 635）</h2>
-  <div class="grid">
-    <figure><figcaption><b>今</b> · 84°・ずらし22.9%</figcaption><a href="fov13-now-393x635.jpg"><img src="fov13-now-393x635.jpg" alt="今の構図。画面の下4割が橋の上面と水面で、左下の欄干が大きく引き伸ばされている"></a></figure>
-    <figure><figcaption><b>案A</b> · 7m下がる・ずらし22.9%</figcaption><a href="fov13-a-393x635.jpg"><img src="fov13-a-393x635.jpg" alt="案A。今と同じく縦の線がまっすぐで、店が少し大きい"></a></figure>
-    <figure><figcaption><b>案B</b> · 12m下がる・ずらし8%</figcaption><a href="fov13-b-393x635.jpg"><img src="fov13-b-393x635.jpg" alt="案B。街が画面の中ほどに収まり、手前の橋の伸びが目立たない"></a></figure>
-    <figure><figcaption><b>案C</b> · 20m下がる・ずらしなし</figcaption><a href="fov13-c-393x635.jpg"><img src="fov13-c-393x635.jpg" alt="案C。歪みが最も少ないが、店は今と同じくらいの大きさで、手前に水面と南岸が広い"></a></figure>
+  <div class="pair">
+    <figure><figcaption><b>変更前</b> · 84°・ずらし22.9%</figcaption><a href="fov13-now-393x635.jpg"><img src="fov13-now-393x635.jpg" alt="変更前。画面の下4割が橋の上面と水面で、左下の欄干が大きく引き伸ばされている"></a></figure>
+    <figure><figcaption><b>変更後（案B）</b> · 57°・ずらし8%</figcaption><a href="fov13-after-393x635.jpg"><img src="fov13-after-393x635.jpg" alt="変更後。街が画面の中ほどに収まり、手前の橋の伸びが目立たない"></a></figure>
   </div>
+  <p class="note">比べた4案（左から今・案A・案B・案C）</p>
+  <a href="fov13-candidates-393x635.jpg"><img src="fov13-candidates-393x635.jpg" alt="393×635で今・案A・案B・案Cを並べた比較"></a>
 </section>
-<section data-size="s375" aria-label="縦長の比較" hidden>
+<section data-size="s375" aria-label="縦長の前後" hidden>
   <h2>縦長（375 × 812）</h2>
-  <div class="grid">
-    <figure><figcaption><b>今</b></figcaption><a href="fov13-now-375x812.jpg"><img src="fov13-now-375x812.jpg" alt="今の構図（375×812）"></a></figure>
-    <figure><figcaption><b>案A</b></figcaption><a href="fov13-a-375x812.jpg"><img src="fov13-a-375x812.jpg" alt="案A（375×812）"></a></figure>
-    <figure><figcaption><b>案B</b></figcaption><a href="fov13-b-375x812.jpg"><img src="fov13-b-375x812.jpg" alt="案B（375×812）"></a></figure>
-    <figure><figcaption><b>案C</b></figcaption><a href="fov13-c-375x812.jpg"><img src="fov13-c-375x812.jpg" alt="案C（375×812）"></a></figure>
+  <div class="pair">
+    <figure><figcaption><b>変更前</b></figcaption><a href="fov13-now-375x812.jpg"><img src="fov13-now-375x812.jpg" alt="変更前（375×812）"></a></figure>
+    <figure><figcaption><b>変更後（案B）</b> · 画角は70.5°まで自動で広がる</figcaption><a href="fov13-after-375x812.jpg"><img src="fov13-after-375x812.jpg" alt="変更後（375×812）"></a></figure>
   </div>
-  <p class="note">393×635 より縦長の窓では、PISOLA・SISTER・展示館が端から12px内側に入るまで画角が自動で広がります。</p>
+  <p class="note">比べた4案（左から今・案A・案B・案C）。393×635 より縦長の窓では、PISOLA・SISTER・展示館が端から12px内側に入るまで画角が自動で広がります。</p>
+  <a href="fov13-candidates-375x812.jpg"><img src="fov13-candidates-375x812.jpg" alt="375×812で今・案A・案B・案Cを並べた比較"></a>
 </section>
 
-<h2>各案の構図（393 × 635 の値）</h2>
+<h2>比べた4案の構図（393 × 635 の値）</h2>
 <div class="scroll"><table>
-  <tr><th>項目</th><th>今</th><th>案A</th><th>案B</th><th>案C</th></tr>
+  <tr><th>項目</th><th>今（変更前）</th><th>案A</th><th>案B（採用）</th><th>案C（将来の候補）</th></tr>
   <tr><td>カメラ位置</td><td>(6, 12, 25)</td><td>(7.79, 12, 31.77)</td><td>(9.06, 12, 36.6)</td><td>(11.11, 12, 44.34)</td></tr>
   <tr><td>注視点</td><td>(-1.64, 9.91, -3.94)</td><td>(-1.64, 9.42, -3.94)</td><td>(-1.64, 7.22, -3.94)</td><td>(-1.64, 3.2, -3.94)</td></tr>
   <tr><td>下がる距離・見下ろし・ずらし</td><td>0・4°・22.9%</td><td>7m・4°・22.9%</td><td>12m・6.5°・8%</td><td>20m・10°・なし</td></tr>
@@ -84,11 +79,11 @@
 </table></div>
 <ul>
   <li><b>案A</b>：今の作り方（シフトレンズで縦の線をまっすぐ保つ）のまま7m下がります。見た目は今に最も近く、店は大きくなりますが、ずらしが残るので下端の伸びは375×812で1.53倍と、ほかの案より大きく残ります。</li>
-  <li><b>案B</b>：12m下がり、ずらしを8%に弱めました。下端の伸びが大きく減り（下端の角度52.7°→32.2°）、店は今より少し大きく見えます。</li>
-  <li><b>案C</b>：20m下がり、ずらしをやめました。伸びは最も少ない一方、店は今と同じくらいの大きさで、手前の水面と南岸が広く、少し霞みます。</li>
+  <li><b>案B（採用）</b>：12m下がり、ずらしを8%に弱めました。下端の伸びが大きく減り（下端の角度52.7°→32.2°）、店は今より少し大きく見えます。</li>
+  <li><b>案C（将来の候補）</b>：20m下がり、ずらしをやめました。伸びは最も少ない一方、店は今と同じくらいの大きさで、手前の水面と南岸が広く、少し霞みます。</li>
 </ul>
 
-<h2>縦長7サイズの余白と画角（受け入れ条件1・3）</h2>
+<h2>縦長7サイズの余白と画角（受け入れ条件1・3、比較時点の e238146 で測定。採用後の案Bも同じ値）</h2>
 <p>余白は、要所のうち画面の端に最も近い点までの距離（CSS px）です。PISOLAは全体（左右の軒の端・三角の看板・青緑の柱・2本のヤシの上端）、SISTERは正面（軒・看板・緑のひさし・白い椅子）、展示館は正面の左右の端と上端です。12px未満と、縦の画角が目安の72°を超えるものを<b class="ng">赤</b>で示します。300×1200のような極端な縦長は、画角の上限90°で止まるため、どの案も両店の外側が切れます（今と同じ制約）。</p>
 <div class="scroll"><table>
   <tr><th>窓（CSS px）</th><th>PISOLAの余白</th><th>SISTERの余白</th><th>展示館の余白</th><th>縦の画角（上／下）</th><th>横の画角</th><th>端の最大の角度（伸び）</th></tr>
@@ -128,38 +123,41 @@
 <p class="note">極端な縦長の300×1200を除く6サイズで、どの案もPISOLAの全体とSISTERの正面が12px以上内側に入ります（受け入れ条件1）。縦の画角も、案A〜Cとも6サイズすべてで72°以下です。799×1000は縦横比0.8の境目のすぐ下です。</p>
 
 <h2>横長（iPhone 横 852 × 393）</h2>
-<p>横長は3案とも共通で、視点はそのままに、横の画角を70°までに抑えます（要所が入らないときは要所を優先）。852×393では横の画角が83.8°から70°に、端の最大の角度が44.7°（伸び1.41）から37.6°（1.26）になります。坂と展示館の正面は入ったままです（展示館の余白50px）。</p>
+<p>横長は3案に共通の変更として、視点はそのままに、横の画角を70°までに抑えます（要所が入らないときは要所を優先）。852×393では横の画角が83.8°から70°に、端の最大の角度が44.7°（伸び1.41）から37.6°（1.26）になります。坂と展示館の正面は入ったままです（展示館の余白50px）。</p>
 <div class="pair">
-  <figure><figcaption><b>今</b> · 縦45°・横83.8°</figcaption><a href="fov13-now-852x393.jpg"><img src="fov13-now-852x393.jpg" alt="今の横長の構図。左右に広く、端の水面と街灯が引き伸ばされている"></a></figure>
-  <figure><figcaption><b>上限70°</b>（案A〜C共通） · 縦35.8°・横70°</figcaption><a href="fov13-cap-852x393.jpg"><img src="fov13-cap-852x393.jpg" alt="横の画角を70°に抑えた構図。PISOLAとSISTERが大きくなり、奥に坂と展示館が見える"></a></figure>
+  <figure><figcaption><b>変更前</b> · 縦45°・横83.8°</figcaption><a href="fov13-now-852x393.jpg"><img src="fov13-now-852x393.jpg" alt="今の横長の構図。左右に広く、端の水面と街灯が引き伸ばされている"></a></figure>
+  <figure><figcaption><b>変更後（上限70°）</b> · 縦35.8°・横70°</figcaption><a href="fov13-after-852x393.jpg"><img src="fov13-after-852x393.jpg" alt="横の画角を70°に抑えた構図。PISOLAとSISTERが大きくなり、奥に坂と展示館が見える"></a></figure>
 </div>
 <div class="scroll"><table>
-  <tr><th>窓</th><th>今 縦・横</th><th>上限70° 縦・横</th><th>上限70°の展示館の余白</th></tr>
+  <tr><th>窓</th><th>変更前 縦・横</th><th>変更後 縦・横</th><th>変更後の展示館の余白</th></tr>
   <tr><td>852×393</td><td>45°・83.8°</td><td>35.8°・70°</td><td>50.2px</td></tr>
   <tr><td>852×340</td><td>45°・92.1°</td><td>31.2°・70°</td><td>23.7px</td></tr>
   <tr><td>1280×800（PC）</td><td>45°・67.1°</td><td>変わらない（画素の差0）</td><td>167.8px</td></tr>
   <tr><td>1920×1080</td><td>45°・72.7°</td><td>43.0°・70°</td><td>210.4px</td></tr>
   <tr><td>800×1000</td><td>45°・36.7°（展示館の右端が8px切れる）</td><td>47.1°・38.4°（切れない）</td><td>12px</td></tr>
 </table></div>
-<figure style="max-width:780px"><figcaption>PC · 1280 × 800（今。案A〜Cでも同じ画）</figcaption><a href="fov13-now-1280x800.jpg"><img src="fov13-now-1280x800.jpg" alt="PCの橋の眺め。変更なし"></a></figure>
+<figure style="max-width:780px"><figcaption>PC · 1280 × 800（変更後。変更前と画素の差0）</figcaption><a href="fov13-after-1280x800.jpg"><img src="fov13-after-1280x800.jpg" alt="PCの橋の眺め。変更なし"></a></figure>
 
 <h2>見回しの速さ</h2>
-<p>案A〜Cでは、タッチの1本指で見回すとき、指の下の景色が指と一緒に動く速さにしました（画角が狭いと、今の速さでは景色が指の約1.7〜1.9倍動くため）。PCのマウスとQ/Eは今のままです。「今」は main と同じ動きです。</p>
+<p>タッチの1本指で見回すときは、指の下の景色が指と一緒に動く速さにしました（画角が狭くなり、以前の速さでは景色が指の約1.7倍動くため）。PCのマウスとQ/Eは以前のままです。</p>
+
+<h2>将来の候補：案C（20m下がる・ずらしなし）</h2>
+<p>伸びが最も少なく（393×635で四隅30.1°、伸び1.16）、街並み全体を落ち着いて見せる構図です。店は以前と同じくらいの大きさで、手前の水面と南岸が広く、少し霞みます。値は上の表、カメラは位置 (11.11, 12, 44.34)・注視点 (-1.64, 3.2, -3.94)・構図の画角52.5°・ずらしなし（393×635で決める。決め方は採用案と同じ）。</p>
+<div class="pair">
+  <figure><figcaption><b>案C</b> · 393 × 635</figcaption><a href="fov13-c-393x635.jpg"><img src="fov13-c-393x635.jpg" alt="案C（393×635）"></a></figure>
+  <figure><figcaption><b>案C</b> · 375 × 812</figcaption><a href="fov13-c-375x812.jpg"><img src="fov13-c-375x812.jpg" alt="案C（375×812）"></a></figure>
+</div>
 
 <h2>測り方</h2>
 <ul>
-  <li>実際のページ（この版の <code>index.html</code>）をWindows版Chrome 158（ヘッドレス、SwiftShader）で開き、窓の大きさちょうど・画素比1で、カメラの投影行列から測りました。今の375×812の余白19.9px・展示館20.6pxは、READMEの記録と一致します。</li>
+  <li>実際のページ（比較時点 e238146 と採用後の <code>index.html</code>）をWindows版Chrome 158（ヘッドレス、SwiftShader）で開き、窓の大きさちょうど・画素比1で、カメラの投影行列から測りました。今の375×812の余白19.9px・展示館20.6pxは、READMEの記録と一致します。</li>
   <li>縦の画角は、画面中央の列で上端と下端へ向かう視線のなす角（ずらしがあると上下で違う）。横の画角は光軸の高さの行で左端と右端のなす角。端の最大の角度θは、四隅のうち光軸から最も離れた点の角度で、伸びは1/cosθ（小さな丸が楕円に見える比）です。</li>
   <li>画像は同じページを同じ条件で撮り、canvas以外（見出し・現在地など）を隠しました。iPhoneでは見出しが画面の上を覆います。</li>
-  <li>iPhoneでは、上のボタンか <code>walk.html?debug=1&amp;v=&lt;数字&gt;#fov-b</code> で開くと、診断表示の「画角」の行に、その窓での実際の縦・横の画角と端の角度が出ます。</li>
+  <li>iPhoneでは <code>walk.html?debug=1&amp;v=&lt;数字&gt;#vista</code> で開くと、診断表示の「画角」の行に、その窓での実際の縦・横の画角と端の角度が出ます。</li>
 </ul>
 <script>
   for (const input of document.querySelectorAll('[name=size]')) input.onchange = () => {
     for (const section of document.querySelectorAll('[data-size]')) section.hidden = section.dataset.size !== input.value;
-  };
-  // iPhone may reuse an old walk.html; give every visit its own address.
-  for (const a of document.querySelectorAll('[data-try]')) a.onclick = () => {
-    a.href = 'walk.html?debug=1&v=' + Date.now() + '#fov-' + a.dataset.try;
   };
 </script>
 </html>

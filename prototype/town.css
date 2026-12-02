@@ -16,8 +16,6 @@ button { touch-action: manipulation; -webkit-user-select: none; user-select: non
 button:focus-visible, select:focus-visible { outline: 2px solid #ecad4f; outline-offset: 2px }
 nav { top: 14px; right: 14px }
 nav select { padding: 8px; min-height: 44px }
-#fov { padding: 4px; color: #fff5dc; background: #25372ff2; border: 1px solid #e2d6b163; border-radius: 8px; box-shadow: 0 2px 10px #1e231d26 }
-#fov[hidden] { display: none }
 footer { bottom: 14px; left: 14px; padding: 8px 14px; display: grid }
 footer span { font-size: 12px }
 #pad, #touch-help { display: none }
