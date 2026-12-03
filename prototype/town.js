@@ -917,5 +917,5 @@ const vistaKeep=[
 // The gallery front (both ends, foot and roof line) at the top of the slope is kept in frame too,
 // so the lane and the gallery stay in the vista in every window shape.
 const vistaGallery=onSite({x:2,z:-37,angle:.035},[[-9.5,0,3.5],[9.5,0,3.5],[-9.5,5.1,3.5],[9.5,5.1,3.5]]);
-return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,vistaKeep,vistaGallery};
+return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,pisola,vistaKeep,vistaGallery};
 })();

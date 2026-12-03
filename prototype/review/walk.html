@@ -23,6 +23,15 @@ nav { top: 14px; right: 14px }
 nav select { padding: 8px; min-height: 44px }
 footer { bottom: 14px; left: 14px; padding: 8px 14px; display: grid }
 footer span { font-size: 12px }
+/* Offered at the PISOLA entrance and inside by its door. It sits in the footer, so it grows the
+   footer upwards and never covers the walking pad or the debug panel whatever the footer's height. */
+#door {
+  justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 2px 0 8px;
+  padding: 6px 18px; border: 0; border-radius: 6px; background: #f4e1b6; color: #25372f; font-weight: bold;
+  -webkit-touch-callout: none
+}
+#door kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
+#status { position: fixed; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 #pad, #touch-help { display: none }
 /* iOS Safari reads only the prefixed user-select; a long press would otherwise select the arrow
    glyph, open the magnifier and swallow the release, leaving the walk running. */
@@ -40,7 +49,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   nav select { font-size: 13px; min-height: 38px }
   footer { left: 8px; bottom: 10px; max-width: calc(100% - 158px); padding: 6px 10px }
   body.overview footer, body.vista footer { max-width: calc(100% - 16px) }
-  #desktop-help { display: none }
+  #desktop-help, #door kbd { display: none }
   #touch-help { display: block }
   #pad { right: 8px; bottom: 10px; display: grid; grid-template-columns: repeat(3,44px); gap: 3px }
   #pad button:first-child { grid-column: 2 }
@@ -62,6 +71,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   <select id="views" aria-label="視点を移す"><option value="">視点を移す</option><option value="bridge">石橋</option><option value="sister">SISTERの店先</option><option value="pisola">PISOLAの入口</option><option value="hill">丘の前庭</option></select>
 </nav>
 <footer>
+  <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -70,6 +80,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   <button data-key="w" aria-label="前進">▲</button><button data-key="a" aria-label="左へ">◀</button>
   <button data-key="s" aria-label="後退">▼</button><button data-key="d" aria-label="右へ">▶</button>
 </div>
+<p id="status" role="status"></p>
 <script>// On-screen diagnostics for checking the prototype on real phones (iPhone Safari has no console
 // without a Mac). Active only with ?debug=1. Without it this file reads the URL once and stops:
 // no listeners, frames, timers, elements or replaced functions. Loaded before Three.js so that
@@ -1583,7 +1594,78 @@ const vistaKeep=[
 // The gallery front (both ends, foot and roof line) at the top of the slope is kept in frame too,
 // so the lane and the gallery stay in the vista in every window shape.
 const vistaGallery=onSite({x:2,z:-37,angle:.035},[[-9.5,0,3.5],[9.5,0,3.5],[-9.5,5.1,3.5],[9.5,5.1,3.5]]);
-return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,vistaKeep,vistaGallery};
+return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,pisola,vistaKeep,vistaGallery};
+})();
+</script><script>// PISOLA's interior, a placeholder room (#20, B1). B2 rebuilds what is inside from photographs.
+// It is its own scene: while the walker is inside only this is drawn, never the town. It uses
+// Three.js parts alone and leaves town.js (materials, random numbers, batches) and the renderer's
+// settings untouched. Local coordinates are metres with the floor at y=0; as in town.js the front
+// wall, which holds the entrance, faces the positive Z axis.
+const pisolaRoom=(()=>{
+const T=THREE;
+// Inside measurements, fitted to the 11 x 6m shell and 3.6m walls of the facade in town.js.
+const width=10.4,depth=5.4,ceiling=3.3,front=depth/2;
+// The entrance has the facade door's place and size (town.js: box(-.65,1.19,3.24,1.2,2.38,...)).
+const door={x:-.65,width:1.2,height:2.38};
+// Furniture the walker goes around: centre x, z and size w (across), d (deep). B2 adds to this list.
+// The reception is provisional. In the shop the tablet reception stands straight ahead at the top of
+// the entrance steps, before the handrail; B2 moves it there from the photographs.
+const counter={x:-.15,z:-.3,w:1.4,d:.6,h:1};
+const solids=[counter];
+const scene=new T.Scene();
+scene.background=new T.Color('#2a221d');
+const cube=new T.BoxGeometry(1,1,1),materials={};
+const lambert=color=>materials[color]??=new T.MeshLambertMaterial({color});
+function box(x,y,z,w,h,d,color,material=lambert(color)){
+ const mesh=new T.Mesh(cube,material);
+ mesh.position.set(x,y,z);mesh.scale.set(w,h,d);scene.add(mesh);
+}
+// Floorboards run from the entrance to the back wall in three tones, so walking shows.
+const boards=Math.round(width/.3),board=width/boards,tones=['#a8754a','#9c6a42','#b07c50'];
+const floor=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),boards),place=new T.Object3D();
+for(let i=0;i<boards;i++){
+ place.position.set(-width/2+(i+.5)*board,-.05,0);place.scale.set(board-.012,.1,depth);place.updateMatrix();
+ floor.setMatrixAt(i,place.matrix);floor.setColorAt(i,new T.Color(tones[(i*7)%3]));
+}
+scene.add(floor);
+const wall='#e9dcc6',t=.2;
+box(0,ceiling+t/2,0,width+2*t,t,depth+2*t,'#f3ece0');
+box(0,ceiling/2,-front-t/2,width+2*t,ceiling,t,wall);
+for(const side of [-1,1])box(side*(width/2+t/2),ceiling/2,0,t,ceiling,depth,wall);
+// The front wall is built around the doorway; the door itself is closed, lit glass above a panel.
+const left=door.x-door.width/2,right=door.x+door.width/2;
+box((-width/2+left)/2,ceiling/2,front+t/2,left+width/2,ceiling,t,wall);
+box((right+width/2)/2,ceiling/2,front+t/2,width/2-right,ceiling,t,wall);
+box(door.x,(ceiling+door.height)/2,front+t/2,door.width,ceiling-door.height,t,wall);
+box(door.x,door.height/2,front+.02,door.width,door.height,.04,'#3f514d');
+box(door.x,1.63,front-.01,.88,1.29,.02,null,new T.MeshBasicMaterial({color:'#f2dcb0'}));
+// Skirting boards mark where the walls meet the floor.
+for(const side of [-1,1]){box(0,.06,side*(front-.03),width,.12,.06,'#7a5a40');box(side*(width/2-.03),.06,0,.06,.12,depth,'#7a5a40')}
+// Reception: a counter with a tablet on a stand.
+box(counter.x,counter.h/2,counter.z,counter.w,counter.h,counter.d,'#6e4a2f');
+box(counter.x,counter.h+.02,counter.z,counter.w+.08,.04,counter.d+.08,'#d9c3a0');
+box(counter.x-.35,counter.h+.2,counter.z,.05,.36,.05,'#2b2b2e');
+box(counter.x-.35,counter.h+.42,counter.z+.03,.36,.26,.03,'#2b2b2e');
+box(counter.x-.35,counter.h+.42,counter.z+.05,.32,.22,.01,null,new T.MeshBasicMaterial({color:'#bfe3e0'}));
+// Warm room light. Nothing here casts a shadow: town.js draws the sun's shadow map once and turns
+// automatic updates off, so a shadow-casting light here would never get its map drawn.
+scene.add(new T.HemisphereLight(0xfff1dc,0xb39a80,1.7));
+const lamp=new T.DirectionalLight(0xffe2bd,1.1);lamp.position.set(2,6,4);scene.add(lamp);
+// The same 0.24m clearance as walking outside.
+const margin=.24;
+function canWalk(x,z){
+ if(Math.abs(x)>width/2-margin||Math.abs(z)>front-margin)return false;
+ return !solids.some(s=>Math.abs(x-s.x)<s.w/2+margin&&Math.abs(z-s.z)<s.d/2+margin);
+}
+return {
+ shop:'PISOLA',name:'PISOLAの店内',scene,canWalk,floor:0,
+ // Walking speed in m/s: 60% of the 4.7 outside, so the room is not crossed in two seconds.
+ speed:2.8,
+ // About 1m inside the entrance, facing into the shop and a little down to the reception.
+ spawn:[door.x,front-1,0,-.12],
+ // "出る" is offered within 1.4m of this point just inside the door.
+ exit:[door.x,front-.5]
+};
 })();
 </script><script>(() => {
   const {renderer, scene, camera, height, bridgeY, road, quarter, canWalk} = town;
@@ -1592,9 +1674,15 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
     bridge: [-.65,22,.015,.012], sister: [-.1,8.3,-.79,.15],
     pisola: [-4.3,-2.5,.95,.14], hill: [-.95,-20.9,-.28,.10]
   };
+  // An entrance with a fourth entry, a room id, offers "入る". SISTER and the gallery only show a name.
   const doors = [
-    ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1], ['ゲーム展示館の入口',2.15,-32.55]
+    ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1,'pisola'], ['ゲーム展示館の入口',2.15,-32.55]
   ];
+  const rooms = {pisola: pisolaRoom};
+  // Leaving puts the walker back on the entrance step with the shop behind: the site's angle turned
+  // half round, looking level.
+  const exits = {pisola: [-8.05,-4.1,town.pisola.angle+Math.PI,0]};
+  const reach = 1.4;
   // A fixed vantage on the east bank: the bridge and river in front, PISOLA left, SISTER right,
   // the curving lane and the whole gallery front behind. Portrait screens get their own framing,
   // composed on the iPhone Safari window (393x635): a higher eye stepped back 12m so a narrower lens
@@ -1616,6 +1704,10 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
   // This rig has its own focus, lens and orbit. Walking coordinates stay in metres.
   const orbit = {x:0, z:-4, bearing:-.45, elevation:.47, distance:62};
   let current = 'walk', dirty = true, last = performance.now();
+  // The room the walker is in (null outside). Inside, x and z are the room's own coordinates. The
+  // other modes leave it as it is, so "歩く" returns into the room like any other walking state.
+  let room = null, shownDoor = null, lockedUntil = 0;
+  const doorButton = document.querySelector('#door'), status = document.querySelector('#status');
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
   // Widen the composed lens only as far as it takes to keep all of PISOLA, SISTER's front and the
@@ -1700,9 +1792,46 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
     };
   }
   for (const b of document.querySelectorAll('[data-mode]')) onTap(b, () => mode(b.dataset.mode));
+  const nearDoor = () => doors.find(([,dx,dz]) => Math.hypot(x-dx,z-dz)<reach);
+  // What the door button offers here: 'enter', 'leave' or null. Only while walking.
+  function doorway() {
+    if (current !== 'walk') return null;
+    if (room) {
+      const [ex,ez] = rooms[room].exit;
+      return Math.hypot(x-ex,z-ez)<reach ? 'leave' : null;
+    }
+    return nearDoor()?.[3] ? 'enter' : null;
+  }
+  function leaveRoom() {
+    status.textContent = `${rooms[room].shop}を出ました`;
+    room = null;
+  }
+  function useDoor() {
+    // A touch fires both pointerup and click, and the button then offers the opposite move in the
+    // same place (leaving also lands within reach of the entrance), so ignore it for half a second.
+    const action = doorway();
+    if (!action || performance.now() < lockedUntil) return false;
+    clearInput();
+    if (action === 'leave') {
+      [x,z,yaw,pitch] = exits[room];
+      leaveRoom();
+    } else {
+      room = nearDoor()[3];
+      [x,z,yaw,pitch] = rooms[room].spawn;
+      status.textContent = `${rooms[room].shop}に入りました`;
+    }
+    lockedUntil = performance.now() + 500;
+    dirty = true; canvas.focus({preventScroll:true});
+    return true;
+  }
+  onTap(doorButton, useDoor);
   select.onchange = () => {
     clearInput();
-    if (select.value) [x,z,yaw,pitch] = views[select.value];
+    if (select.value) {
+      // Moving to a viewpoint from inside a shop leaves it.
+      if (room) leaveRoom();
+      [x,z,yaw,pitch] = views[select.value];
+    }
     select.value = ''; dirty = true; canvas.focus();
   };
   function pan(right,forward) {
@@ -1712,6 +1841,14 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
   }
   function zoom(factor) { orbit.distance = clamp(orbit.distance * factor,15,74); dirty = true }
   function key(e, down) {
+    // Enter goes in or out where the door button is offered. E stays the turn to the right: right after
+    // leaving, the walker stands at the entrance facing away and may press E to turn round. A focused
+    // button or the picker handles its own Enter.
+    if (e.key === 'Enter') {
+      if (down && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey &&
+        !e.target.closest?.('button,select') && useDoor()) e.preventDefault();
+      return;
+    }
     const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase();
     if (!['w','a','s','d','q','e','+','=','-'].includes(k)) return;
     if (!down) { keys.delete(k); return }
@@ -1806,15 +1943,26 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
         orbit.z+Math.cos(orbit.bearing)*horizontal);
       camera.lookAt(orbit.x,y,orbit.z);
       place='街区の俯瞰';
+    } else if (room) {
+      camera.position.set(x,2.02+rooms[room].floor,z);
+      camera.rotation.set(pitch,yaw,0,'YXZ');
+      place=rooms[room].name;
     } else {
       camera.position.set(x,2.02+height(z)+bridgeY(z)+quarter.stepHeight(x,z),z);
       camera.rotation.set(pitch,yaw,0,'YXZ');
-      const door=doors.find(([,dx,dz]) => Math.hypot(x-dx,z-dz)<1.4);
+      const door=nearDoor();
       const alley=quarter.onPath(x,z) && (z< -33.15 || !road(x,z));
       place=door?.[0] || (alley?'住宅の路地':z>9?'石橋':z<-27?'丘の前庭':z<-9?'丘へ続く坂道':'川沿いの路地');
     }
     document.querySelector('#place').textContent=place;
-    renderer.render(scene,camera); dirty=false;
+    const offer = doorway();
+    if (offer !== shownDoor) {
+      shownDoor = offer;
+      doorButton.hidden = !offer;
+      if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
+    }
+    // Inside a room only the room is drawn.
+    renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
   function frame(now) {
     const dt=Math.min(.06,(now-last)/1000); last=now;
@@ -1834,10 +1982,11 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
     } else {
       yaw+=turn*dt*1.6;
       if (f || r) {
-        const step=4.7*dt/Math.hypot(f,r);
+        const here = room && rooms[room], walkable = here ? here.canWalk : canWalk;
+        const step=(here ? here.speed : 4.7)*dt/Math.hypot(f,r);
         const nx=x+(-Math.sin(yaw)*f+Math.cos(yaw)*r)*step, nz=z+(-Math.cos(yaw)*f-Math.sin(yaw)*r)*step;
-        if (canWalk(nx,z)) x=nx;
-        if (canWalk(x,nz)) z=nz;
+        if (walkable(nx,z)) x=nx;
+        if (walkable(x,nz)) z=nz;
       }
     }
     if (f || r || turn || dirty) renderCamera();

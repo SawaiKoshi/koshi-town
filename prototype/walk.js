@@ -5,9 +5,15 @@
     bridge: [-.65,22,.015,.012], sister: [-.1,8.3,-.79,.15],
     pisola: [-4.3,-2.5,.95,.14], hill: [-.95,-20.9,-.28,.10]
   };
+  // An entrance with a fourth entry, a room id, offers "入る". SISTER and the gallery only show a name.
   const doors = [
-    ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1], ['ゲーム展示館の入口',2.15,-32.55]
+    ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1,'pisola'], ['ゲーム展示館の入口',2.15,-32.55]
   ];
+  const rooms = {pisola: pisolaRoom};
+  // Leaving puts the walker back on the entrance step with the shop behind: the site's angle turned
+  // half round, looking level.
+  const exits = {pisola: [-8.05,-4.1,town.pisola.angle+Math.PI,0]};
+  const reach = 1.4;
   // A fixed vantage on the east bank: the bridge and river in front, PISOLA left, SISTER right,
   // the curving lane and the whole gallery front behind. Portrait screens get their own framing,
   // composed on the iPhone Safari window (393x635): a higher eye stepped back 12m so a narrower lens
@@ -29,6 +35,10 @@
   // This rig has its own focus, lens and orbit. Walking coordinates stay in metres.
   const orbit = {x:0, z:-4, bearing:-.45, elevation:.47, distance:62};
   let current = 'walk', dirty = true, last = performance.now();
+  // The room the walker is in (null outside). Inside, x and z are the room's own coordinates. The
+  // other modes leave it as it is, so "歩く" returns into the room like any other walking state.
+  let room = null, shownDoor = null, lockedUntil = 0;
+  const doorButton = document.querySelector('#door'), status = document.querySelector('#status');
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
   // Widen the composed lens only as far as it takes to keep all of PISOLA, SISTER's front and the
@@ -113,9 +123,46 @@
     };
   }
   for (const b of document.querySelectorAll('[data-mode]')) onTap(b, () => mode(b.dataset.mode));
+  const nearDoor = () => doors.find(([,dx,dz]) => Math.hypot(x-dx,z-dz)<reach);
+  // What the door button offers here: 'enter', 'leave' or null. Only while walking.
+  function doorway() {
+    if (current !== 'walk') return null;
+    if (room) {
+      const [ex,ez] = rooms[room].exit;
+      return Math.hypot(x-ex,z-ez)<reach ? 'leave' : null;
+    }
+    return nearDoor()?.[3] ? 'enter' : null;
+  }
+  function leaveRoom() {
+    status.textContent = `${rooms[room].shop}を出ました`;
+    room = null;
+  }
+  function useDoor() {
+    // A touch fires both pointerup and click, and the button then offers the opposite move in the
+    // same place (leaving also lands within reach of the entrance), so ignore it for half a second.
+    const action = doorway();
+    if (!action || performance.now() < lockedUntil) return false;
+    clearInput();
+    if (action === 'leave') {
+      [x,z,yaw,pitch] = exits[room];
+      leaveRoom();
+    } else {
+      room = nearDoor()[3];
+      [x,z,yaw,pitch] = rooms[room].spawn;
+      status.textContent = `${rooms[room].shop}に入りました`;
+    }
+    lockedUntil = performance.now() + 500;
+    dirty = true; canvas.focus({preventScroll:true});
+    return true;
+  }
+  onTap(doorButton, useDoor);
   select.onchange = () => {
     clearInput();
-    if (select.value) [x,z,yaw,pitch] = views[select.value];
+    if (select.value) {
+      // Moving to a viewpoint from inside a shop leaves it.
+      if (room) leaveRoom();
+      [x,z,yaw,pitch] = views[select.value];
+    }
     select.value = ''; dirty = true; canvas.focus();
   };
   function pan(right,forward) {
@@ -125,6 +172,14 @@
   }
   function zoom(factor) { orbit.distance = clamp(orbit.distance * factor,15,74); dirty = true }
   function key(e, down) {
+    // Enter goes in or out where the door button is offered. E stays the turn to the right: right after
+    // leaving, the walker stands at the entrance facing away and may press E to turn round. A focused
+    // button or the picker handles its own Enter.
+    if (e.key === 'Enter') {
+      if (down && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey &&
+        !e.target.closest?.('button,select') && useDoor()) e.preventDefault();
+      return;
+    }
     const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase();
     if (!['w','a','s','d','q','e','+','=','-'].includes(k)) return;
     if (!down) { keys.delete(k); return }
@@ -219,15 +274,26 @@
         orbit.z+Math.cos(orbit.bearing)*horizontal);
       camera.lookAt(orbit.x,y,orbit.z);
       place='街区の俯瞰';
+    } else if (room) {
+      camera.position.set(x,2.02+rooms[room].floor,z);
+      camera.rotation.set(pitch,yaw,0,'YXZ');
+      place=rooms[room].name;
     } else {
       camera.position.set(x,2.02+height(z)+bridgeY(z)+quarter.stepHeight(x,z),z);
       camera.rotation.set(pitch,yaw,0,'YXZ');
-      const door=doors.find(([,dx,dz]) => Math.hypot(x-dx,z-dz)<1.4);
+      const door=nearDoor();
       const alley=quarter.onPath(x,z) && (z< -33.15 || !road(x,z));
       place=door?.[0] || (alley?'住宅の路地':z>9?'石橋':z<-27?'丘の前庭':z<-9?'丘へ続く坂道':'川沿いの路地');
     }
     document.querySelector('#place').textContent=place;
-    renderer.render(scene,camera); dirty=false;
+    const offer = doorway();
+    if (offer !== shownDoor) {
+      shownDoor = offer;
+      doorButton.hidden = !offer;
+      if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
+    }
+    // Inside a room only the room is drawn.
+    renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
   function frame(now) {
     const dt=Math.min(.06,(now-last)/1000); last=now;
@@ -247,10 +313,11 @@
     } else {
       yaw+=turn*dt*1.6;
       if (f || r) {
-        const step=4.7*dt/Math.hypot(f,r);
+        const here = room && rooms[room], walkable = here ? here.canWalk : canWalk;
+        const step=(here ? here.speed : 4.7)*dt/Math.hypot(f,r);
         const nx=x+(-Math.sin(yaw)*f+Math.cos(yaw)*r)*step, nz=z+(-Math.cos(yaw)*f-Math.sin(yaw)*r)*step;
-        if (canWalk(nx,z)) x=nx;
-        if (canWalk(x,nz)) z=nz;
+        if (walkable(nx,z)) x=nx;
+        if (walkable(x,nz)) z=nz;
       }
     }
     if (f || r || turn || dirty) renderCamera();
