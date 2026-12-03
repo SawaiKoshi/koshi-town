@@ -18,6 +18,7 @@
   <select id="views" aria-label="視点を移す"><option value="">視点を移す</option><option value="bridge">石橋</option><option value="sister">SISTERの店先</option><option value="pisola">PISOLAの入口</option><option value="hill">丘の前庭</option></select>
 </nav>
 <footer>
+  <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -26,5 +27,6 @@
   <button data-key="w" aria-label="前進">▲</button><button data-key="a" aria-label="左へ">◀</button>
   <button data-key="s" aria-label="後退">▼</button><button data-key="d" aria-label="右へ">▶</button>
 </div>
-<script src="debug.js"></script><script src="vendor/three.min.js"></script><script src="neighborhood.js"></script><script src="town.js"></script><script src="walk.js"></script>
+<p id="status" role="status"></p>
+<script src="debug.js"></script><script src="vendor/three.min.js"></script><script src="neighborhood.js"></script><script src="town.js"></script><script src="pisola-room.js"></script><script src="walk.js"></script>
 </body></html>
