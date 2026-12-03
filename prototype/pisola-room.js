@@ -145,7 +145,7 @@ function pot(x,y0,z,size,height,color='#4b3426'){
 }
 function amber(x,z){
  put(x,2.75,z,.015,ceiling-2.75,.015,'#2a2420');put(x,2.7,z,.1,.07,.1,'#3a2c22',{round:true});
- put(x,2.38,z,.26,.32,.26,'#ffae48',{round:true,glow:true});put(x,2.34,z,.05,.05,.05,'#3a2c22');
+ put(x,2.38,z,.26,.32,.26,'#ffae48',{round:true,glow:true});put(x,2.35,z,.05,.05,.05,'#3a2c22');
 }
 function oval(x,z){
  put(x,2.48,z,.015,.16,.015,'#2a2420');
@@ -294,8 +294,8 @@ for(const zc of [4.6,2.5,.4,-1.7]){
 for(const z of [3.55,-.65]){stack(4.15,z,.45,.45,1.1);put(4.15,1.1,z,.42,2.2,.42,'#a0532c');for(let y=1.6;y<3.2;y+=.55)put(4.15,y,z,.43,.02,.43,'#6e3a1f')}
 solid(5.465,1.45,3.07,8.2);
 // Two square tables in the middle of the timber floor, a chair on each side.
-for(const z of [-.2,-1.8]){squareTable(2.1,z);chair(1.6,z,-1,0);chair(2.6,z,1,0)}
-solid(2.1,-1,1.4,3.2);
+// Each table and its two chairs is one solid, so the gap between the tables stays walkable.
+for(const z of [-.2,-1.8]){squareTable(2.1,z);chair(1.6,z,-1,0);chair(2.6,z,1,0);solid(2.1,z,1.5,.7)}
 for(const z of [1.3,-.6,-2.4])amber(.7,z);
 
 // --- 8. Window seats: a long timber bench with a slatted back under the garden window, square
