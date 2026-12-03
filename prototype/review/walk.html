@@ -1596,73 +1596,411 @@ const vistaKeep=[
 const vistaGallery=onSite({x:2,z:-37,angle:.035},[[-9.5,0,3.5],[9.5,0,3.5],[-9.5,5.1,3.5],[9.5,5.1,3.5]]);
 return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,pisola,vistaKeep,vistaGallery};
 })();
-</script><script>// PISOLA's interior, a placeholder room (#20, B1). B2 rebuilds what is inside from photographs.
+</script><script>// PISOLA's interior (#24, B2), rebuilt from photographs of the shop in the same box-built style as
+// the town: the reception at the top of the entrance step, stone and timber floors, a white ceiling
+// with red-brown beams, amber pendants, the curtained booths under a pergola with the fountain in
+// front, the window seats, the drink bar and the back corridor with its water wall.
 // It is its own scene: while the walker is inside only this is drawn, never the town. It uses
 // Three.js parts alone and leaves town.js (materials, random numbers, batches) and the renderer's
 // settings untouched. Local coordinates are metres with the floor at y=0; as in town.js the front
-// wall, which holds the entrance, faces the positive Z axis.
+// wall, which holds the entrance, faces the positive Z axis. Nothing here carries text.
 const pisolaRoom=(()=>{
 const T=THREE;
-// Inside measurements, fitted to the 11 x 6m shell and 3.6m walls of the facade in town.js.
-const width=10.4,depth=5.4,ceiling=3.3,front=depth/2;
+// Inside measurements: 15 x 12m, wider and deeper than the 11 x 6m facade (the room is its own scene).
+const left=-8,right=7,back=-6,front=6,ceiling=3.3;
 // The entrance has the facade door's place and size (town.js: box(-.65,1.19,3.24,1.2,2.38,...)).
 const door={x:-.65,width:1.2,height:2.38};
-// Furniture the walker goes around: centre x, z and size w (across), d (deep). B2 adds to this list.
-// The reception is provisional. In the shop the tablet reception stands straight ahead at the top of
-// the entrance steps, before the handrail; B2 moves it there from the photographs.
-const counter={x:-.15,z:-.3,w:1.4,d:.6,h:1};
-const solids=[counter];
+// The room's light, gathered here so the brightness is easy to compare and change.
+const light={
+ sky:0xffe6c6,ground:0x75583f,hemisphere:1.25,
+ fill:0xffdcb4,fillStrength:.45,
+ // Amber point lights under the pendants (no shadows), each reaching `reach` metres.
+ pendant:0xffaa58,pendantStrength:5,reach:7.5
+};
+// The room's own seeded random numbers, so the town's sequence is never disturbed.
+let seed=2404;
+const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const pick=list=>list[Math.floor(rand()*list.length)];
 const scene=new T.Scene();
-scene.background=new T.Color('#2a221d');
-const cube=new T.BoxGeometry(1,1,1),materials={};
-const lambert=color=>materials[color]??=new T.MeshLambertMaterial({color});
-function box(x,y,z,w,h,d,color,material=lambert(color)){
- const mesh=new T.Mesh(cube,material);
- mesh.position.set(x,y,z);mesh.scale.set(w,h,d);scene.add(mesh);
+scene.background=new T.Color('#231c18');
+// Every block is collected and drawn at the end as a few instanced meshes: lit or glowing, box or
+// round. As in town.js, the upper faces carry a little more reflected light.
+const shapes={box:new T.BoxGeometry(1,1,1),round:new T.CylinderGeometry(.5,.5,1,10)};
+for(const geometry of Object.values(shapes)){
+ const points=geometry.getAttribute('position'),colors=[];
+ for(let i=0;i<points.count;i++){
+  const t=Math.min(1,Math.max(0,points.getY(i)+.5));
+  colors.push(.84+t*.16,.82+t*.18,.85+t*.15);
+ }
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
 }
-// Floorboards run from the entrance to the back wall in three tones, so walking shows.
-const boards=Math.round(width/.3),board=width/boards,tones=['#a8754a','#9c6a42','#b07c50'];
-const floor=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),boards),place=new T.Object3D();
-for(let i=0;i<boards;i++){
- place.position.set(-width/2+(i+.5)*board,-.05,0);place.scale.set(board-.012,.1,depth);place.updateMatrix();
- floor.setMatrixAt(i,place.matrix);floor.setColorAt(i,new T.Color(tones[(i*7)%3]));
+const finishes={lit:new T.MeshLambertMaterial({vertexColors:true}),glow:new T.MeshBasicMaterial()};
+const parts={};
+// A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
+function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
+ const key=(round?'round':'box')+'@'+(glow?'glow':'lit');
+ (parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
 }
-scene.add(floor);
-const wall='#e9dcc6',t=.2;
-box(0,ceiling+t/2,0,width+2*t,t,depth+2*t,'#f3ece0');
-box(0,ceiling/2,-front-t/2,width+2*t,ceiling,t,wall);
-for(const side of [-1,1])box(side*(width/2+t/2),ceiling/2,0,t,ceiling,depth,wall);
+// Places the walker goes around: centre x, z and size w (across), d (deep).
+const solids=[];
+const solid=(x,z,w,d)=>solids.push({x,z,w,d});
+const wood='#8f4c29',darkWood='#6e3a1f',table='#8b5a35',iron='#1f1f22';
+const lightStone=['#d8cfbd','#cfc3ab','#e2d9c7','#c8b99c'],darkStone=['#55534f','#6a6660','#4a4845','#77716a'];
+const leaves=['#2f6b35','#3f7d3c','#285a2e','#4f8a45'];
+
+// --- Floor: beige stone in a random-length bond, red-brown boards around the booths and seats.
+put((left+right)/2,-.1,0,right-left,.04,front-back,'#8f8170');
+function stone(x0,x1,z0,z1){
+ for(let z=z1;z>z0+.01;){
+  const row=Math.min(pick([.4,.5,.6]),z-z0);
+  for(let x=x0;x<x1-.01;){
+   const tile=Math.min(pick([.4,.6,.8,.9]),x1-x);
+   put(x+tile/2,-.06,z-row/2,tile-.016,.06,row-.016,pick(['#d9c7a8','#cdb595','#e3d6bc','#c9ab86']));
+   x+=tile;
+  }
+  z-=row;
+ }
+}
+const timberX=-.6,landingX=[-2.7,1.9],rail=3;
+stone(left,right,back,-3.2);
+stone(left,timberX,-3.2,rail);
+stone(left,landingX[1],rail,front);
+// The landing at the top of the entrance step ends in a dark stone edge.
+put(-.4,0,rail+.06,landingX[1]-landingX[0],.012,.1,'#5f5b55');
+for(let x=timberX;x<right-.01;x+=.2){
+ const end=x>=landingX[1]?front:rail;
+ for(let z=-3.2-rand()*1.6;z<end;){
+  const from=Math.max(z,-3.2),length=1.2+rand()*1.2,to=Math.min(z+length,end);
+  if(to-from>.05)put(x+.1,-.06,(from+to)/2,.19,.06,to-from-.012,pick(['#8a4f2e','#7f4729','#93573a','#86492b']));
+  z+=length;
+ }
+}
+
+// --- Walls, windows and the views beyond them.
+const wall='#d6c5a6',t=.2,skirting='#5e3b26';
+function wallX(x,z0,z1,y0,y1,color=wall){put(x+Math.sign(x)*t/2,y0,(z0+z1)/2,t,y1-y0,z1-z0,color)}
+function wallZ(z,x0,x1,y0,y1,color=wall){put((x0+x1)/2,y0,z+Math.sign(z)*t/2,x1-x0,y1-y0,t,color)}
+put((left+right)/2,ceiling,0,right-left+2*t,t,front-back+2*t,'#efe8dc');
+wallZ(back,left,right,0,ceiling,'#bfae92');
+// Windows: the left wall looks onto a lit garden, the right wall onto the street at night.
+const windows={left:[-2.8,2.8],right:[-2.8,5.6]},sill=.55,head=2.75;
+for(const [x,[z0,z1]] of [[left,windows.left],[right,windows.right]]){
+ wallX(x,back,z0,0,ceiling);wallX(x,z1,front,0,ceiling);
+ wallX(x,z0,z1,0,sill);wallX(x,z0,z1,head,ceiling);
+ const s=Math.sign(x);
+ for(let z=z0;z<=z1+.01;z+=(z1-z0)/Math.round((z1-z0)/1.4))put(x+s*.04,sill,z,.08,head-sill,.07,'#202224');
+ put(x+s*.04,2.12,(z0+z1)/2,.08,.06,z1-z0,'#202224');
+ put(x-s*.06,sill-.04,(z0+z1)/2,.14,.04,z1-z0,'#7a4a2c');
+ // A rolled fabric shade at the head of the window.
+ put(x-s*.06,head-.22,(z0+z1)/2,.07,.22,z1-z0,'#5c5e64');
+}
+// The garden outside the window seats: dark ground, shrubs and a few warm uplights.
+put(-9.4,-.2,0,2.6,.4,7.4,'#2b3027');put(-10.75,-.2,0,.2,4,7.4,'#1d2420');put(-9.4,3.6,0,2.8,.2,7.4,'#151a1d');
+for(let i=0;i<70;i++){
+ const z=-3.2+rand()*6.4,x=-10.5+rand()*1.9,h=.4+rand()*2.4;
+ put(x,h*.4,z,.25+rand()*.35,.18+rand()*.25,.25+rand()*.35,pick(['#2b4730','#355a37','#466b41','#203a27']),{ry:rand()*3});
+}
+for(const z of [-2.4,-.6,1.2,2.6])put(-8.9,.2,z,.08,.06,.08,'#ffd9a0',{glow:true});
+// The street outside the right-hand window: a dark railing and scattered city lights.
+put(8.3,-.2,1.4,2.4,.4,9.2,'#26282f');put(9.6,-.2,1.4,.2,4,9.2,'#1b2033');put(8.3,3.6,1.4,2.8,.2,9.2,'#12151d');
+put(7.6,.95,1.4,.05,.05,8.6,'#3a3d44');
+for(let z=-2.6;z<5.6;z+=1.1)put(7.6,0,z,.05,.95,.05,'#3a3d44');
+for(let i=0;i<26;i++)put(9.48,.9+rand()*2.4,-2.6+rand()*8,.04,.05+rand()*.12,.05+rand()*.14,pick(['#ffcf7a','#ff6a5a','#7fb4ff','#f4f0e6','#ffa24a']),{glow:true});
 // The front wall is built around the doorway; the door itself is closed, lit glass above a panel.
-const left=door.x-door.width/2,right=door.x+door.width/2;
-box((-width/2+left)/2,ceiling/2,front+t/2,left+width/2,ceiling,t,wall);
-box((right+width/2)/2,ceiling/2,front+t/2,width/2-right,ceiling,t,wall);
-box(door.x,(ceiling+door.height)/2,front+t/2,door.width,ceiling-door.height,t,wall);
-box(door.x,door.height/2,front+.02,door.width,door.height,.04,'#3f514d');
-box(door.x,1.63,front-.01,.88,1.29,.02,null,new T.MeshBasicMaterial({color:'#f2dcb0'}));
+const doorL=door.x-door.width/2,doorR=door.x+door.width/2;
+wallZ(front,left,doorL,0,ceiling);wallZ(front,doorR,right,0,ceiling);wallZ(front,doorL,doorR,door.height,ceiling);
+put(door.x,0,front+.02,door.width,door.height,.04,'#3f514d');
+put(door.x,.99,front-.01,.88,1.29,.02,'#f2dcb0',{glow:true});
 // Skirting boards mark where the walls meet the floor.
-for(const side of [-1,1]){box(0,.06,side*(front-.03),width,.12,.06,'#7a5a40');box(side*(width/2-.03),.06,0,.06,.12,depth,'#7a5a40')}
-// Reception: a counter with a tablet on a stand.
-box(counter.x,counter.h/2,counter.z,counter.w,counter.h,counter.d,'#6e4a2f');
-box(counter.x,counter.h+.02,counter.z,counter.w+.08,.04,counter.d+.08,'#d9c3a0');
-box(counter.x-.35,counter.h+.2,counter.z,.05,.36,.05,'#2b2b2e');
-box(counter.x-.35,counter.h+.42,counter.z+.03,.36,.26,.03,'#2b2b2e');
-box(counter.x-.35,counter.h+.42,counter.z+.05,.32,.22,.01,null,new T.MeshBasicMaterial({color:'#bfe3e0'}));
+put((left+right)/2,0,back+.03,right-left,.12,.06,skirting);put((left+right)/2,0,front-.03,right-left,.12,.06,skirting);
+put(left+.03,0,0,.06,.12,front-back,skirting);put(right-.03,0,0,.06,.12,front-back,skirting);
+
+// --- Ceiling: thick red-brown beams across the room, a long beam over each aisle, downlights.
+for(const z of [4.5,2.5,.5,-1.5,-3.6,-5.2])put((left+right)/2,2.98,z,right-left,.32,.26,'#7a3f22');
+for(const x of [timberX,4.15])put(x,3.04,-.1,.22,.26,6.2,'#7a3f22');
+for(const x of [-6.6,-3.6,-.6,2.4,5.4])for(const z of [3.5,1.5,-.5,-2.5,-4.5])put(x+.75,3.285,z,.16,.015,.16,'#fff1d0',{glow:true});
+
+// --- Pieces used in several places.
+function plant(x,y0,z,height,spread,count=46){
+ put(x,y0,z,.05,height*.8,.05,'#6b5a45',{rz:(rand()-.5)*.1});
+ // Branches leave the trunk at rising heights; the leaves gather around their tips and the top.
+ const tips=[[x,y0+height*.85,z]],branches=4;
+ for(let b=0;b<branches;b++){
+  const a=b*2.4+rand(),y=y0+height*(.4+.4*b/branches),r=spread*(.55+.35*rand()),lift=.18+rand()*.2;
+  const length=Math.hypot(r,lift),tilt=Math.atan2(lift,r);
+  put(x+Math.cos(a)*r/2,y-.015+lift/2,z+Math.sin(a)*r/2,length,.03,.03,'#6b5a45',{ry:-a,rz:tilt});
+  tips.push([x+Math.cos(a)*r,y+lift,z+Math.sin(a)*r]);
+ }
+ for(let i=0;i<count;i++){
+  const [tx,ty,tz]=tips[i%tips.length],a=rand()*Math.PI*2,r=spread*.45*Math.sqrt(rand());
+  put(tx+Math.cos(a)*r,ty+(rand()-.4)*height*.18,tz+Math.sin(a)*r,.24,.03,.13,pick(leaves),{ry:a+rand(),rx:(rand()-.5)*.7,rz:(rand()-.5)*.6});
+ }
+}
+function pot(x,y0,z,size,height,color='#4b3426'){
+ put(x,y0,z,size,height,size,color,{round:true});
+ for(let i=1;i<4;i++)put(x,y0+height*i/4-.015,z,size+.02,.03,size+.02,'#3a281d',{round:true});
+ put(x,y0+height-.02,z,size*.9,.03,size*.9,'#7a5a3a',{round:true});
+}
+function amber(x,z){
+ put(x,2.75,z,.015,ceiling-2.75,.015,'#2a2420');put(x,2.7,z,.1,.07,.1,'#3a2c22',{round:true});
+ put(x,2.38,z,.26,.32,.26,'#ffae48',{round:true,glow:true});put(x,2.34,z,.05,.05,.05,'#3a2c22');
+}
+function oval(x,z){
+ put(x,2.48,z,.015,.16,.015,'#2a2420');
+ put(x,2.2,z,.2,.28,.2,'#fff6e6',{round:true,glow:true});
+}
+function squareTable(x,z,size=.7){
+ put(x,.72,z,size,.05,size,'#9a5c34');put(x,0,z,.07,.72,.07,iron);put(x,0,z,.4,.03,.4,iron);
+}
+// A timber chair with a beige seat; (bx, bz) points from the seat to its back.
+function chair(x,z,bx,bz){
+ put(x,.38,z,.5,.04,.5,'#9a5c34');put(x,.42,z,.46,.07,.46,'#cdb08a');
+ for(const sx of [-1,1])for(const sz of [-1,1])put(x+sx*.21,0,z+sz*.21,.04,.38,.04,'#9a5c34');
+ put(x+bx*.23,.45,z+bz*.23,bx?.05:.5,.36,bz?.05:.5,'#9a5c34',{rz:-bx*.12,rx:bz*.12});
+ for(const s of [-1,1])put(x+(bz?s*.23:0),.45,z+(bx?s*.23:0),.04,.2,.04,'#9a5c34');
+}
+// Stacked dark stone around a core, as on the reception planter and the pillar bases.
+function stack(x,z,w,d,height,{tones=darkStone,course=.14}={}){
+ put(x,0,z,w-.04,height,d-.04,'#4c4a47');
+ for(let y=0;y<height-.01;y+=course){
+  const h=Math.min(course,height-y)-.012;
+  for(const [along,across,face] of [[w,d,'z'],[d,w,'x']])for(const s of [-1,1]){
+   for(let u=-along/2+rand()*.15-.15;u<along/2;){
+    const len=.2+rand()*.22,a=Math.max(u,-along/2),b=Math.min(u+len,along/2),out=across/2-.03+rand()*.03;
+    if(b-a>.04)face==='z'?put(x+(a+b)/2,y,z+s*out,b-a-.012,h,.06,pick(tones)):put(x+s*out,y,z+(a+b)/2,.06,h,b-a-.012,pick(tones));
+    u+=len;
+   }
+  }
+ }
+}
+
+// --- 1. Entrance and reception: the landing, the black-barred handrail with a timber rail on top,
+// the tablet on its stand and the sign beside it, the rubber plant and the stone planter.
+function handrail(x0,z0,x1,z1){
+ const length=Math.hypot(x1-x0,z1-z0),alongX=z0===z1,mx=(x0+x1)/2,mz=(z0+z1)/2;
+ put(mx,.92,mz,alongX?length+.04:.09,.06,alongX?.09:length+.04,'#9a5a32');
+ put(mx,.06,mz,alongX?length:.04,.04,alongX?.04:length,iron);
+ put(mx,.86,mz,alongX?length:.04,.04,alongX?.04:length,iron);
+ for(let u=0;u<=length+.001;u+=.12){
+  const x=alongX?x0+u:x0,z=alongX?z0:z0+u,post=u<.01||u>length-.01||Math.round(u/.12)%5===0;
+  put(x,0,z,post?.05:.022,.9,post?.05:.022,iron);
+ }
+}
+handrail(-1.5,rail,.4,rail);handrail(landingX[0],rail,landingX[0],front);
+solid(-.55,rail,1.9,.1);solid(landingX[0],(rail+front)/2,.1,front-rail);
+// A low wall of the same dark stone closes the landing on the right.
+stack(landingX[1],(rail+front)/2,.26,front-rail,1);put(landingX[1],1,(rail+front)/2,.32,.05,front-rail,'#9a5a32');
+solid(landingX[1],(rail+front)/2,.26,front-rail);
+// The reception tablet faces the entrance; its screen is plain light, with no words.
+const tablet={x:-.75,z:3.35},tilt=-.4;
+put(tablet.x,0,tablet.z,.32,.03,.32,iron);put(tablet.x,0,tablet.z,.04,1.02,.04,iron);
+put(tablet.x,.98,tablet.z,.36,.27,.03,'#151517',{rx:tilt});
+put(tablet.x,1.115-.016*Math.sin(tilt)-.11,tablet.z+.016*Math.cos(tilt),.31,.22,.01,'#cfe6ee',{rx:tilt,glow:true});
+solid(tablet.x,tablet.z,.4,.4);
+// The sign beside it: a blank board on a stand.
+put(-.1,0,3.33,.04,.62,.04,iron);put(-.1,0,3.33,.32,.02,.26,iron);
+put(-.1,.62,3.33,.44,.52,.03,'#2c2a28');put(-.1,.66,3.35,.4,.44,.01,'#f0ece4');
+solid(-.1,3.33,.5,.3);
+pot(-.75,0,2.55,.5,.55,'#3b3029');plant(-.75,.55,2.55,1.9,.55,60);solid(-.75,2.55,.5,.5);
+const planter={x:.25,z:2.25,w:1.5,d:.7,h:.85};
+stack(planter.x,planter.z,planter.w,planter.d,planter.h);
+put(planter.x,planter.h,planter.z,planter.w+.08,.05,planter.d+.08,'#9a5a32');
+for(let i=0;i<26;i++){
+ const a=rand()*Math.PI*2;
+ put(.55+Math.cos(a)*.18,.9+rand()*.12,2.25+Math.sin(a)*.14,.22,.03,.04,pick(['#8fa39a','#a3b5a8','#7d948a']),{ry:a,rz:.5+rand()*.5});
+}
+plant(-.2,.9,2.25,.45,.22,14);
+solid(planter.x,planter.z,planter.w,planter.d);
+
+// --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
+// curtains tied open on the sides, white leather benches, timber tables and white pendants.
+const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
+put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
+const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
+for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
+for(const z of postsZ)put(booth.mx,2.62,z,booth.x1-booth.x0,.1,.12,wood);
+for(const x of postsX)put(x,2.62,booth.mz,.12,.1,booth.z1-booth.z0,wood);
+for(let z=booth.z0-.3;z<=booth.z1+.31;z+=.3)put(booth.mx,2.74,z,booth.x1-booth.x0+.6,.1,.06,darkWood);
+for(let x=booth.x0-.3;x<=booth.x1+.31;x+=.6)put(x,2.84,booth.mz,.08,.1,booth.z1-booth.z0+.6,darkWood);
+for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
+ put(booth.mx,.12,z-s*.07,booth.x1-booth.x0,.88,.1,'#c9bda6');
+ for(let y=.12;y<.99;y+=.22)for(let x=booth.x0-rand()*.3;x<booth.x1;){
+  const len=.35+rand()*.2,a=Math.max(x,booth.x0),b=Math.min(x+len,booth.x1);
+  if(b-a>.05)put((a+b)/2,y,z+s*(.01+rand()*.015),b-a-.014,.21,.07,pick(lightStone));
+  x+=len;
+ }
+ for(let i=0;i<5;i++)put(booth.mx,1.08+i*.16,z,booth.x1-booth.x0,.07,.05,'#9a5230');
+ for(let x=booth.x0+.1;x<booth.x1;x+=.2)put(x,1.06,z-s*(.13+(Math.round(x*5)%2)*.03),.2,1.5,.03,'#d5c7a8');
+}
+for(const x of [booth.x0,booth.x1]){
+ const s=x<booth.mx?-1:1;
+ put(x,2.56,booth.mz,.03,.03,booth.z1-booth.z0,'#2a2420');
+ for(const z of postsZ)for(const side of [-1,1]){
+  const cz=z+side*.17;
+  if(cz<booth.z0||cz>booth.z1)continue;
+  put(x-s*.02,1.5,cz,.14,1.06,.26,'#d9ccb0');put(x-s*.02,1.18,cz,.1,.32,.14,'#d1c3a6');
+  put(x-s*.02,.15,cz,.13,1.03,.22,'#d9ccb0');put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
+ }
+}
+for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2,booth.x1]])for(const [z0,z1] of [[booth.z0,booth.mz],[booth.mz,booth.z1]]){
+ const zc=(z0+z1)/2,len=1.7,bx=cx+(openX<cx?.08:-.08);
+ for(const s of [-1,1]){
+  const edge=s<0?z0:z1;
+  put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
+  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+ }
+ put(bx,.7,zc,1.25,.06,.6,table);put(bx,.12,zc,.08,.58,.08,iron);
+ oval(bx,zc);
+}
+for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
+ put(booth.mx,.12,zc,.06,2.5,1.6,'#4c3f33');
+ for(let z=zc-.75;z<zc+.76;z+=.1)put(booth.mx,.12,z,.09,2.5,.02,'#6a5848');
+}
+solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
+
+// --- 6. The fountain before the booths: a stone animal pours into a pool edged with weathered
+// stone, a plant in a tall pot on each side. Violet light glows along the wainscot's foot.
+const pool={x:-2.3,z:.7,w:2.4,d:1};
+put(pool.x,0,pool.z,pool.w-.3,.06,pool.d-.1,'#2f3540');put(pool.x,.08,pool.z,pool.w-.3,.02,pool.d-.1,'#4d5e6c');
+put(pool.x,0,pool.z+pool.d/2-.1,pool.w,.26,.2,'#6c665d');
+for(const s of [-1,1])put(pool.x+s*(pool.w/2-.1),0,pool.z,.2,.26,pool.d,'#6c665d');
+for(let i=0;i<8;i++)put(pool.x-pool.w/2+.15+i*.3,.26,pool.z+pool.d/2-.1+(rand()-.5)*.06,.28,.03,.2,pick(['#5f5a52','#77716a','#66615a']));
+for(let x=pool.x-1;x<=pool.x+1.01;x+=.2)put(x,.14,pool.z+.32,.03,.03,.03,'#e2e7ff',{glow:true});
+put(pool.x,.12,booth.z1+.03,pool.w-.4,.03,.03,'#b9a3e0',{glow:true});
+const statue='#cfc5ae';
+put(pool.x,0,.45,.45,.4,.4,'#7d7a74');put(pool.x,.4,.47,.5,.12,.38,statue);
+put(pool.x,.52,.47,.4,.38,.32,'#c6bba3');put(pool.x,.9,.47,.34,.34,.28,statue);
+for(const s of [-1,1])put(pool.x+s*.17,.88,.6,.08,.26,.1,'#c3b79e');
+put(pool.x,1.24,.5,.3,.26,.27,statue);put(pool.x,1.27,.66,.14,.1,.08,'#bdb196');
+for(const s of [-1,1])put(pool.x+s*.1,1.5,.48,.07,.08,.06,'#c3b79e');
+put(pool.x,1.29,.74,.025,.025,.1,'#8a8f93');
+put(pool.x,.24,.79,.025,1.07,.025,'#cfe0ec',{glow:true});
+put(pool.x,.08,.8,.22,.18,.22,'#5b5249',{round:true});
+for(const x of [pool.x-.8,pool.x+.8]){put(x,0,pool.z,.4,.2,.4,'#d9d2c4');pot(x,.2,pool.z,.42,.5);plant(x,.7,pool.z,1.6,.5,44)}
+solid(pool.x,pool.z,pool.w,pool.d);
+
+// --- 7. Seats along the right-hand window: high-backed beige benches facing over timber tables,
+// set at right angles to the glass, with timber pillars on dark stone bases.
+for(const zc of [4.6,2.5,.4,-1.7]){
+ for(const s of [-1,1]){
+  put(5.65,0,zc+s*.66,2.6,.3,.5,wood);put(5.65,.3,zc+s*.66,2.6,.14,.5,'#c9b79a');
+  put(5.65,.3,zc+s*.96,2.6,.85,.14,'#c4b192');put(5.65,1.15,zc+s*.96,2.64,.05,.18,wood);
+ }
+ put(5.75,.72,zc,1.5,.06,.74,table);put(5.4,0,zc,.08,.72,.08,iron);
+ amber(5.6,zc);
+}
+for(const z of [3.55,-.65]){stack(4.15,z,.45,.45,1.1);put(4.15,1.1,z,.42,2.2,.42,'#a0532c');for(let y=1.6;y<3.2;y+=.55)put(4.15,y,z,.43,.02,.43,'#6e3a1f')}
+solid(5.465,1.45,3.07,8.2);
+// Two square tables in the middle of the timber floor, a chair on each side.
+for(const z of [-.2,-1.8]){squareTable(2.1,z);chair(1.6,z,-1,0);chair(2.6,z,1,0)}
+solid(2.1,-1,1.4,3.2);
+for(const z of [1.3,-.6,-2.4])amber(.7,z);
+
+// --- 8. Window seats: a long timber bench with a slatted back under the garden window, square
+// tables, beige-seated chairs and, at the end, a painting of three red flowers.
+put(-7.73,0,-.1,.5,.42,5.4,'#8a4f2c');put(-7.73,.42,-.1,.48,.06,5.3,'#9c8a70');
+for(let i=0;i<3;i++)put(-7.95,.55+i*.15,-.1,.05,.07,5.4,'#a5642f');
+for(let z=-2.75;z<2.66;z+=1.35)put(-7.95,0,z,.07,.95,.07,'#8a4f2c');
+for(const z of [1.9,.6,-.7,-2]){squareTable(-7.05,z);chair(-6.42,z,1,0)}
+solid(-7.05,-.1,1.9,5.4);
+put(-7,0,-3.3,2,ceiling,.2,wall);solid(-7,-3.3,2,.2);
+put(-7,1.3,-3.19,1.04,.68,.03,'#5a3d28');put(-7,1.33,-3.175,.98,.62,.01,'#9fb0be');put(-7,1.33,-3.17,.98,.18,.01,'#6b4a30');
+for(const x of [-7.3,-7,-6.7]){
+ put(x,1.64,-3.165,.17,.17,.01,'#e8603c');put(x,1.69,-3.16,.07,.07,.01,'#f2c04a');
+ for(const [dx,dy] of [[-.1,0],[.1,0],[0,-.1],[0,.1]])put(x+dx,1.69+dy,-3.166,.06,.06,.01,'#c8402a');
+}
+put(-6.35,1.05,-3.15,.5,.04,.12,'#7a4a2c');put(-6.5,1.09,-3.15,.08,.14,.08,'#efe6d2');plant(-6.25,1.09,-3.13,.25,.12,8);
+// Tufted brown booths along the front wall, left of the landing.
+for(const [cx,w] of [[-6.7,2],[-4.4,1.9]]){
+ put(cx,0,5.7,w,.45,.55,'#5e3d2c');put(cx,.45,5.9,w,.9,.14,'#6e4a35');
+ for(let y=.6;y<1.3;y+=.2)for(let x=cx-w/2+.15;x<cx+w/2;x+=.25)put(x,y,5.83,.04,.04,.01,'#4a2f22');
+ put(cx,.72,4.95,w-.3,.06,.75,table);put(cx,0,4.95,.08,.72,.08,iron);
+ put(cx,0,4.22,w,.45,.5,'#5e3d2c');put(cx,.45,4.02,w,.9,.14,'#6e4a35');
+ amber(cx,4.95);
+}
+solid(-5.6,4.95,4.6,2.1);
+// A tall plant by the front wall, right of the landing.
+pot(2.5,0,5.4,.55,.6);plant(2.5,.6,5.4,1.9,.55,50);solid(2.5,5.4,.6,.6);
+
+// --- 9. The drink bar: timber planks laid in rows on the back wall, a stone-topped counter with
+// brown doors, drink machines, jugs, cups and a wall-mounted screen (plain black).
+for(let y=0;y<ceiling-.01;y+=.17)for(let x=-.2-rand()*.8;x<right;){
+ const len=.7+rand()*.7,a=Math.max(x,-.2),b=Math.min(x+len,right);
+ if(b-a>.05)put((a+b)/2,y,back+.02+rand()*.02,b-a-.02,.155,.04,pick(['#c98a3e','#d39a4c','#b97a35','#c48640','#a96d2e']));
+ x+=len;
+}
+put(3,0,-5.65,5.6,.9,.62,'#6b4a33');
+for(let x=.9;x<5.8;x+=.7)put(x,.05,-5.335,.015,.8,.01,'#4d3424');
+put(3,.9,-5.63,5.7,.05,.7,'#d6c6a6');
+put(.7,.95,-5.75,.6,.6,.42,'#e8e6e1');put(.55,1.06,-5.535,.24,.4,.02,'#2a3440');
+for(let i=0;i<6;i++)put(.49+(i%2)*.1,1.12+Math.floor(i/2)*.1,-5.52,.05,.05,.01,'#56b8ff',{glow:true});
+put(1.65,.95,-5.8,.95,.12,.26,'#7a4f2e');
+for(let i=0;i<6;i++){const x=1.27+i*.15;put(x,1.07,-5.8,.1,.28,.1,'#f2efe8');put(x,1.07,-5.8,.105,.14,.105,pick(['#d86a2c','#b8452e','#e0a033','#9a3a28']))}
+put(2.5,.95,-5.72,.2,.5,.38,'#1c1c1e');put(2.82,.95,-5.72,.42,.56,.4,'#c6c8ca');put(2.82,1.3,-5.515,.18,.12,.01,'#3b78c8',{glow:true});
+put(2.82,1.51,-5.75,.4,.2,.3,'#efe9dc');
+put(3.95,.95,-5.55,.55,.22,.55,'#161618',{round:true});put(3.95,1.17,-5.55,.45,.02,.45,'#9a9a9a',{round:true});
+put(4.35,.95,-5.82,1,.15,.3,'#7a4f2e');put(4.35,1.1,-5.86,1,.15,.22,'#7a4f2e');
+for(let i=0;i<8;i++)put(3.95+i*.11,1.1+(i%2)*.15,-5.8-(i%2)*.04,.08,.1,.08,'#2f3a33');
+put(5.3,.95,-5.6,.8,.03,.5,'#a7a9ab');
+for(let i=0;i<10;i++)put(5.0+(i%5)*.15,.98,-5.72+Math.floor(i/5)*.2,.11,.1,.11,pick(['#2d4a7a','#c9a646','#3a4f86']),{round:true});
+put(2.9,1.6,-5.93,1.32,.78,.05,'#141517');
+solid(3,-5.65,5.6,.7);
+
+// --- 10. The back corridor: urn fountains in a low stone trough behind the booths, the water wall
+// at the end and a flower stand on a stone column.
+put(-2.7,0,-3.5,3.4,.32,.6,'#5f5b55');put(-2.7,.32,-3.5,3.2,.01,.45,'#4a5866');
+for(const x of [-3.7,-1.8]){
+ put(x,.32,-3.5,.44,.8,.44,'#4a4038',{round:true});
+ for(let y=.42;y<1.1;y+=.12)put(x,.32+y-.32,-3.5,.46,.03,.46,'#3a3029',{round:true});
+ put(x,1.12,-3.5,.3,.02,.3,'#cfe0ec',{round:true,glow:true});
+}
+plant(-2.7,.32,-3.5,.7,.25,20);
+put(-2.7,.12,booth.z0-.03,3.4,.03,.03,'#b9a3e0',{glow:true});
+solid(-2.7,-3.5,3.4,.6);
+put(-7.88,0,-4.65,.24,2.6,1.5,'#4a4540');put(-7.75,.45,-4.65,.02,1.95,1.2,'#b9d3d6',{glow:true});
+for(let i=0;i<11;i++)for(let j=0;j<10;j++){
+ const z=-5.15+i*.1+Math.sin(j*.55+i*.3)*.06;
+ put(-7.735,.5+j*.19,z,.01,.19,.015,'#e8f3f4',{glow:true});
+}
+put(-7.65,0,-4.65,.7,.45,1.5,'#8d8880');put(-7.62,.45,-4.65,.6,.01,1.4,'#6f8290');
+solid(-7.65,-4.65,.7,1.5);
+stack(-6.6,-5.4,.32,.32,.9,{tones:['#5a5853','#6c6862','#4f4d49']});
+put(-6.6,.9,-5.4,.05,.55,.05,'#3f6b5c');put(-6.6,1.45,-5.4,.22,.03,.22,'#3f6b5c',{round:true});
+for(let i=0;i<9;i++)put(-6.6+(rand()-.5)*.14,1.48+rand()*.25,-5.4+(rand()-.5)*.14,.06,.06,.06,pick(['#e0404a','#f2a03a','#f2d04a','#d8304a']));
+solid(-6.6,-5.4,.4,.4);
+// A sconce on the corridor wall.
+put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#ffd9a0',{glow:true});
+
+// --- Build the instanced meshes.
+const place=new T.Object3D();
+for(const [key,items] of Object.entries(parts)){
+ const [shape,finish]=key.split('@'),mesh=new T.InstancedMesh(shapes[shape],finishes[finish],items.length);
+ items.forEach(([x,y,z,w,h,d,rx,ry,rz,color],i)=>{
+  place.position.set(x,y,z);place.rotation.set(rx,ry,rz);place.scale.set(w,h,d);place.updateMatrix();
+  mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
+ });
+ scene.add(mesh);
+}
 // Warm room light. Nothing here casts a shadow: town.js draws the sun's shadow map once and turns
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
-scene.add(new T.HemisphereLight(0xfff1dc,0xb39a80,1.7));
-const lamp=new T.DirectionalLight(0xffe2bd,1.1);lamp.position.set(2,6,4);scene.add(lamp);
+scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
+const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
+for(const [x,y,z] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6]]){
+ const bulb=new T.PointLight(light.pendant,light.pendantStrength,light.reach,2);bulb.position.set(x,y,z);scene.add(bulb);
+}
 // The same 0.24m clearance as walking outside.
 const margin=.24;
 function canWalk(x,z){
- if(Math.abs(x)>width/2-margin||Math.abs(z)>front-margin)return false;
+ if(x<left+margin||x>right-margin||z<back+margin||z>front-margin)return false;
  return !solids.some(s=>Math.abs(x-s.x)<s.w/2+margin&&Math.abs(z-s.z)<s.d/2+margin);
 }
 return {
  shop:'PISOLA',name:'PISOLAの店内',scene,canWalk,floor:0,
- // Walking speed in m/s: 60% of the 4.7 outside, so the room is not crossed in two seconds.
+ // Walking speed in m/s: 60% of the 4.7 outside.
  speed:2.8,
- // About 1m inside the entrance, facing into the shop and a little down to the reception.
- spawn:[door.x,front-1,0,-.12],
+ // About 1m inside the entrance, turned a little left so the fountain shows past the reception on
+ // narrow screens too, looking a little down.
+ spawn:[door.x,front-1,.12,-.12],
  // "出る" is offered within 1.4m of this point just inside the door.
  exit:[door.x,front-.5]
 };
