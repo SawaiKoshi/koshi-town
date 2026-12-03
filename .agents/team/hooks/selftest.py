@@ -77,6 +77,10 @@ BLOCK_BASH = [
     "git push origin agent/1-x:main",
     "mkdir -p /tmp/agent-guard-test && rm -rf /tmp/agent-guard-test",
     "FOO=1 timeout 10 git push --force",
+    "cat server.key",
+    "cp certs/tls.key /tmp/x",
+    "cat > /tmp/r.sh <<'EOF'\ncat secrets/private.key\nEOF",
+    "cat ~/.ssh/config",
 ]
 
 ALLOW_BASH = [
@@ -109,6 +113,9 @@ ALLOW_BASH = [
     "git grep -n 'DROP TABLE' -- reception_migration",
     "npm ci",
     "echo $PATH",
+    "cat > /tmp/repro.mjs <<'EOF'\nawait p.key('keyDown', {key: 'Enter'})\nEOF\nnode /tmp/repro.mjs",
+    "node -e \"page.key('Enter')\"",
+    "gh issue create --title 'x' --body 'await p.key(\\'keyDown\\')'",
 ]
 
 BLOCK_FILES = [
