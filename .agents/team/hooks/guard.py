@@ -58,6 +58,20 @@ def tokenize(command):
         return text.split()
 
 
+CALL_NAME = re.compile(r"^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$")
+
+
+def mark_calls(tokens):
+    """すぐ後ろに ( が続く a.b 形の単語（p.key( など）はプログラムの呼び出しなので、
+    ファイル名と見なさないよう末尾に () を付ける。シェルで server.key( と書くと文法の誤りになるため、
+    本物の鍵ファイルの指定はこの形にならない。コマンド名（ドットを含まない単語）は変えない。"""
+    out = list(tokens)
+    for i in range(len(out) - 1):
+        if out[i + 1] == "(" and CALL_NAME.match(out[i]):
+            out[i] = out[i] + "()"
+    return out
+
+
 def segments(tokens):
     current = []
     for tok in tokens:
@@ -279,7 +293,7 @@ def writes_protected(seg):
 def check_command(command):
     if re.search(r"(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", command):
         return "ダウンロードしたスクリプトをそのまま実行する操作"
-    for seg in segments(tokenize(command)):
+    for seg in segments(mark_calls(tokenize(command))):
         if writes_protected(seg):
             return PROTECTED_REASON
         reason = check_segment(seg)
