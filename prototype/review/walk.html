@@ -1996,6 +1996,9 @@ function canWalk(x,z){
 }
 return {
  shop:'PISOLA',name:'PISOLAの店内',scene,canWalk,floor:0,
+ // Eye height above the floor inside, lower than the 2.02m outside: chosen by comparing both on
+ // the review page (#24), it sees the room as a standing visitor does in the photographs.
+ eye:1.6,
  // Walking speed in m/s: 60% of the 4.7 outside.
  speed:2.8,
  // About 1m inside the entrance, turned a little left so the fountain shows past the reception on
@@ -2289,7 +2292,8 @@ return {
       camera.lookAt(orbit.x,y,orbit.z);
       place='街区の俯瞰';
     } else if (room) {
-      camera.position.set(x,2.02+rooms[room].floor,z);
+      // A room may set its own eye height (PISOLA: 1.6m); outside it stays 2.02m.
+      camera.position.set(x,(rooms[room].eye ?? 2.02)+rooms[room].floor,z);
       camera.rotation.set(pitch,yaw,0,'YXZ');
       place=rooms[room].name;
     } else {
