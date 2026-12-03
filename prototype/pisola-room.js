@@ -398,6 +398,9 @@ function canWalk(x,z){
 }
 return {
  shop:'PISOLA',name:'PISOLAの店内',scene,canWalk,floor:0,
+ // Eye height above the floor inside, lower than the 2.02m outside: chosen by comparing both on
+ // the review page (#24), it sees the room as a standing visitor does in the photographs.
+ eye:1.6,
  // Walking speed in m/s: 60% of the 4.7 outside.
  speed:2.8,
  // About 1m inside the entrance, turned a little left so the fountain shows past the reception on

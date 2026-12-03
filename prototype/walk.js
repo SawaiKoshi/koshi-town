@@ -282,7 +282,8 @@
       camera.lookAt(orbit.x,y,orbit.z);
       place='街区の俯瞰';
     } else if (room) {
-      camera.position.set(x,2.02+rooms[room].floor,z);
+      // A room may set its own eye height (PISOLA: 1.6m); outside it stays 2.02m.
+      camera.position.set(x,(rooms[room].eye ?? 2.02)+rooms[room].floor,z);
       camera.rotation.set(pitch,yaw,0,'YXZ');
       place=rooms[room].name;
     } else {
