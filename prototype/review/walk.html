@@ -1825,6 +1825,13 @@ return {
     return true;
   }
   onTap(doorButton, useDoor);
+  // A tap acts on pointerup and moves focus to the canvas; the touch's compatibility mousedown would
+  // then focus the button again and the locked click leave it there. Cancelling the touch's
+  // pointerdown drops those mouse events (the click still comes). The keyboard keeps the button.
+  doorButton.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') e.preventDefault() });
+  // A held Enter on the focused button would click it again on every repeat, so after the lock it
+  // would go back out. Only a fresh press acts, as with Enter elsewhere on the page.
+  doorButton.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat) e.preventDefault() });
   select.onchange = () => {
     clearInput();
     if (select.value) {
