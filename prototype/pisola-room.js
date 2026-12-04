@@ -270,76 +270,54 @@ for(let i=0;i<8;i++)put(pool.x-pool.w/2+.15+i*.3,.26,pool.z+pool.d/2-.1+(rand()-
 for(let x=pool.x-1;x<=pool.x+1.01;x+=.2)put(x,.14,pool.z+.32,.03,.03,.03,'#e2e7ff',{glow:true});
 put(pool.x,.12,booth.z1+.03,pool.w-.4,.03,.03,'#b9a3e0',{glow:true});
 put(pool.x,0,.45,.45,.4,.4,'#7d7a74');
-// The statue (#26): two stone frogs, the upper one sitting on the lower one's back with both front
-// feet under its chin, the lower one crouched low and wide with its hind legs bent out to the sides,
-// on a base carved with two swirls. 2.5cm voxels carved from a few rounded solids placed by hand,
-// the same on both sides. All one stone: eyes, mouths and swirls are raised or cut in, and only the
-// bottoms of the cuts are a little darker. Voxels of one tone side by side in a course share a box,
-// one course high, as do equal boxes one behind another, so every course keeps the town's shading.
-// The room's random numbers are not used here, so everything built after the fountain stays the same.
-{
- // Local metres: X across from the statue's centre line, Y up from the plinth top, Z forward from
- // the plinth's back edge.
- const v=.025,nx=24,ny=38,nz=14,grid=new Uint8Array(nx*ny*nz),at=(i,j,k)=>i+nx*(j+ny*k);
- const ell=(cx,cy,cz,rx,ry,rz)=>(X,Y,Z)=>((X-cx)/rx)**2+((Y-cy)/ry)**2+((Z-cz)/rz)**2<=1;
- const ball=(cx,cy,cz,r)=>ell(cx,cy,cz,r,r,r);
- const both=f=>(X,Y,Z)=>f(Math.abs(X),Y,Z);
- const figure=[
-  // Base: a block with two round swirls standing out from its front.
-  (X,Y,Z)=>Math.abs(X)<=.215&&Y<=.1&&Z<=.325,
-  both((X,Y,Z)=>Z>.325&&Y<=.1&&Math.hypot(X-.13,Y-.05)>=.02&&Math.hypot(X-.13,Y-.05)<=.045),
-  // Lower frog, crouched flat: body, a wide head pushed forward, big eyes bulging up and out from
-  // its top corners as on the upper frog, hind legs bent out to the sides with their feet.
-  ell(0,.19,.14,.25,.1,.15),ell(0,.2,.25,.24,.085,.1),both(ball(.215,.28,.27,.068)),
-  both(ell(.245,.155,.14,.055,.065,.13)),both(ell(.24,.11,.26,.055,.015,.06)),
-  // Upper frog, sitting: haunches low at the sides with the knees up, splayed hind feet, a squat
-  // body, a throat a little narrower than the head, the flat head (its widest part), big eyes
-  // bulging up and out from the head's top corners, forearms and front feet under the chin.
-  both(ell(.17,.44,.15,.12,.11,.15)),both(ell(.22,.52,.2,.055,.06,.06)),both(ell(.17,.335,.27,.09,.025,.06)),
-  ell(0,.55,.15,.2,.17,.15),ell(0,.72,.17,.2,.07,.14),ell(0,.8,.17,.26,.085,.165),
-  both(ball(.2,.855,.24,.075)),
-  both(ell(.12,.64,.26,.06,.035,.06)),both(ell(.05,.675,.3,.045,.03,.05))
- ];
- const X=i=>-.3+(i+.5)*v,Y=j=>(j+.5)*v,Z=k=>(k+.5)*v;
- for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(figure.some(f=>f(X(i),Y(j),Z(k))))grid[at(i,j,k)]=1;
- // Cuts, darker at the bottom: the swirls' centres and a shallow hollow in the front of every eye;
- // then each frog's mouth, one groove across its whole head.
- const hollow=(cx,cy,r,i,j,k)=>{
-  const n=at(i,j,k);
-  if(Math.hypot(Math.abs(X(i))-cx,Y(j)-cy)>=r)return;
-  if(Z(k)>.3)grid[n]=0;else if(Z(k)>.275)grid[n]=2;
- };
- for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-  const n=at(i,j,k);
-  if(!grid[n])continue;
-  if(Z(k)>.3&&Z(k)<=.325&&Y(j)<=.1&&Math.hypot(Math.abs(X(i))-.13,Y(j)-.05)<.02)grid[n]=2;
-  hollow(.215,.28,.025,i,j,k);hollow(.2,.855,.03,i,j,k);
- }
- for(const [j,zmin] of [[Math.floor(.7625/v),.25],[Math.floor(.1875/v),.29]])for(let i=0;i<nx;i++){
-  let k=nz-1;while(k>=0&&!grid[at(i,j,k)])k--;
-  if(k<1||Z(k)<zmin)continue;
-  grid[at(i,j,k)]=0;if(grid[at(i,j,k-1)])grid[at(i,j,k-1)]=2;
- }
- const tones=[null,'#7b8372','#5c6256'],x0=pool.x-.3,y0=.4,z0=.275;
- for(let j=0;j<ny;j++){
-  let open=new Map();
-  for(let k=0;k<=nz;k++){
-   const next=new Map();
-   for(let i=0;k<nz&&i<nx;){
-    const tone=grid[at(i,j,k)];let e=i+1;
-    while(e<nx&&grid[at(e,j,k)]===tone)e++;
-    if(tone){const key=i+','+e+','+tone;next.set(key,open.get(key)??[i,e,tone,k])}
-    i=e;
-   }
-   for(const [key,[i0,i1,tone,k0]] of open)if(!next.has(key))put(x0+(i0+i1)/2*v,y0+j*v,z0+(k0+k)/2*v,(i1-i0)*v,v,(k-k0)*v,tones[tone]);
-   open=next;
+// The statue (#26): two stone frogs, the upper one sitting up on the lower one's back with both front
+// feet under its chin, the same on both sides; the lower one's eyes and the base are carved as
+// swirls. Hand-placed 5cm voxels, 8 across, 7 deep and 23 high: one line per course from the top,
+// each holding seven front views from the front slice back, one character per voxel ('.' is empty). All one stone: eyes, mouth and swirls are raised or cut in, and
+// only the bottoms of the cuts are a little darker ('c'). Voxels of one tone side by side in a course share a box,
+// one course high, so every course keeps the same light-to-dark shading as the town's boxes. The
+// room's random numbers are not used here, so everything built after the fountain stays the same.
+function voxels(rows,{x,y,z,size,tones}){
+ rows.forEach((line,r)=>line.split(' ').forEach((slice,s)=>{
+  for(let c=0;c<slice.length;){
+   let end=c+1;
+   while(end<slice.length&&slice[end]===slice[c])end++;
+   if(slice[c]!=='.')put(x+(c+end)/2*size,y-(r+1)*size,z-(s+.5)*size,(end-c)*size,size,size,tones[slice[c]]);
+   c=end;
   }
- }
+ }));
 }
+const frogs=[
+ '.b....b. .b....b. ........ ........ ........ ........ ........',
+ 'bbb..bbb bbb..bbb bbb..bbb ........ ........ ........ ........',
+ '........ cccbbccc bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb. ..bbbb..',
+ '........ cbbbbbbc bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb.',
+ '........ ........ cccccccc bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb.',
+ '.bb..bb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb.',
+ '.bb..bb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb.',
+ '........ .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb.',
+ '........ bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'b......b bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bb....bb bbcbbcbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbccbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ '........ ........ cccccccc bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'b.b..b.b bcbbbbcb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ '........ cccccccc bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bb.bb.bb bbcbbcbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbccbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'b.b..b.b bcbbbbcb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb'
+];
+// Grey-green stone, darker than the wainscot behind, so the figure reads against it.
+voxels(frogs,{x:pool.x-.2,y:1.55,z:.625,size:.05,tones:{b:'#7b8372',c:'#5c6256'}});
 // The spout leaves the middle of the upper frog's mouth, from the back of the cut; the water falls
 // straight from its tip into a bucket standing in the pool before the plinth.
-const spout={x:pool.x,y:1.15,z:.785};
-put(spout.x,spout.y,(.55+spout.z)/2,.025,.025,spout.z-.55,'#8a8f93');
+const spout={x:pool.x,y:1.3125,z:.785};
+put(spout.x,spout.y,(.51+spout.z)/2,.025,.025,spout.z-.51,'#8a8f93');
 // The bucket (top at 0.26m) is a closed round block, so its water sits just above that top, a size
 // smaller than the rim, and the falling water ends on it.
 put(spout.x,.08,.77,.22,.18,.22,'#5b5249',{round:true});put(spout.x,.262,.77,.18,.006,.18,'#4d5e6c',{round:true});
