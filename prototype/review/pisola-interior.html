@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PISOLAの店内の再現（#24） ｜ 川辺の制作街</title>
+<style>
+  * { box-sizing: border-box }
+  body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
+  header, .options { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem }
+  header { justify-content: space-between; margin-bottom: .8rem }
+  h1, h2 { font-family: Georgia,serif; line-height: 1.3 }
+  h1 { margin: 0; font-size: 1.55rem }
+  h2 { margin: 1.4rem 0 .35rem; font-size: 1.18rem }
+  a, input { accent-color: #325642; color: #325642 }
+  .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+  .mobile .pair { grid-template-columns: repeat(2,minmax(0,360px)) }
+  .mobile .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 12px }
+  figure { margin: 0 } figcaption { margin-bottom: .35rem; font-size: .86rem }
+  img { width: 100%; height: auto; display: block; border-radius: 5px }
+  .desktop .single img { max-width: 1000px }
+  table { border-collapse: collapse; margin: .4rem 0 1rem; font-size: .92rem }
+  th, td { border: 1px solid #cfc6b4; padding: .3rem .55rem; text-align: left; vertical-align: top }
+  th { background: #eee6d6 }
+  .note { font-size: .9rem; max-width: 70rem }
+  .wide { overflow-x: auto }
+  [hidden] { display: none }
+  @media(max-width:620px){body{padding:12px}.pair,.mobile .pair{grid-template-columns:1fr}}
+</style>
+<header><h1>PISOLAの店内の再現（#24）</h1><a href="walk.html">街を開く →</a></header>
+<p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。画面写真は 27cdd10 から撮った。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う）。</p>
+<div class="options" role="group" aria-label="撮影サイズ">
+  <label><input type="radio" name="size" value="desktop" checked> PC · 1280 × 800</label>
+  <label><input type="radio" name="size" value="mobile"> スマホ · 375 × 812</label>
+</div>
+
+<section class="desktop" data-size="desktop" aria-label="PCの画面">
+  <h2>目の高さ：1.6mを採用した（入って最初の視点）</h2>
+  <div class="pair">
+    <figure><figcaption>1.6m（採用。今の実装）</figcaption><a href="pisola24-first-1280x800.jpg"><img src="pisola24-first-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た入って最初の視点"></a></figure>
+    <figure><figcaption>2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-first-1280x800.jpg"><img src="pisola24-eye202-first-1280x800.jpg" alt="PC・目の高さ2.02m（不採用）で見た入って最初の視点"></a></figure>
+  </div>
+  <h2>目の高さ：1.6mを採用した（半個室と噴水）</h2>
+  <div class="pair">
+    <figure><figcaption>噴水 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-fountain-1280x800.jpg"><img src="pisola24-fountain-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た噴水"></a></figure>
+    <figure><figcaption>噴水 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-fountain-1280x800.jpg"><img src="pisola24-eye202-fountain-1280x800.jpg" alt="PC・目の高さ2.02m（不採用）で見た噴水"></a></figure>
+    <figure><figcaption>半個室の中 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-booths-1280x800.jpg"><img src="pisola24-booths-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た半個室の中"></a></figure>
+    <figure><figcaption>半個室の中 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-booths-1280x800.jpg"><img src="pisola24-eye202-booths-1280x800.jpg" alt="PC・目の高さ2.02m（不採用）で見た半個室の中"></a></figure>
+  </div>
+  <h2>ほかの場面（1.6m）</h2>
+  <div class="pair">
+    <figure><figcaption>窓際の席（突き当たりに赤い花の絵）</figcaption><a href="pisola24-window-1280x800.jpg"><img src="pisola24-window-1280x800.jpg" alt="PC・窓際の席。横格子の背もたれのベンチと正方形のテーブル"></a></figure>
+    <figure><figcaption>右の窓沿いの客席</figcaption><a href="pisola24-right-1280x800.jpg"><img src="pisola24-right-1280x800.jpg" alt="PC・右の窓沿いのベンチ席と木の柱、琥珀色の灯り"></a></figure>
+    <figure><figcaption>ドリンクバー</figcaption><a href="pisola24-drinkbar-1280x800.jpg"><img src="pisola24-drinkbar-1280x800.jpg" alt="PC・木目の横張りの壁とカウンター、ドリンクの機械と黒いテレビ"></a></figure>
+    <figure><figcaption>奥の通路（突き当たりに水の壁）</figcaption><a href="pisola24-corridor-1280x800.jpg"><img src="pisola24-corridor-1280x800.jpg" alt="PC・奥の通路。左に壺の噴水、突き当たりに水が流れる壁と花の飾り台"></a></figure>
+  </div>
+</section>
+
+<section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
+  <h2>目の高さ：1.6mを採用した（入って最初の視点）</h2>
+  <div class="pair">
+    <figure><figcaption>1.6m（採用。今の実装）</figcaption><a href="pisola24-first-375x812.jpg"><img src="pisola24-first-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た入って最初の視点"></a></figure>
+    <figure><figcaption>2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-first-375x812.jpg"><img src="pisola24-eye202-first-375x812.jpg" alt="スマホ幅・目の高さ2.02m（不採用）で見た入って最初の視点"></a></figure>
+  </div>
+  <h2>目の高さ：1.6mを採用した（半個室と噴水）</h2>
+  <div class="pair">
+    <figure><figcaption>噴水 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-fountain-375x812.jpg"><img src="pisola24-fountain-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た噴水"></a></figure>
+    <figure><figcaption>噴水 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-fountain-375x812.jpg"><img src="pisola24-eye202-fountain-375x812.jpg" alt="スマホ幅・目の高さ2.02m（不採用）で見た噴水"></a></figure>
+  </div>
+  <div class="pair">
+    <figure><figcaption>半個室の中 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-booths-375x812.jpg"><img src="pisola24-booths-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た半個室の中"></a></figure>
+    <figure><figcaption>半個室の中 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-booths-375x812.jpg"><img src="pisola24-eye202-booths-375x812.jpg" alt="スマホ幅・目の高さ2.02m（不採用）で見た半個室の中"></a></figure>
+  </div>
+  <h2>ほかの場面（1.6m）</h2>
+  <div class="grid">
+    <figure><figcaption>窓際の席</figcaption><a href="pisola24-window-375x812.jpg"><img src="pisola24-window-375x812.jpg" alt="スマホ幅・窓際の席"></a></figure>
+    <figure><figcaption>右の窓沿いの客席</figcaption><a href="pisola24-right-375x812.jpg"><img src="pisola24-right-375x812.jpg" alt="スマホ幅・右の窓沿いの客席"></a></figure>
+    <figure><figcaption>ドリンクバー</figcaption><a href="pisola24-drinkbar-375x812.jpg"><img src="pisola24-drinkbar-375x812.jpg" alt="スマホ幅・ドリンクバー"></a></figure>
+    <figure><figcaption>奥の通路</figcaption><a href="pisola24-corridor-375x812.jpg"><img src="pisola24-corridor-375x812.jpg" alt="スマホ幅・奥の通路"></a></figure>
+  </div>
+</section>
+
+<h2>上から見た図</h2>
+<p class="note">店内の場面を、真上から正射影で描いた（高さ2.7mより上の梁・パーゴラ・天井は除いた）。図の上が奥の壁、下が入口。内寸は15×12m（外観の11×6mより広い。店内は別の場面なので外からは矛盾が見えない）。</p>
+<div class="single"><a href="pisola24-plan-1280x800.jpg"><img src="pisola24-plan-1280x800.jpg" alt="店内を真上から見た図。下の中央が入口の段と受付、左上が窓際の席と水の壁、中央左が半個室と噴水、右が窓沿いの客席、上がドリンクバーと奥の通路" style="max-width:1000px"></a></div>
+
+<h2>写真の要素ごとの再現状況</h2>
+<div class="wide"><table>
+  <tr><th>要素</th><th>状況</th><th>作り・省いたこと</th></tr>
+  <tr><td>1 入口と受付</td><td>○</td><td>入口の段（石タイルと濃い石の縁）、黒い縦格子に木の笠木の手すり、台に立てたタブレット（画面は無地）、案内の立て札（無地）、ゴムの木の鉢、濃い灰色の石を積んだ花台と木の天板。段の高さは付けず、床は平ら（店内の目の高さは床から一定のため）</td></tr>
+  <tr><td>2 床</td><td>○</td><td>通路はベージュ系4色の大判の石タイルの乱張り。半個室の右の客席まわりは赤茶の板張り</td></tr>
+  <tr><td>3 天井と梁</td><td>○</td><td>白い天井、赤茶の太い梁、発光の小さなダウンライト</td></tr>
+  <tr><td>4 照明</td><td>○</td><td>琥珀色のガラスのペンダント（発光）と、影を落とさない琥珀色の点光源4つ。半個室の中は白い楕円の灯り（円柱で近似）。明るさの値は <code>pisola-room.js</code> の先頭にまとめてある</td></tr>
+  <tr><td>5 半個室</td><td>○</td><td>木の柱と梁、上にパーゴラの格子、生成りのカーテンをタッセルで留める、白っぽい石張りの腰壁と横格子。中に白い革張りのベンチと木のテーブル（4室）。中には入れない</td></tr>
+  <tr><td>6 噴水</td><td>簡略</td><td>石で縁取った池、両脇の鉢植え、注ぎ口の水、足元の紫の光。石の動物像は箱十数個の近似で、動物の形は読み取りにくい（別の Issue（B2.5）で手作りのボクセルで作り直す）。水は動かない（この試作は動いているときだけ描くため）</td></tr>
+  <tr><td>7 通路右側の客席</td><td>○</td><td>窓に直角に向かい合うベージュのベンチと木のテーブル4組、石の根元の木の柱2本、夜の街の窓</td></tr>
+  <tr><td>8 窓際の席</td><td>○</td><td>庭に面した大きな窓、横格子の背もたれのベンチ、正方形のテーブル4卓とベージュの座面の椅子、突き当たりの壁に赤い花3輪の絵（箱で描いた）</td></tr>
+  <tr><td>9 ドリンクバー</td><td>簡略</td><td>木目の横張りの壁、石の天板と茶色の扉のカウンター。機械・ジャグ・カップ・スープの鍋は箱の並び、テレビは黒い板。文字・表示・Instagram の札は入れない</td></tr>
+  <tr><td>10 奥の通路</td><td>○</td><td>半個室の背中の壺の噴水2つと石の水受け、突き当たりの水が流れる石の壁（波の筋は静止）、花の飾り台、壁の灯り</td></tr>
+</table></div>
+<p class="note">写真にないもの・写真と違うもの：窓の外（庭と夜の街）は想像で置いた。入口の段の左に、写真02の奥に写るボタン留めの茶色いベンチ席を2組置いた。店名のロゴ・席番号の札・メニューなどの文字はどこにも描いていない。</p>
+
+<h2>描画の重さ</h2>
+<p class="note">窓ありの Windows 版 Chrome 158（Intel Iris Xe）。Q を押し続けて向きを変え、毎フレーム描いている状態で90フレームを測った（最初の10フレームは除く）。外は <code>#pisola</code> の位置、店内は入った位置。B1 の部屋は main（367614b）の版。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>場所</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>描画の回数</th><th>三角形</th></tr>
+  <tr><td>1280×800</td><td>外</td><td>16.7ms</td><td>16.8ms</td><td>88</td><td>約148万</td></tr>
+  <tr><td>1280×800</td><td>店内（B1の部屋）</td><td>16.7ms</td><td>16.8ms</td><td>12</td><td>552</td></tr>
+  <tr><td>1280×800</td><td>店内（今回）</td><td>16.7ms</td><td>16.8ms</td><td>4</td><td>33,408</td></tr>
+  <tr><td>375×812</td><td>外</td><td>16.7ms</td><td>16.9ms</td><td>63</td><td>約136万</td></tr>
+  <tr><td>375×812</td><td>店内（B1の部屋）</td><td>16.7ms</td><td>16.8ms</td><td>12</td><td>552</td></tr>
+  <tr><td>375×812</td><td>店内（今回）</td><td>16.7ms</td><td>16.8ms</td><td>4</td><td>33,408</td></tr>
+</table></div>
+<p class="note">初めて入ったときの1フレーム（新しいタブで3回ずつ）：今回は 1280×800 で 17・17・17ms、375×812 で 17・17・18ms。B1 の部屋は 67・17・17ms と 17・17・17ms。iPhone での値（B1 の部屋は Safari で平均60・最低43）は、ユーザーの実機確認で埋める。</p>
+
+<script>
+  document.querySelector('.options').addEventListener('change', event => {
+    for (const section of document.querySelectorAll('[data-size]')) section.hidden = section.dataset.size !== event.target.value;
+  });
+</script>
+</html>
