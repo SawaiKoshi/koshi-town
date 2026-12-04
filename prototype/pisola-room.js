@@ -270,10 +270,13 @@ for(let i=0;i<8;i++)put(pool.x-pool.w/2+.15+i*.3,.26,pool.z+pool.d/2-.1+(rand()-
 for(let x=pool.x-1;x<=pool.x+1.01;x+=.2)put(x,.14,pool.z+.32,.03,.03,.03,'#e2e7ff',{glow:true});
 put(pool.x,.12,booth.z1+.03,pool.w-.4,.03,.03,'#b9a3e0',{glow:true});
 put(pool.x,0,.45,.45,.4,.4,'#7d7a74');
-// The statue (#26): two stone frogs, the upper one sitting up on the lower one's back with its front
-// feet at its chin, on a base carved with swirls. Hand-placed 5cm voxels, 8 across, 7 deep and 23
-// high: one line per course from the top, each holding seven front views from the front slice back,
-// one character per voxel ('.' is empty). Voxels of one tone side by side in a course share a box,
+// The statue (#26): two stone frogs, the upper one sitting up on the lower one's back, one front foot
+// at its chin and the other raised to the shoulder, the back of its head swelling round towards that
+// shoulder; the lower one's eyes and the base are carved as swirls. Hand-placed 5cm voxels, 8 across
+// (a ninth column on the right holds only the head's swell and the raised foot), 7 deep and 23 high:
+// one line per course from the top, each holding seven front views from the front slice back, one
+// character per voxel ('.' is empty). All one stone: eyes, mouth and swirls are raised or cut in, and
+// only the bottoms of the cuts are a little darker ('c'). Voxels of one tone side by side in a course share a box,
 // one course high, so every course keeps the same light-to-dark shading as the town's boxes. The
 // room's random numbers are not used here, so everything built after the fountain stays the same.
 function voxels(rows,{x,y,z,size,tones}){
@@ -287,36 +290,36 @@ function voxels(rows,{x,y,z,size,tones}){
  }));
 }
 const frogs=[
- '........ aaa..aaa aaa..aaa .a....a. ........ ........ ........',
- '........ apa..apa aaa..aaa bbb..bbb ........ ........ ........',
- '........ bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb. ........ ........',
- '........ dbbbbbbd bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb. ........',
- '........ dddddddd dbbbbbbd bbbbbbbb bbbbbbbb bbbbbbbb ..cccc..',
- '..bbbb.. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .cccccc.',
- '.b....b. .bcbbcb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .cccccc.',
- '.b....b. .bbaabb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .cccccc.',
- 'b......b bbbaabbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb cccccccc',
- 'bb....bb bbbaabbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb cccccccc',
- 'bb....bb bbbaabbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb cccccccc',
- 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb cccccccc',
- 'aaa..aaa aaa..aaa dddddddd cccccccc cccccccc cccccccc cccccccc',
- 'apa..apa bbbbbbbb bbbbbbbb cccccccc cccccccc cccccccc cccccccc',
- 'bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb cccccccc cccccccc',
- 'dddddddd dccccccd cccccccc cccccccc cccccccc cccccccc cccccccc',
- '.cccccc. cccccccc cccccccc cccccccc cccccccc cccccccc cccccccc',
- 'bb....bb bbccccbb cccccccc cccccccc cccccccc cccccccc cccccccc',
- 'bb....bb cbdccdbc cccccccc cccccccc cccccccc cccccccc cccccccc',
- 'bbb..bbb cccddccc cccccccc cccccccc cccccccc cccccccc cccccccc',
- 'eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee',
- 'eddeedde eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee',
- 'edeeeede eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee eeeeeeee'
+ '.b....b.. .b....b.. ......... ......... ......... ......... .........',
+ 'bbb..bbb. bbb..bbb. bbb..bbb. ........b ........b ........b .........',
+ '......... cccbbccc. bbbbbbbb. bbbbbbbbb bbbbbbbbb .bbbbbbbb ...bbbbb.',
+ '......... cbbbbbbc. bbbbbbbb. bbbbbbbbb bbbbbbbbb bbbbbbbbb ..bbbbbb.',
+ '......... ......... cccccccc. bbbbbbbbb bbbbbbbbb bbbbbbbbb .bbbbbbb.',
+ '.bb....bb .bbbbbbbb .bbbbbbbb .bbbbbbbb .bbbbbbbb .bbbbbbb. .bbbbbb..',
+ '.bb....bb .bbbbbbbb .bbbbbbbb .bbbbbbbb .bbbbbbbb .bbbbbbb. .bbbbbb..',
+ '.......b. .bbbbbbb. .bbbbbbb. .bbbbbbb. .bbbbbbb. .bbbbbbb. .bbbbbb..',
+ '......... bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'b......b. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bb....bb. bbcbbcbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbb..bbb. bbbccbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ '......... ......... cccccccc. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbb..bbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'b.b..b.b. bcbbbbcb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbb..bbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ '......... cccccccc. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bb.bb.bb. bbcbbcbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbb..bbb. bbbccbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbb..bbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'b.b..b.b. bcbbbbcb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.',
+ 'bbb..bbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb. bbbbbbbb.'
 ];
-// Weathered stone a step darker and greyer than the wainscot behind, so the figure reads against it.
-voxels(frogs,{x:pool.x-.2,y:1.55,z:.625,size:.05,tones:{a:'#a6ae98',b:'#7b8372',c:'#5e6556',d:'#33362f',p:'#1a1b18',e:'#5c5d55'}});
-// The spout leaves the left corner of the upper frog's mouth; the water falls straight from its tip
-// past the statue's left edge into a bucket standing in the pool before the plinth.
-const spout={x:pool.x-.175,y:1.3125,z:.785};
-put(spout.x,spout.y,(.55+spout.z)/2,.025,.025,spout.z-.55,'#8a8f93');
+// Grey-green stone, darker than the wainscot behind, so the figure reads against it.
+voxels(frogs,{x:pool.x-.2,y:1.55,z:.625,size:.05,tones:{b:'#7b8372',c:'#5c6256'}});
+// The spout leaves the middle of the upper frog's mouth, from the back of the cut; the water falls
+// straight from its tip into a bucket standing in the pool before the plinth.
+const spout={x:pool.x,y:1.3125,z:.785};
+put(spout.x,spout.y,(.51+spout.z)/2,.025,.025,spout.z-.51,'#8a8f93');
 // The bucket (top at 0.26m) is a closed round block, so its water sits just above that top, a size
 // smaller than the rim, and the falling water ends on it.
 put(spout.x,.08,.77,.22,.18,.22,'#5b5249',{round:true});put(spout.x,.262,.77,.18,.006,.18,'#4d5e6c',{round:true});
