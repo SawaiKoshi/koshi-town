@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PISOLAの店内の再現（#24） ｜ 川辺の制作街</title>
+<title>PISOLAの店内の再現（#24・#26） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
@@ -25,24 +25,36 @@
   [hidden] { display: none }
   @media(max-width:620px){body{padding:12px}.pair,.mobile .pair{grid-template-columns:1fr}}
 </style>
-<header><h1>PISOLAの店内の再現（#24）</h1><a href="walk.html">街を開く →</a></header>
-<p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。画面写真は 27cdd10 から撮った。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う）。</p>
+<header><h1>PISOLAの店内の再現（#24・#26）</h1><a href="walk.html">街を開く →</a></header>
+<p class="note">噴水の像（#26）：写真の像を、バリ風の2匹のカエルの重ね像と読み取った。上のカエルは座って前足をあごに当て、口の左端の管から水を出す。下のカエルはうずくまる。いちばん下に渦の彫り物の台座。一辺5cmのボクセルを手で並べた（横8×奥行き7×高さ23段）。水の柱は像の左の縁に沿って、台の手前の桶に落ちる。視点はどちらも目の高さ1.6mで、入って最初の視点は (x, z) = (-0.65, 5.0)・向き0.12・見下ろし0.12、噴水の正面は (-2.3, 2.7)・向き0・見下ろし0.3。UI を隠して canvas だけを撮った。</p>
+<p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。噴水の像は #26 で作り直した（下の最初の節。画面は e806571 から、B2 の像は main 5fc4b58 から、同じ視点・同じ撮り方で撮った）。ほかの画面写真と上から見た図は 27cdd10 から撮ったもので、噴水の像は B2 のもの。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う）。</p>
 <div class="options" role="group" aria-label="撮影サイズ">
   <label><input type="radio" name="size" value="desktop" checked> PC · 1280 × 800</label>
   <label><input type="radio" name="size" value="mobile"> スマホ · 375 × 812</label>
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
+  <h2>噴水の像を作り直した（#26）</h2>
+  <h3>入って最初の視点</h3>
+  <div class="pair">
+    <figure><figcaption>作り直した像（#26。2匹のカエル）</figcaption><a href="pisola26-first-1280x800.jpg"><img src="pisola26-first-1280x800.jpg" alt="PC・入って最初の視点。作り直した2匹のカエルの石像"></a></figure>
+    <figure><figcaption>B2 の像（作り直す前。main 5fc4b58 から撮影）</figcaption><a href="pisola26-before-first-1280x800.jpg"><img src="pisola26-before-first-1280x800.jpg" alt="PC・入って最初の視点。作り直す前の箱を積んだ像"></a></figure>
+  </div>
+  <h3>噴水の正面</h3>
+  <div class="pair">
+    <figure><figcaption>作り直した像（#26。2匹のカエル）</figcaption><a href="pisola26-fountain-1280x800.jpg"><img src="pisola26-fountain-1280x800.jpg" alt="PC・噴水の正面。作り直した2匹のカエルの石像"></a></figure>
+    <figure><figcaption>B2 の像（作り直す前。main 5fc4b58 から撮影）</figcaption><a href="pisola26-before-fountain-1280x800.jpg"><img src="pisola26-before-fountain-1280x800.jpg" alt="PC・噴水の正面。作り直す前の箱を積んだ像"></a></figure>
+  </div>
   <h2>目の高さ：1.6mを採用した（入って最初の視点）</h2>
   <div class="pair">
-    <figure><figcaption>1.6m（採用。今の実装）</figcaption><a href="pisola24-first-1280x800.jpg"><img src="pisola24-first-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た入って最初の視点"></a></figure>
+    <figure><figcaption>1.6m（採用。27cdd10 から撮影。噴水の像は B2 のもの）</figcaption><a href="pisola24-first-1280x800.jpg"><img src="pisola24-first-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た入って最初の視点"></a></figure>
     <figure><figcaption>2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-first-1280x800.jpg"><img src="pisola24-eye202-first-1280x800.jpg" alt="PC・目の高さ2.02m（不採用）で見た入って最初の視点"></a></figure>
   </div>
   <h2>目の高さ：1.6mを採用した（半個室と噴水）</h2>
   <div class="pair">
-    <figure><figcaption>噴水 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-fountain-1280x800.jpg"><img src="pisola24-fountain-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た噴水"></a></figure>
+    <figure><figcaption>噴水 · 1.6m（採用。27cdd10 から撮影。噴水の像は B2 のもの）</figcaption><a href="pisola24-fountain-1280x800.jpg"><img src="pisola24-fountain-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た噴水"></a></figure>
     <figure><figcaption>噴水 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-fountain-1280x800.jpg"><img src="pisola24-eye202-fountain-1280x800.jpg" alt="PC・目の高さ2.02m（不採用）で見た噴水"></a></figure>
-    <figure><figcaption>半個室の中 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-booths-1280x800.jpg"><img src="pisola24-booths-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た半個室の中"></a></figure>
+    <figure><figcaption>半個室の中 · 1.6m（採用。27cdd10 から撮影）</figcaption><a href="pisola24-booths-1280x800.jpg"><img src="pisola24-booths-1280x800.jpg" alt="PC・目の高さ1.6m（採用）で見た半個室の中"></a></figure>
     <figure><figcaption>半個室の中 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-booths-1280x800.jpg"><img src="pisola24-eye202-booths-1280x800.jpg" alt="PC・目の高さ2.02m（不採用）で見た半個室の中"></a></figure>
   </div>
   <h2>ほかの場面（1.6m）</h2>
@@ -55,18 +67,29 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
+  <h2>噴水の像を作り直した（#26）</h2>
+  <h3>入って最初の視点</h3>
+  <div class="pair">
+    <figure><figcaption>作り直した像（#26。2匹のカエル）</figcaption><a href="pisola26-first-375x812.jpg"><img src="pisola26-first-375x812.jpg" alt="スマホ幅・入って最初の視点。作り直した2匹のカエルの石像"></a></figure>
+    <figure><figcaption>B2 の像（作り直す前。main 5fc4b58 から撮影）</figcaption><a href="pisola26-before-first-375x812.jpg"><img src="pisola26-before-first-375x812.jpg" alt="スマホ幅・入って最初の視点。作り直す前の箱を積んだ像"></a></figure>
+  </div>
+  <h3>噴水の正面</h3>
+  <div class="pair">
+    <figure><figcaption>作り直した像（#26。2匹のカエル）</figcaption><a href="pisola26-fountain-375x812.jpg"><img src="pisola26-fountain-375x812.jpg" alt="スマホ幅・噴水の正面。作り直した2匹のカエルの石像"></a></figure>
+    <figure><figcaption>B2 の像（作り直す前。main 5fc4b58 から撮影）</figcaption><a href="pisola26-before-fountain-375x812.jpg"><img src="pisola26-before-fountain-375x812.jpg" alt="スマホ幅・噴水の正面。作り直す前の箱を積んだ像"></a></figure>
+  </div>
   <h2>目の高さ：1.6mを採用した（入って最初の視点）</h2>
   <div class="pair">
-    <figure><figcaption>1.6m（採用。今の実装）</figcaption><a href="pisola24-first-375x812.jpg"><img src="pisola24-first-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た入って最初の視点"></a></figure>
+    <figure><figcaption>1.6m（採用。27cdd10 から撮影。噴水の像は B2 のもの）</figcaption><a href="pisola24-first-375x812.jpg"><img src="pisola24-first-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た入って最初の視点"></a></figure>
     <figure><figcaption>2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-first-375x812.jpg"><img src="pisola24-eye202-first-375x812.jpg" alt="スマホ幅・目の高さ2.02m（不採用）で見た入って最初の視点"></a></figure>
   </div>
   <h2>目の高さ：1.6mを採用した（半個室と噴水）</h2>
   <div class="pair">
-    <figure><figcaption>噴水 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-fountain-375x812.jpg"><img src="pisola24-fountain-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た噴水"></a></figure>
+    <figure><figcaption>噴水 · 1.6m（採用。27cdd10 から撮影。噴水の像は B2 のもの）</figcaption><a href="pisola24-fountain-375x812.jpg"><img src="pisola24-fountain-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た噴水"></a></figure>
     <figure><figcaption>噴水 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-fountain-375x812.jpg"><img src="pisola24-eye202-fountain-375x812.jpg" alt="スマホ幅・目の高さ2.02m（不採用）で見た噴水"></a></figure>
   </div>
   <div class="pair">
-    <figure><figcaption>半個室の中 · 1.6m（採用。今の実装）</figcaption><a href="pisola24-booths-375x812.jpg"><img src="pisola24-booths-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た半個室の中"></a></figure>
+    <figure><figcaption>半個室の中 · 1.6m（採用。27cdd10 から撮影）</figcaption><a href="pisola24-booths-375x812.jpg"><img src="pisola24-booths-375x812.jpg" alt="スマホ幅・目の高さ1.6m（採用）で見た半個室の中"></a></figure>
     <figure><figcaption>半個室の中 · 2.02m（不採用。外の街と同じ高さ。e9dbc88 から撮影）</figcaption><a href="pisola24-eye202-booths-375x812.jpg"><img src="pisola24-eye202-booths-375x812.jpg" alt="スマホ幅・目の高さ2.02m（不採用）で見た半個室の中"></a></figure>
   </div>
   <h2>ほかの場面（1.6m）</h2>
@@ -90,7 +113,7 @@
   <tr><td>3 天井と梁</td><td>○</td><td>白い天井、赤茶の太い梁、発光の小さなダウンライト</td></tr>
   <tr><td>4 照明</td><td>○</td><td>琥珀色のガラスのペンダント（発光）と、影を落とさない琥珀色の点光源4つ。半個室の中は白い楕円の灯り（円柱で近似）。明るさの値は <code>pisola-room.js</code> の先頭にまとめてある</td></tr>
   <tr><td>5 半個室</td><td>○</td><td>木の柱と梁、上にパーゴラの格子、生成りのカーテンをタッセルで留める、白っぽい石張りの腰壁と横格子。中に白い革張りのベンチと木のテーブル（4室）。中には入れない</td></tr>
-  <tr><td>6 噴水</td><td>簡略</td><td>石で縁取った池、両脇の鉢植え、注ぎ口の水、足元の紫の光。石の動物像は箱十数個の近似で、動物の形は読み取りにくい（別の Issue（B2.5）で手作りのボクセルで作り直す）。水は動かない（この試作は動いているときだけ描くため）</td></tr>
+  <tr><td>6 噴水</td><td>○</td><td>石で縁取った池、両脇の鉢植え、注ぎ口の水、足元の紫の光。石像は #26 で、2匹のカエルの重ね像として一辺5cmのボクセルで作り直した（B2 は箱十数個の近似）。注ぎ口は上のカエルの口の左端、水は台の手前の桶に落ちる。水は動かない（この試作は動いているときだけ描くため）</td></tr>
   <tr><td>7 通路右側の客席</td><td>○</td><td>窓に直角に向かい合うベージュのベンチと木のテーブル4組、石の根元の木の柱2本、夜の街の窓</td></tr>
   <tr><td>8 窓際の席</td><td>○</td><td>庭に面した大きな窓、横格子の背もたれのベンチ、正方形のテーブル4卓とベージュの座面の椅子、突き当たりの壁に赤い花3輪の絵（箱で描いた）</td></tr>
   <tr><td>9 ドリンクバー</td><td>簡略</td><td>木目の横張りの壁、石の天板と茶色の扉のカウンター。機械・ジャグ・カップ・スープの鍋は箱の並び、テレビは黒い板。文字・表示・Instagram の札は入れない</td></tr>
@@ -104,12 +127,22 @@
   <tr><th>窓</th><th>場所</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>描画の回数</th><th>三角形</th></tr>
   <tr><td>1280×800</td><td>外</td><td>16.7ms</td><td>16.8ms</td><td>88</td><td>約148万</td></tr>
   <tr><td>1280×800</td><td>店内（B1の部屋）</td><td>16.7ms</td><td>16.8ms</td><td>12</td><td>552</td></tr>
-  <tr><td>1280×800</td><td>店内（今回）</td><td>16.7ms</td><td>16.8ms</td><td>4</td><td>33,408</td></tr>
+  <tr><td>1280×800</td><td>店内（B2）</td><td>16.7ms</td><td>16.8ms</td><td>4</td><td>33,408</td></tr>
   <tr><td>375×812</td><td>外</td><td>16.7ms</td><td>16.9ms</td><td>63</td><td>約136万</td></tr>
   <tr><td>375×812</td><td>店内（B1の部屋）</td><td>16.7ms</td><td>16.8ms</td><td>12</td><td>552</td></tr>
-  <tr><td>375×812</td><td>店内（今回）</td><td>16.7ms</td><td>16.8ms</td><td>4</td><td>33,408</td></tr>
+  <tr><td>375×812</td><td>店内（B2）</td><td>16.7ms</td><td>16.8ms</td><td>4</td><td>33,408</td></tr>
 </table></div>
-<p class="note">初めて入ったときの1フレーム（新しいタブで3回ずつ）：今回は 1280×800 で 17・17・17ms、375×812 で 17・17・18ms。B1 の部屋は 67・17・17ms と 17・17・17ms。iPhone での値（B1 の部屋は Safari で平均60・最低43）は、ユーザーの実機確認で埋める。</p>
+<p class="note">初めて入ったときの1フレーム（新しいタブで3回ずつ）：B2 は 1280×800 で 17・17・17ms、375×812 で 17・17・18ms。B1 の部屋は 67・17・17ms と 17・17・17ms。iPhone での確認（2026-12-04・ユーザー、6c0ee9e）：Safari と LINE の内蔵ブラウザーで、入る・出る・店内を歩く・目の高さの切り替わりは問題なし。FPS は Safari で49〜60（PR #25 の記録。B1 の部屋は Safari で平均60・最低43）。</p>
+<h3>噴水の像を作り直したとき（#26）</h3>
+<p class="note">同じ環境・同じ測り方で、B2 の像（main 5fc4b58）と作り直した像（e806571）を測り直した（入った位置で Q を押し続けて旋回、91フレームのうち最初の11フレームを除いた80の間隔）。像は同じ段で同じ色が横に続くボクセルを1つの箱にまとめ、照らされる箱のまとめ描きに入れたので、描画の回数は4回のまま。箱は200個、丸は1個（桶の水面）増えた。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>像</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>描画の回数</th><th>三角形</th></tr>
+  <tr><td>1280×800</td><td>B2</td><td>16.7ms</td><td>18.0ms</td><td>4</td><td>33,408</td></tr>
+  <tr><td>1280×800</td><td>#26</td><td>16.6ms</td><td>17.8ms</td><td>4</td><td>35,848（+2,440、+7.3%）</td></tr>
+  <tr><td>375×812</td><td>B2</td><td>16.6ms</td><td>17.6ms</td><td>4</td><td>33,408</td></tr>
+  <tr><td>375×812</td><td>#26</td><td>16.7ms</td><td>17.5ms</td><td>4</td><td>35,848（+2,440、+7.3%）</td></tr>
+</table></div>
+<p class="note">iPhone での値（#26）は、ユーザーの実機確認で埋める。</p>
 
 <script>
   document.querySelector('.options').addEventListener('change', event => {
