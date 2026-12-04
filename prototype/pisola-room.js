@@ -317,8 +317,10 @@ voxels(frogs,{x:pool.x-.2,y:1.55,z:.625,size:.05,tones:{a:'#a6ae98',b:'#7b8372',
 // past the statue's left edge into a bucket standing in the pool before the plinth.
 const spout={x:pool.x-.175,y:1.3125,z:.785};
 put(spout.x,spout.y,(.55+spout.z)/2,.025,.025,spout.z-.55,'#8a8f93');
-put(spout.x,.08,.77,.22,.18,.22,'#5b5249',{round:true});put(spout.x,.235,.77,.19,.01,.19,'#4d5e6c',{round:true});
-put(spout.x,.245,.77,.025,spout.y-.245,.025,'#cfe0ec',{glow:true});
+// The bucket (top at 0.26m) is a closed round block, so its water sits just above that top, a size
+// smaller than the rim, and the falling water ends on it.
+put(spout.x,.08,.77,.22,.18,.22,'#5b5249',{round:true});put(spout.x,.262,.77,.18,.006,.18,'#4d5e6c',{round:true});
+put(spout.x,.268,.77,.025,spout.y-.268,.025,'#cfe0ec',{glow:true});
 for(const x of [pool.x-.8,pool.x+.8]){put(x,0,pool.z,.4,.2,.4,'#d9d2c4');pot(x,.2,pool.z,.42,.5);plant(x,.7,pool.z,1.6,.5,44)}
 solid(pool.x,pool.z,pool.w,pool.d);
 
