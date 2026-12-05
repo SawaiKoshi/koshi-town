@@ -260,7 +260,7 @@ for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
 }
 solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
 
-// --- 6. The fountain before the booths: a stone animal pours into a pool edged with weathered
+// --- 6. The fountain before the booths: two stone frogs pour into a pool edged with weathered
 // stone, a plant in a tall pot on each side. Violet light glows along the wainscot's foot.
 const pool={x:-2.3,z:.7,w:2.4,d:1};
 put(pool.x,0,pool.z,pool.w-.3,.06,pool.d-.1,'#2f3540');put(pool.x,.08,pool.z,pool.w-.3,.02,pool.d-.1,'#4d5e6c');
@@ -269,15 +269,59 @@ for(const s of [-1,1])put(pool.x+s*(pool.w/2-.1),0,pool.z,.2,.26,pool.d,'#6c665d
 for(let i=0;i<8;i++)put(pool.x-pool.w/2+.15+i*.3,.26,pool.z+pool.d/2-.1+(rand()-.5)*.06,.28,.03,.2,pick(['#5f5a52','#77716a','#66615a']));
 for(let x=pool.x-1;x<=pool.x+1.01;x+=.2)put(x,.14,pool.z+.32,.03,.03,.03,'#e2e7ff',{glow:true});
 put(pool.x,.12,booth.z1+.03,pool.w-.4,.03,.03,'#b9a3e0',{glow:true});
-const statue='#cfc5ae';
-put(pool.x,0,.45,.45,.4,.4,'#7d7a74');put(pool.x,.4,.47,.5,.12,.38,statue);
-put(pool.x,.52,.47,.4,.38,.32,'#c6bba3');put(pool.x,.9,.47,.34,.34,.28,statue);
-for(const s of [-1,1])put(pool.x+s*.17,.88,.6,.08,.26,.1,'#c3b79e');
-put(pool.x,1.24,.5,.3,.26,.27,statue);put(pool.x,1.27,.66,.14,.1,.08,'#bdb196');
-for(const s of [-1,1])put(pool.x+s*.1,1.5,.48,.07,.08,.06,'#c3b79e');
-put(pool.x,1.29,.74,.025,.025,.1,'#8a8f93');
-put(pool.x,.24,.79,.025,1.07,.025,'#cfe0ec',{glow:true});
-put(pool.x,.08,.8,.22,.18,.22,'#5b5249',{round:true});
+put(pool.x,0,.45,.45,.4,.4,'#7d7a74');
+// The statue (#26): two stone frogs, the upper one sitting up on the lower one's back with both front
+// feet under its chin, the same on both sides; the lower one's eyes and the base are carved as
+// swirls. Hand-placed 5cm voxels, 8 across, 7 deep and 23 high: one line per course from the top,
+// each holding seven front views from the front slice back, one character per voxel ('.' is empty). All one stone: eyes, mouth and swirls are raised or cut in, and
+// only the bottoms of the cuts are a little darker ('c'). Voxels of one tone side by side in a course share a box,
+// one course high, so every course keeps the same light-to-dark shading as the town's boxes. The
+// room's random numbers are not used here, so everything built after the fountain stays the same.
+function voxels(rows,{x,y,z,size,tones}){
+ rows.forEach((line,r)=>line.split(' ').forEach((slice,s)=>{
+  for(let c=0;c<slice.length;){
+   let end=c+1;
+   while(end<slice.length&&slice[end]===slice[c])end++;
+   if(slice[c]!=='.')put(x+(c+end)/2*size,y-(r+1)*size,z-(s+.5)*size,(end-c)*size,size,size,tones[slice[c]]);
+   c=end;
+  }
+ }));
+}
+const frogs=[
+ '.b....b. .b....b. ........ ........ ........ ........ ........',
+ 'bbb..bbb bbb..bbb bbb..bbb ........ ........ ........ ........',
+ '........ cccbbccc bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb. ..bbbb..',
+ '........ cbbbbbbc bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb.',
+ '........ ........ cccccccc bbbbbbbb bbbbbbbb bbbbbbbb .bbbbbb.',
+ '.bb..bb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb.',
+ '.bb..bb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb.',
+ '........ .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb. .bbbbbb.',
+ '........ bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'b......b bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bb....bb bbcbbcbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbccbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ '........ ........ cccccccc bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'b.b..b.b bcbbbbcb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ '........ cccccccc bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bb.bb.bb bbcbbcbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbccbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'b.b..b.b bcbbbbcb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb',
+ 'bbb..bbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb bbbbbbbb'
+];
+// Grey-green stone, darker than the wainscot behind, so the figure reads against it.
+voxels(frogs,{x:pool.x-.2,y:1.55,z:.625,size:.05,tones:{b:'#7b8372',c:'#5c6256'}});
+// The spout leaves the middle of the upper frog's mouth, from the back of the cut; the water falls
+// straight from its tip into a bucket standing in the pool before the plinth.
+const spout={x:pool.x,y:1.3125,z:.785};
+put(spout.x,spout.y,(.51+spout.z)/2,.025,.025,spout.z-.51,'#8a8f93');
+// The bucket (top at 0.26m) is a closed round block, so its water sits just above that top, a size
+// smaller than the rim, and the falling water ends on it.
+put(spout.x,.08,.77,.22,.18,.22,'#5b5249',{round:true});put(spout.x,.262,.77,.18,.006,.18,'#4d5e6c',{round:true});
+put(spout.x,.268,.77,.025,spout.y-.268,.025,'#cfe0ec',{glow:true});
 for(const x of [pool.x-.8,pool.x+.8]){put(x,0,pool.z,.4,.2,.4,'#d9d2c4');pot(x,.2,pool.z,.42,.5);plant(x,.7,pool.z,1.6,.5,44)}
 solid(pool.x,pool.z,pool.w,pool.d);
 
