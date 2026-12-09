@@ -195,7 +195,7 @@ solid(-.55,rail,1.9,.1);solid(landingX[0],(rail+front)/2,.1,front-rail);
 stack(landingX[1],(rail+front)/2,.26,front-rail,1);put(landingX[1],1,(rail+front)/2,.32,.05,front-rail,'#9a5a32');
 solid(landingX[1],(rail+front)/2,.26,front-rail);
 // The reception tablet faces the entrance. Its screen (#30) is its own plate, not part of the
-// batches: the same light colour with the demo's name and a hint to touch it, drawn once.
+// batches: the same light colour with おまちどう's name and its reception caption, drawn once.
 const tablet={x:-.75,z:3.35},tilt=-.4;
 put(tablet.x,0,tablet.z,.32,.03,.32,iron);put(tablet.x,0,tablet.z,.04,1.02,.04,iron);
 put(tablet.x,.98,tablet.z,.36,.27,.03,'#151517',{rx:tilt});
@@ -206,7 +206,7 @@ solid(tablet.x,tablet.z,.4,.4);
  g.fillStyle='#cfe6ee';g.fillRect(0,0,c.width,c.height);
  g.fillStyle='#25372f';g.textAlign='center';g.textBaseline='middle';
  g.font='bold 92px system-ui, sans-serif';g.fillText('おまちどう',256,150);
- g.font='40px system-ui, sans-serif';g.fillText('タッチで待ち時間を見る',256,262);
+ g.font='44px system-ui, sans-serif';g.fillText('ご来店受付',256,262);
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  const screen=new T.Mesh(new T.PlaneGeometry(.31,.22),new T.MeshBasicMaterial({map}));
  // The former screen block's centre, moved out to its front face (it was 0.01m thick).
