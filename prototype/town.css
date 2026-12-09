@@ -19,13 +19,14 @@ nav select { padding: 8px; min-height: 44px }
 footer { bottom: 14px; left: 14px; padding: 8px 14px; display: grid }
 footer span { font-size: 12px }
 /* Offered at the PISOLA entrance and inside by its door. It sits in the footer, so it grows the
-   footer upwards and never covers the walking pad or the debug panel whatever the footer's height. */
-#door {
+   footer upwards and never covers the walking pad or the debug panel whatever the footer's height.
+   The tablet button (#30) is offered the same way near PISOLA's reception tablet. */
+#door, #tablet-use {
   justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 2px 0 8px;
   padding: 6px 18px; border: 0; border-radius: 6px; background: #f4e1b6; color: #25372f; font-weight: bold;
   -webkit-touch-callout: none
 }
-#door kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
+#door kbd, #tablet-use kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
 #status { position: fixed; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 #pad, #touch-help { display: none }
 /* iOS Safari reads only the prefixed user-select; a long press would otherwise select the arrow
@@ -44,10 +45,34 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   nav select { font-size: 13px; min-height: 38px }
   footer { left: 8px; bottom: 10px; max-width: calc(100% - 158px); padding: 6px 10px }
   body.overview footer, body.vista footer { max-width: calc(100% - 16px) }
-  #desktop-help, #door kbd { display: none }
+  #desktop-help, #door kbd, #tablet-use kbd { display: none }
   #touch-help { display: block }
   #pad { right: 8px; bottom: 10px; display: grid; grid-template-columns: repeat(3,44px); gap: 3px }
   #pad button:first-child { grid-column: 2 }
   #pad button:nth-child(2) { grid-column: 1 }
 }
+/* The wait-time demo on the reception tablet (#30). A plain provisional look: the design is
+   finished later from the chosen reference. Buttons stay at least 44px high for a finger. */
+#omachido {
+  width: min(560px, calc(100% - 16px)); max-height: calc(100dvh - 16px); overflow: auto; padding: 16px;
+  border: 10px solid #151517; border-radius: 16px; background: #f4f8f9; color: #25372f; font-size: 16px
+}
+#omachido::backdrop { background: #1e231d99 }
+#omachido button {
+  min-height: 44px; min-width: 44px; padding: 6px 14px; border: 1px solid #25372f55; border-radius: 8px;
+  background: #fff; color: #25372f
+}
+#omachido button[aria-pressed=true] { background: #25372f; color: #fff }
+#omachido button:disabled { opacity: .4; cursor: default }
+.tablet-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px }
+.tablet-head h2 { margin: 0; font-size: 22px }
+.tablet-head [data-close] { margin-left: auto }
+.tablet-badge { padding: 2px 8px; border-radius: 4px; background: #b94c32; color: #fff; font-size: 15px }
+.tablet-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 }
+.tablet-stepper, .tablet-choice { display: flex; align-items: center; gap: 8px }
+#omachido-people { min-width: 3.5em; text-align: center; font-weight: bold }
+.tablet-result { display: block; margin: 14px 0 4px; line-height: 1.8 }
+.tablet-result strong { font-size: 28px }
+.tablet-note { margin: 0 0 12px; font-size: 15px }
+#omachido .tablet-main { width: 100%; font-weight: bold }
 [hidden] { display: none !important }

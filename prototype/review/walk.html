@@ -24,13 +24,14 @@ nav select { padding: 8px; min-height: 44px }
 footer { bottom: 14px; left: 14px; padding: 8px 14px; display: grid }
 footer span { font-size: 12px }
 /* Offered at the PISOLA entrance and inside by its door. It sits in the footer, so it grows the
-   footer upwards and never covers the walking pad or the debug panel whatever the footer's height. */
-#door {
+   footer upwards and never covers the walking pad or the debug panel whatever the footer's height.
+   The tablet button (#30) is offered the same way near PISOLA's reception tablet. */
+#door, #tablet-use {
   justify-self: start; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 2px 0 8px;
   padding: 6px 18px; border: 0; border-radius: 6px; background: #f4e1b6; color: #25372f; font-weight: bold;
   -webkit-touch-callout: none
 }
-#door kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
+#door kbd, #tablet-use kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
 #status { position: fixed; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 #pad, #touch-help { display: none }
 /* iOS Safari reads only the prefixed user-select; a long press would otherwise select the arrow
@@ -49,12 +50,36 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   nav select { font-size: 13px; min-height: 38px }
   footer { left: 8px; bottom: 10px; max-width: calc(100% - 158px); padding: 6px 10px }
   body.overview footer, body.vista footer { max-width: calc(100% - 16px) }
-  #desktop-help, #door kbd { display: none }
+  #desktop-help, #door kbd, #tablet-use kbd { display: none }
   #touch-help { display: block }
   #pad { right: 8px; bottom: 10px; display: grid; grid-template-columns: repeat(3,44px); gap: 3px }
   #pad button:first-child { grid-column: 2 }
   #pad button:nth-child(2) { grid-column: 1 }
 }
+/* The wait-time demo on the reception tablet (#30). A plain provisional look: the design is
+   finished later from the chosen reference. Buttons stay at least 44px high for a finger. */
+#omachido {
+  width: min(560px, calc(100% - 16px)); max-height: calc(100dvh - 16px); overflow: auto; padding: 16px;
+  border: 10px solid #151517; border-radius: 16px; background: #f4f8f9; color: #25372f; font-size: 16px
+}
+#omachido::backdrop { background: #1e231d99 }
+#omachido button {
+  min-height: 44px; min-width: 44px; padding: 6px 14px; border: 1px solid #25372f55; border-radius: 8px;
+  background: #fff; color: #25372f
+}
+#omachido button[aria-pressed=true] { background: #25372f; color: #fff }
+#omachido button:disabled { opacity: .4; cursor: default }
+.tablet-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px }
+.tablet-head h2 { margin: 0; font-size: 22px }
+.tablet-head [data-close] { margin-left: auto }
+.tablet-badge { padding: 2px 8px; border-radius: 4px; background: #b94c32; color: #fff; font-size: 15px }
+.tablet-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 }
+.tablet-stepper, .tablet-choice { display: flex; align-items: center; gap: 8px }
+#omachido-people { min-width: 3.5em; text-align: center; font-weight: bold }
+.tablet-result { display: block; margin: 14px 0 4px; line-height: 1.8 }
+.tablet-result strong { font-size: 28px }
+.tablet-note { margin: 0 0 12px; font-size: 15px }
+#omachido .tablet-main { width: 100%; font-weight: bold }
 [hidden] { display: none !important }
 </style>
 <body>
@@ -72,6 +97,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
 </nav>
 <footer>
   <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
+  <button id="tablet-use" type="button" hidden>タブレットを使う<kbd>T</kbd></button>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -81,6 +107,41 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   <button data-key="s" aria-label="後退">▼</button><button data-key="d" aria-label="右へ">▶</button>
 </div>
 <p id="status" role="status"></p>
+<dialog id="omachido" aria-labelledby="omachido-title">
+  <div class="tablet-head">
+    <h2 id="omachido-title">おまちどう</h2>
+    <span class="tablet-badge">体験版・架空のデータ</span>
+    <button type="button" data-close>✕ 閉じる</button>
+  </div>
+  <div data-view="form">
+    <div class="tablet-row">
+      <span id="omachido-people-label">何名さまですか？</span>
+      <span class="tablet-stepper" role="group" aria-labelledby="omachido-people-label">
+        <button type="button" data-step="-1" aria-label="1名減らす">−</button>
+        <output id="omachido-people" aria-live="polite">2 名</output>
+        <button type="button" data-step="1" aria-label="1名増やす">＋</button>
+      </span>
+    </div>
+    <div class="tablet-row">
+      <span id="omachido-seat-label">お席の希望</span>
+      <span class="tablet-choice" role="group" aria-labelledby="omachido-seat-label">
+        <button type="button" data-seat="any" aria-pressed="true">どこでも</button>
+        <button type="button" data-seat="booth" aria-pressed="false">半個室</button>
+      </span>
+    </div>
+    <output class="tablet-result" aria-live="polite">
+      <span>待ち時間の予測</span> <strong id="omachido-wait">約 15 分</strong> <span id="omachido-range">（10〜20分）</span><br>
+      案内の目安 <span id="omachido-at">12:25ごろ</span> ／ 前に待っている組 <span id="omachido-ahead">3組</span>
+    </output>
+    <p class="tablet-note">架空の空席予定と待ち組から計算しています</p>
+    <button type="button" id="omachido-accept" class="tablet-main">この内容で受付する（体験）</button>
+  </div>
+  <div data-view="done" hidden>
+    <p class="tablet-result">受付番号 <strong>A-12</strong>（体験）</p>
+    <p class="tablet-note">実際の受付ではありません</p>
+    <button type="button" id="omachido-back" class="tablet-main" data-close>店内に戻る</button>
+  </div>
+</dialog>
 <script>// On-screen diagnostics for checking the prototype on real phones (iPhone Safari has no console
 // without a Mac). Active only with ?debug=1. Without it this file reads the URL once and stops:
 // no listeners, frames, timers, elements or replaced functions. Loaded before Three.js so that
@@ -1603,7 +1664,8 @@ return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salo
 // It is its own scene: while the walker is inside only this is drawn, never the town. It uses
 // Three.js parts alone and leaves town.js (materials, random numbers, batches) and the renderer's
 // settings untouched. Local coordinates are metres with the floor at y=0; as in town.js the front
-// wall, which holds the entrance, faces the positive Z axis. Nothing here carries text.
+// wall, which holds the entrance, faces the positive Z axis. Nothing here carries text except the
+// reception tablet's screen (#30), which names the wait-time demo it opens.
 const pisolaRoom=(()=>{
 const T=THREE;
 // Inside measurements: 15 x 12m, wider and deeper than the 11 x 6m facade (the room is its own scene).
@@ -1791,12 +1853,35 @@ solid(-.55,rail,1.9,.1);solid(landingX[0],(rail+front)/2,.1,front-rail);
 // A low wall of the same dark stone closes the landing on the right.
 stack(landingX[1],(rail+front)/2,.26,front-rail,1);put(landingX[1],1,(rail+front)/2,.32,.05,front-rail,'#9a5a32');
 solid(landingX[1],(rail+front)/2,.26,front-rail);
-// The reception tablet faces the entrance; its screen is plain light, with no words.
+// The reception tablet faces the entrance. Its screen (#30) is its own plate, not part of the
+// batches: the same light colour with the demo's name and a hint to touch it, drawn once.
 const tablet={x:-.75,z:3.35},tilt=-.4;
 put(tablet.x,0,tablet.z,.32,.03,.32,iron);put(tablet.x,0,tablet.z,.04,1.02,.04,iron);
 put(tablet.x,.98,tablet.z,.36,.27,.03,'#151517',{rx:tilt});
-put(tablet.x,1.115-.016*Math.sin(tilt)-.11,tablet.z+.016*Math.cos(tilt),.31,.22,.01,'#cfe6ee',{rx:tilt,glow:true});
 solid(tablet.x,tablet.z,.4,.4);
+{
+ const c=document.createElement('canvas');c.width=512;c.height=364;
+ const g=c.getContext('2d');
+ g.fillStyle='#cfe6ee';g.fillRect(0,0,c.width,c.height);
+ g.fillStyle='#25372f';g.textAlign='center';g.textBaseline='middle';
+ g.font='bold 92px system-ui, sans-serif';g.fillText('おまちどう',256,150);
+ g.font='40px system-ui, sans-serif';g.fillText('タッチで待ち時間を見る',256,262);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const screen=new T.Mesh(new T.PlaneGeometry(.31,.22),new T.MeshBasicMaterial({map}));
+ // The former screen block's centre, moved out to its front face (it was 0.01m thick).
+ screen.position.set(tablet.x,1.115-.016*Math.sin(tilt),tablet.z+.016*Math.cos(tilt));
+ screen.rotation.x=tilt;screen.translateZ(.0051);
+ scene.add(screen);
+}
+// Where a tap or click on the tablet counts: its frame, a little enlarged for a finger.
+const tabletFrame=new T.Object3D();
+tabletFrame.position.set(tablet.x,.98+.135,tablet.z);tabletFrame.rotation.x=tilt;tabletFrame.updateMatrix();
+const toFrame=tabletFrame.matrix.clone().invert(),frameBox=new T.Box3(new T.Vector3(-.2,-.155,-.03),new T.Vector3(.2,.155,.03));
+// Returns the distance along the ray to the tablet, or null when the ray misses it.
+function touchTablet(ray){
+ const local=ray.clone().applyMatrix4(toFrame),hit=local.intersectBox(frameBox,new T.Vector3());
+ return hit?hit.distanceTo(local.origin):null;
+}
 // The sign beside it: a blank board on a stand.
 put(-.1,0,3.33,.04,.62,.04,iron);put(-.1,0,3.33,.32,.02,.26,iron);
 put(-.1,.62,3.33,.44,.52,.03,'#2c2a28');put(-.1,.66,3.35,.4,.44,.01,'#f0ece4');
@@ -2045,12 +2130,103 @@ return {
  eye:1.6,
  // Walking speed in m/s: 60% of the 4.7 outside.
  speed:2.8,
- // About 1m inside the entrance, turned a little left so the fountain shows past the reception on
- // narrow screens too, looking a little down.
- spawn:[door.x,front-1,.12,-.12],
+ // Straight in front of the reception tablet, 1m from it (1.7m inside the entrance), facing the
+ // back and looking down 0.44 so the tablet sits near the middle of portrait and landscape
+ // screens alike (#30, plan D). The doorway's "出る" is still offered here.
+ spawn:[tablet.x,4.3,0,-.44],
+ // The reception tablet (#30): its place on the floor and the test for a tap or click on it.
+ tablet:{x:tablet.x,z:tablet.z,touch:touchTablet},
  // "出る" is offered within 1.4m of this point just inside the door.
  exit:[door.x,front-.5]
 };
+})();
+</script><script>// The wait-time demo on PISOLA's reception tablet (#30, B3): a trial of おまちどう that runs on
+// made-up data only. Nothing here talks to a server, an API or analytics; the clock is fixed.
+// walk.js opens it with omachido.open(onClose); the panel is the <dialog id="omachido"> in index.html.
+const omachido = (() => {
+  // Made-up shop data. "now" is a fixed time, never the device's clock. Each entry of freeIn is one
+  // table and the minutes until it is expected to be free; a table seats a group again 45 minutes
+  // after it is given to one.
+  const data = {
+    now: 12*60 + 10,
+    meal: 45,
+    tables: [
+      {fits: 2, booth: false, freeIn: [6, 14, 23, 37]},
+      {fits: 4, booth: false, freeIn: [9, 26, 41]},
+      {fits: 6, booth: true, freeIn: [18, 44]}
+    ],
+    // The groups already waiting, in order: party size and seat wish ('any' or 'booth').
+    waiting: [{people: 2, seat: 'any'}, {people: 4, seat: 'any'}, {people: 2, seat: 'booth'}]
+  };
+  const minPeople = 1, maxPeople = 6;
+  // Minutes until a group of this size and wish is seated: the waiting groups take, in order, the
+  // earliest table that suits them, then this group takes the earliest one left.
+  function predict(people, seat) {
+    const slots = data.tables.flatMap(t => t.freeIn.map(at => ({fits: t.fits, booth: t.booth, at})));
+    const earliest = group => slots
+      .filter(s => s.fits >= group.people && (group.seat === 'any' || s.booth))
+      .reduce((best, s) => !best || s.at < best.at ? s : best, null);
+    for (const group of data.waiting) {
+      const slot = earliest(group);
+      if (slot) slot.at += data.meal;
+    }
+    const mine = earliest({people, seat});
+    const minutes = mine ? mine.at : 0;
+    const round5 = m => Math.round(m/5)*5;
+    const about = round5(minutes);
+    return {minutes, about, low: Math.max(0, about-5), high: about+5,
+      at: round5(data.now + minutes), ahead: data.waiting.length};
+  }
+  const clock = m => `${Math.floor(m/60) % 24}:${String(m % 60).padStart(2, '0')}`;
+
+  const dialog = document.querySelector('#omachido');
+  // Without <dialog> (iOS before 15.4) the tablet simply stays closed.
+  const available = !!dialog && typeof dialog.showModal === 'function';
+  const state = {people: 2, seat: 'any'};
+  let onClose = null, reset = () => {};
+  if (available) {
+    const $ = s => dialog.querySelector(s);
+    const show = view => {
+      $('[data-view=form]').hidden = view !== 'form';
+      $('[data-view=done]').hidden = view !== 'done';
+    };
+    const render = () => {
+      const p = predict(state.people, state.seat);
+      $('#omachido-people').textContent = `${state.people} 名`;
+      $('[data-step="-1"]').disabled = state.people <= minPeople;
+      $('[data-step="1"]').disabled = state.people >= maxPeople;
+      for (const b of dialog.querySelectorAll('[data-seat]')) {
+        b.setAttribute('aria-pressed', String(b.dataset.seat === state.seat));
+      }
+      $('#omachido-wait').textContent = `約 ${p.about} 分`;
+      $('#omachido-range').textContent = `（${p.low}〜${p.high}分）`;
+      $('#omachido-at').textContent = `${clock(p.at)}ごろ`;
+      $('#omachido-ahead').textContent = `${p.ahead}組`;
+    };
+    for (const b of dialog.querySelectorAll('[data-step]')) {
+      b.onclick = () => {
+        state.people = Math.min(maxPeople, Math.max(minPeople, state.people + Number(b.dataset.step)));
+        render();
+      };
+    }
+    for (const b of dialog.querySelectorAll('[data-seat]')) b.onclick = () => { state.seat = b.dataset.seat; render() };
+    $('#omachido-accept').onclick = () => { show('done'); $('#omachido-back').focus() };
+    for (const b of dialog.querySelectorAll('[data-close]')) b.onclick = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      const done = onClose;
+      onClose = null;
+      done?.();
+    });
+    reset = () => { show('form'); render() };
+  }
+  function open(closed) {
+    if (!available || dialog.open) return false;
+    reset();
+    onClose = closed;
+    dialog.showModal();
+    return true;
+  }
+  return {available, open, isOpen: () => !!dialog?.open, predict, data};
 })();
 </script><script>(() => {
   const {renderer, scene, camera, height, bridgeY, road, quarter, canWalk} = town;
@@ -2093,6 +2269,11 @@ return {
   // other modes leave it as it is, so "歩く" returns into the room like any other walking state.
   let room = null, shownDoor = null, lockedUntil = 0;
   const doorButton = document.querySelector('#door'), status = document.querySelector('#status');
+  // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
+  // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
+  const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
+  let shownTablet = false, tapStart = null;
+  const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
   // Widen the composed lens only as far as it takes to keep all of PISOLA, SISTER's front and the
@@ -2210,6 +2391,34 @@ return {
     return true;
   }
   onTap(doorButton, useDoor);
+  function tabletOffer() {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    return !!tablet && omachido.available && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
+  }
+  // Opens the demo over the scene. Walking state (x, z, yaw, pitch) is left as it is, so closing
+  // returns to the same place, heading and tilt. The same half-second lock as the door keeps a
+  // touch's late click from acting again behind the closed panel.
+  function openTablet() {
+    if (omachido.isOpen() || performance.now() < lockedUntil) return false;
+    clearInput();
+    return omachido.open(() => {
+      clearInput();
+      lockedUntil = performance.now() + 500;
+      dirty = true; canvas.focus({preventScroll:true});
+    });
+  }
+  const useTablet = () => tabletOffer() && openTablet();
+  onTap(tabletButton, useTablet);
+  tabletButton.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') e.preventDefault() });
+  // A tap or click (moved less than 10px, one pointer) on the tablet in the scene.
+  function tapTablet(e) {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    if (!tablet) return;
+    const box = canvas.getBoundingClientRect();
+    raycaster.setFromCamera(new THREE.Vector2((e.clientX-box.left)/box.width*2-1, 1-(e.clientY-box.top)/box.height*2), camera);
+    const distance = tablet.touch(raycaster.ray);
+    if (distance !== null && distance < tabletTouch) openTablet();
+  }
   // A tap acts on pointerup and moves focus to the canvas; the touch's compatibility mousedown would
   // then focus the button again and the locked click leave it there. Cancelling the touch's
   // pointerdown drops those mouse events (the click still comes). The keyboard keeps the button.
@@ -2233,6 +2442,8 @@ return {
   }
   function zoom(factor) { orbit.distance = clamp(orbit.distance * factor,15,74); dirty = true }
   function key(e, down) {
+    // The open tablet panel takes the keyboard (its own buttons, Tab and Esc).
+    if (omachido.isOpen()) return;
     // Enter goes in or out where the door button is offered. E stays the turn to the right: right after
     // leaving, the walker stands at the entrance facing away and may press E to turn round. A focused
     // button or the picker handles its own Enter.
@@ -2242,6 +2453,12 @@ return {
       return;
     }
     const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase();
+    // T uses the reception tablet where its button is offered.
+    if (k === 't') {
+      if (down && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !e.target.closest?.('button,select') && useTablet()) e.preventDefault();
+      return;
+    }
     if (!['w','a','s','d','q','e','+','=','-'].includes(k)) return;
     if (!down) { keys.delete(k); return }
     if (e.target === select || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2280,7 +2497,13 @@ return {
   canvas.onpointerdown = e => {
     canvas.focus(); canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    tapStart = pointers.size === 1 && e.button === 0 ? {id:e.pointerId,x:e.clientX,y:e.clientY} : null;
   };
+  canvas.onpointerup = e => {
+    if (tapStart?.id === e.pointerId && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y) < 10) tapTablet(e);
+    tapStart = null;
+  };
+  canvas.onpointercancel = () => { tapStart = null };
   canvas.onlostpointercapture = e => pointers.delete(e.pointerId);
   function pair() {
     const [a,b] = pointers.values();
@@ -2289,6 +2512,8 @@ return {
   canvas.onpointermove = e => {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    // A press that wanders 10px or more is a drag to look around, not a tap on the tablet.
+    if (tapStart?.id === e.pointerId && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y) >= 10) tapStart = null;
     const two = pointers.size === 2 && isOverview();
     const old = two && pair(), dx=e.clientX-p.x, dy=e.clientY-p.y;
     p.x=e.clientX; p.y=e.clientY;
@@ -2354,6 +2579,8 @@ return {
       doorButton.hidden = !offer;
       if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
     }
+    const tablet = tabletOffer();
+    if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }

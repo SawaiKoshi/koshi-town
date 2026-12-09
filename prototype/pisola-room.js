@@ -5,7 +5,8 @@
 // It is its own scene: while the walker is inside only this is drawn, never the town. It uses
 // Three.js parts alone and leaves town.js (materials, random numbers, batches) and the renderer's
 // settings untouched. Local coordinates are metres with the floor at y=0; as in town.js the front
-// wall, which holds the entrance, faces the positive Z axis. Nothing here carries text.
+// wall, which holds the entrance, faces the positive Z axis. Nothing here carries text except the
+// reception tablet's screen (#30), which names the wait-time demo it opens.
 const pisolaRoom=(()=>{
 const T=THREE;
 // Inside measurements: 15 x 12m, wider and deeper than the 11 x 6m facade (the room is its own scene).
@@ -193,12 +194,35 @@ solid(-.55,rail,1.9,.1);solid(landingX[0],(rail+front)/2,.1,front-rail);
 // A low wall of the same dark stone closes the landing on the right.
 stack(landingX[1],(rail+front)/2,.26,front-rail,1);put(landingX[1],1,(rail+front)/2,.32,.05,front-rail,'#9a5a32');
 solid(landingX[1],(rail+front)/2,.26,front-rail);
-// The reception tablet faces the entrance; its screen is plain light, with no words.
+// The reception tablet faces the entrance. Its screen (#30) is its own plate, not part of the
+// batches: the same light colour with the demo's name and a hint to touch it, drawn once.
 const tablet={x:-.75,z:3.35},tilt=-.4;
 put(tablet.x,0,tablet.z,.32,.03,.32,iron);put(tablet.x,0,tablet.z,.04,1.02,.04,iron);
 put(tablet.x,.98,tablet.z,.36,.27,.03,'#151517',{rx:tilt});
-put(tablet.x,1.115-.016*Math.sin(tilt)-.11,tablet.z+.016*Math.cos(tilt),.31,.22,.01,'#cfe6ee',{rx:tilt,glow:true});
 solid(tablet.x,tablet.z,.4,.4);
+{
+ const c=document.createElement('canvas');c.width=512;c.height=364;
+ const g=c.getContext('2d');
+ g.fillStyle='#cfe6ee';g.fillRect(0,0,c.width,c.height);
+ g.fillStyle='#25372f';g.textAlign='center';g.textBaseline='middle';
+ g.font='bold 92px system-ui, sans-serif';g.fillText('おまちどう',256,150);
+ g.font='40px system-ui, sans-serif';g.fillText('タッチで待ち時間を見る',256,262);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const screen=new T.Mesh(new T.PlaneGeometry(.31,.22),new T.MeshBasicMaterial({map}));
+ // The former screen block's centre, moved out to its front face (it was 0.01m thick).
+ screen.position.set(tablet.x,1.115-.016*Math.sin(tilt),tablet.z+.016*Math.cos(tilt));
+ screen.rotation.x=tilt;screen.translateZ(.0051);
+ scene.add(screen);
+}
+// Where a tap or click on the tablet counts: its frame, a little enlarged for a finger.
+const tabletFrame=new T.Object3D();
+tabletFrame.position.set(tablet.x,.98+.135,tablet.z);tabletFrame.rotation.x=tilt;tabletFrame.updateMatrix();
+const toFrame=tabletFrame.matrix.clone().invert(),frameBox=new T.Box3(new T.Vector3(-.2,-.155,-.03),new T.Vector3(.2,.155,.03));
+// Returns the distance along the ray to the tablet, or null when the ray misses it.
+function touchTablet(ray){
+ const local=ray.clone().applyMatrix4(toFrame),hit=local.intersectBox(frameBox,new T.Vector3());
+ return hit?hit.distanceTo(local.origin):null;
+}
 // The sign beside it: a blank board on a stand.
 put(-.1,0,3.33,.04,.62,.04,iron);put(-.1,0,3.33,.32,.02,.26,iron);
 put(-.1,.62,3.33,.44,.52,.03,'#2c2a28');put(-.1,.66,3.35,.4,.44,.01,'#f0ece4');
@@ -447,9 +471,12 @@ return {
  eye:1.6,
  // Walking speed in m/s: 60% of the 4.7 outside.
  speed:2.8,
- // About 1m inside the entrance, turned a little left so the fountain shows past the reception on
- // narrow screens too, looking a little down.
- spawn:[door.x,front-1,.12,-.12],
+ // Straight in front of the reception tablet, 1m from it (1.7m inside the entrance), facing the
+ // back and looking down 0.44 so the tablet sits near the middle of portrait and landscape
+ // screens alike (#30, plan D). The doorway's "出る" is still offered here.
+ spawn:[tablet.x,4.3,0,-.44],
+ // The reception tablet (#30): its place on the floor and the test for a tap or click on it.
+ tablet:{x:tablet.x,z:tablet.z,touch:touchTablet},
  // "出る" is offered within 1.4m of this point just inside the door.
  exit:[door.x,front-.5]
 };

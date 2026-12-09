@@ -19,6 +19,7 @@
 </nav>
 <footer>
   <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
+  <button id="tablet-use" type="button" hidden>タブレットを使う<kbd>T</kbd></button>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -28,5 +29,40 @@
   <button data-key="s" aria-label="後退">▼</button><button data-key="d" aria-label="右へ">▶</button>
 </div>
 <p id="status" role="status"></p>
-<script src="debug.js"></script><script src="vendor/three.min.js"></script><script src="neighborhood.js"></script><script src="town.js"></script><script src="pisola-room.js"></script><script src="walk.js"></script>
+<dialog id="omachido" aria-labelledby="omachido-title">
+  <div class="tablet-head">
+    <h2 id="omachido-title">おまちどう</h2>
+    <span class="tablet-badge">体験版・架空のデータ</span>
+    <button type="button" data-close>✕ 閉じる</button>
+  </div>
+  <div data-view="form">
+    <div class="tablet-row">
+      <span id="omachido-people-label">何名さまですか？</span>
+      <span class="tablet-stepper" role="group" aria-labelledby="omachido-people-label">
+        <button type="button" data-step="-1" aria-label="1名減らす">−</button>
+        <output id="omachido-people" aria-live="polite">2 名</output>
+        <button type="button" data-step="1" aria-label="1名増やす">＋</button>
+      </span>
+    </div>
+    <div class="tablet-row">
+      <span id="omachido-seat-label">お席の希望</span>
+      <span class="tablet-choice" role="group" aria-labelledby="omachido-seat-label">
+        <button type="button" data-seat="any" aria-pressed="true">どこでも</button>
+        <button type="button" data-seat="booth" aria-pressed="false">半個室</button>
+      </span>
+    </div>
+    <output class="tablet-result" aria-live="polite">
+      <span>待ち時間の予測</span> <strong id="omachido-wait">約 15 分</strong> <span id="omachido-range">（10〜20分）</span><br>
+      案内の目安 <span id="omachido-at">12:25ごろ</span> ／ 前に待っている組 <span id="omachido-ahead">3組</span>
+    </output>
+    <p class="tablet-note">架空の空席予定と待ち組から計算しています</p>
+    <button type="button" id="omachido-accept" class="tablet-main">この内容で受付する（体験）</button>
+  </div>
+  <div data-view="done" hidden>
+    <p class="tablet-result">受付番号 <strong>A-12</strong>（体験）</p>
+    <p class="tablet-note">実際の受付ではありません</p>
+    <button type="button" id="omachido-back" class="tablet-main" data-close>店内に戻る</button>
+  </div>
+</dialog>
+<script src="debug.js"></script><script src="vendor/three.min.js"></script><script src="neighborhood.js"></script><script src="town.js"></script><script src="pisola-room.js"></script><script src="omachido.js"></script><script src="walk.js"></script>
 </body></html>
