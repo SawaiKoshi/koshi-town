@@ -18,10 +18,9 @@ const omachido = (() => {
     queue: [
       {number: 31, people: 4, status: 'called'},
       {number: 32, people: 2, status: 'waiting'},
-      {number: 33, people: 3, status: 'waiting'},
-      {number: 34, people: 2, status: 'waiting'}
+      {number: 33, people: 3, status: 'waiting'}
     ],
-    nextNumber: 35
+    nextNumber: 34
   };
   // The made-up reference wait in minutes for a party. A fixed formula, not the real model.
   const predict = (adults, children) => Math.round((6.4 + 3.1*adults + 1.7*children) * 10) / 10;
@@ -149,10 +148,6 @@ const omachido = (() => {
   .om-person label { margin: 0 }
   .om-sum { margin-top: 8px }
   .om-actions { grid-column: 1 / -1 }
-  /* Demo only: the list on the right makes the left card taller than a laptop window (1280×800),
-     which would push the start button just below the edge. It stays in view at the bottom of the
-     window until the card's own bottom scrolls up to meet it. */
-  .om-start { position: sticky; bottom: 12px; z-index: 2 }
 }
 /* The real screen's narrow layout: the start button stays at the bottom while the rest scrolls. */
 @media (max-width: 959px), (max-height: 699px) {
