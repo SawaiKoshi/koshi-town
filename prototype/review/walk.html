@@ -2131,7 +2131,8 @@ const omachido = (() => {
 #omachido button:disabled { cursor: default; color: #536256; border-color: #a7b3a5; background: #e8ece5 }
 #omachido :focus-visible { outline: 4px solid #b26513; outline-offset: 3px }
 .om-demo { display: flex; align-items: center; gap: 8px 12px; padding: 6px 8px 6px 16px; color: #fff; background: #27352e; font-size: 16px; font-weight: 700 }
-.om-demo span { flex: 1 }
+.om-demo-text { flex: 1 }
+.om-demo-text span { display: inline-block; white-space: nowrap }
 #omachido .om-demo button { min-height: 44px; padding: 4px 14px; border: 1px solid #ffffff88; color: #fff; background: transparent; font-size: 16px }
 .om-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain }
 .om-brand { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 24px; font-size: 26px; font-weight: 700; letter-spacing: .06em }
@@ -2233,6 +2234,10 @@ const omachido = (() => {
   .om-person label { margin: 0 }
   .om-sum { margin-top: 8px }
   .om-actions { grid-column: 1 / -1 }
+  /* Demo only: the list on the right makes the left card taller than a laptop window (1280×800),
+     which would push the start button just below the edge. It stays in view at the bottom of the
+     window until the card's own bottom scrolls up to meet it. */
+  .om-start { position: sticky; bottom: 12px; z-index: 2 }
 }
 /* The real screen's narrow layout: the start button stays at the bottom while the rest scrolls. */
 @media (max-width: 959px), (max-height: 699px) {
@@ -2240,10 +2245,18 @@ const omachido = (() => {
   .om-queue-scroll { max-height: 60svh }
 }
 /* Demo only, not in the real screen: a short landscape window (a phone on its side) puts the
-   waiting screen in two columns so the wait, the count and the start button show together. */
+   waiting screen in two columns. The start button stays pinned at the bottom of the left column as
+   in the narrow layout, and the bands, the wait and the gaps are tightened so the wait and the start
+   button both show as soon as the panel opens; the rest scrolls above the button. */
 @media (min-width: 700px) and (max-height: 699px) and (orientation: landscape) {
-  .om-dashboard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
-  .om-start { position: static; margin: 0; padding: 0; background: none; border: 0 }
+  .om-dashboard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px }
+  .om-demo { padding-top: 2px; padding-bottom: 2px }
+  .om-brand { min-height: 52px; padding: 6px 20px; font-size: 21.6px }
+  .om-mark { width: 38px; height: 38px }
+  .om-hero { padding: 16px 20px; gap: 8px }
+  .om-prediction .om-value { margin: 0 0 4px; font-size: 56px }
+  .om-start { margin: 0 -20px -16px; padding: 8px 16px }
+  #omachido .om-start-button { min-height: 64px; padding: 6px 12px; font-size: 24px }
 }
 @media (max-width: 600px) {
   .om-main { padding: 0 12px }
@@ -2275,7 +2288,7 @@ const omachido = (() => {
         <button type="button" data-person="${key}" data-delta="1" aria-label="${label}を1人増やす">＋</button>
       </div></div>`;
   const markup = `
-<div class="om-demo"><span>デモ版（開発中）・架空のデータ</span><button type="button" data-close>✕ 閉じる</button></div>
+<div class="om-demo"><span class="om-demo-text"><span>デモ版（開発中）・</span><span>架空のデータ</span></span><button type="button" data-close>✕ 閉じる</button></div>
 <div class="om-scroll">
   <div class="om-brand"><span class="om-mark" aria-hidden="true">お</span><span id="omachido-title">おまちどう</span><span class="om-caption">ご来店受付</span></div>
   <div class="om-main">
@@ -2392,9 +2405,10 @@ const omachido = (() => {
       const adults = count(inputs.adults), children = count(inputs.children), valid = validParty(adults, children);
       out('total', Number.isInteger(adults) && Number.isInteger(children) ? String(adults + children) : '—');
       for (const b of dialog.querySelectorAll('[data-person]')) {
-        const n = count(inputs[b.dataset.person]);
+        const input = inputs[b.dataset.person], n = count(input);
+        // An emptied count's "＋" stays usable and starts again from one person.
         b.disabled = b.dataset.delta === '-1' ? !(n > 0)
-          : !(adults === 0 && children === 0) && (!valid || adults + children >= 100);
+          : input.value.trim() !== '' && !(adults === 0 && children === 0) && (!valid || adults + children >= 100);
       }
       $('[data-submit]').disabled = !valid;
       const message = $('[data-out="message"]');
@@ -2440,8 +2454,15 @@ const omachido = (() => {
       state.recent = [group.number];
       out('receipt-number', `${data.date} · ${group.number}番`);
       out('receipt-people', `${group.people}人`);
-      $('[data-receipt]').hidden = false;
+      const receipt = $('[data-receipt]');
+      receipt.hidden = false;
       show('home');
+      // In one column the notice sits below the wait and the count: scroll it into view, clear of
+      // the start button pinned at the bottom, so the number just received can be read.
+      const box = $('.om-scroll'), start = $('.om-start');
+      const pinned = getComputedStyle(start).position === 'sticky' ? start.offsetHeight : 0;
+      const top = receipt.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      if (top < 0 || top + receipt.offsetHeight > box.clientHeight - pinned) box.scrollTop += top - 8;
       $('[data-receipt-title]').focus({preventScroll: true});
     };
     $('[data-receipt-close]').onclick = () => { $('[data-receipt]').hidden = true; $('[data-go="entry"]').focus() };
