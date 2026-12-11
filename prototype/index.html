@@ -19,6 +19,7 @@
 </nav>
 <footer>
   <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
+  <button id="tablet-use" type="button" hidden>タブレットを使う<kbd>T</kbd></button>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -28,5 +29,7 @@
   <button data-key="s" aria-label="後退">▼</button><button data-key="d" aria-label="右へ">▶</button>
 </div>
 <p id="status" role="status"></p>
-<script src="debug.js"></script><script src="vendor/three.min.js"></script><script src="neighborhood.js"></script><script src="town.js"></script><script src="pisola-room.js"></script><script src="walk.js"></script>
+<!-- The おまちどう demo (#30): omachido.js puts the band and the real screen (omachido/) in it. -->
+<dialog id="omachido" aria-label="おまちどう ご来店受付（デモ版）"></dialog>
+<script src="debug.js"></script><script src="vendor/three.min.js"></script><script src="neighborhood.js"></script><script src="town.js"></script><script src="pisola-room.js"></script><script src="omachido.js"></script><script src="walk.js"></script>
 </body></html>

@@ -39,6 +39,11 @@
   // other modes leave it as it is, so "歩く" returns into the room like any other walking state.
   let room = null, shownDoor = null, lockedUntil = 0;
   const doorButton = document.querySelector('#door'), status = document.querySelector('#status');
+  // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
+  // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
+  const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
+  let shownTablet = false, tapStart = null;
+  const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
   // Widen the composed lens only as far as it takes to keep all of PISOLA, SISTER's front and the
@@ -156,6 +161,34 @@
     return true;
   }
   onTap(doorButton, useDoor);
+  function tabletOffer() {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    return !!tablet && omachido.available && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
+  }
+  // Opens the demo over the scene. Walking state (x, z, yaw, pitch) is left as it is, so closing
+  // returns to the same place, heading and tilt. The same half-second lock as the door keeps a
+  // touch's late click from acting again behind the closed panel.
+  function openTablet() {
+    if (omachido.isOpen() || performance.now() < lockedUntil) return false;
+    clearInput();
+    return omachido.open(() => {
+      clearInput();
+      lockedUntil = performance.now() + 500;
+      dirty = true; canvas.focus({preventScroll:true});
+    });
+  }
+  const useTablet = () => tabletOffer() && openTablet();
+  onTap(tabletButton, useTablet);
+  tabletButton.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') e.preventDefault() });
+  // A tap or click (moved less than 10px, one pointer) on the tablet in the scene.
+  function tapTablet(e) {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    if (!tablet) return;
+    const box = canvas.getBoundingClientRect();
+    raycaster.setFromCamera(new THREE.Vector2((e.clientX-box.left)/box.width*2-1, 1-(e.clientY-box.top)/box.height*2), camera);
+    const distance = tablet.touch(raycaster.ray);
+    if (distance !== null && distance < tabletTouch) openTablet();
+  }
   // A tap acts on pointerup and moves focus to the canvas; the touch's compatibility mousedown would
   // then focus the button again and the locked click leave it there. Cancelling the touch's
   // pointerdown drops those mouse events (the click still comes). The keyboard keeps the button.
@@ -179,6 +212,8 @@
   }
   function zoom(factor) { orbit.distance = clamp(orbit.distance * factor,15,74); dirty = true }
   function key(e, down) {
+    // The open tablet panel takes the keyboard (its own buttons, Tab and Esc).
+    if (omachido.isOpen()) return;
     // Enter goes in or out where the door button is offered. E stays the turn to the right: right after
     // leaving, the walker stands at the entrance facing away and may press E to turn round. A focused
     // button or the picker handles its own Enter.
@@ -188,6 +223,12 @@
       return;
     }
     const k = aliases[e.key.toLowerCase()] || e.key.toLowerCase();
+    // T uses the reception tablet where its button is offered.
+    if (k === 't') {
+      if (down && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !e.target.closest?.('button,select') && useTablet()) e.preventDefault();
+      return;
+    }
     if (!['w','a','s','d','q','e','+','=','-'].includes(k)) return;
     if (!down) { keys.delete(k); return }
     if (e.target === select || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -226,7 +267,13 @@
   canvas.onpointerdown = e => {
     canvas.focus(); canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    tapStart = pointers.size === 1 && e.button === 0 ? {id:e.pointerId,x:e.clientX,y:e.clientY} : null;
   };
+  canvas.onpointerup = e => {
+    if (tapStart?.id === e.pointerId && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y) < 10) tapTablet(e);
+    tapStart = null;
+  };
+  canvas.onpointercancel = () => { tapStart = null };
   canvas.onlostpointercapture = e => pointers.delete(e.pointerId);
   function pair() {
     const [a,b] = pointers.values();
@@ -235,6 +282,8 @@
   canvas.onpointermove = e => {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    // A press that wanders 10px or more is a drag to look around, not a tap on the tablet.
+    if (tapStart?.id === e.pointerId && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y) >= 10) tapStart = null;
     const two = pointers.size === 2 && isOverview();
     const old = two && pair(), dx=e.clientX-p.x, dy=e.clientY-p.y;
     p.x=e.clientX; p.y=e.clientY;
@@ -300,6 +349,8 @@
       doorButton.hidden = !offer;
       if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
     }
+    const tablet = tabletOffer();
+    if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PISOLAの店内の再現（#24・#26） ｜ 川辺の制作街</title>
+<title>PISOLAの店内の再現（#24・#26・#30） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
@@ -13,6 +13,8 @@
   a, input { accent-color: #325642; color: #325642 }
   .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
   .mobile .pair { grid-template-columns: repeat(2,minmax(0,360px)) }
+  .triple { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+  .mobile .triple { grid-template-columns: repeat(3,minmax(0,300px)) }
   .mobile .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 12px }
   figure { margin: 0 } figcaption { margin-bottom: .35rem; font-size: .86rem }
   img { width: 100%; height: auto; display: block; border-radius: 5px }
@@ -23,17 +25,36 @@
   .note { font-size: .9rem; max-width: 70rem }
   .wide { overflow-x: auto }
   [hidden] { display: none }
-  @media(max-width:620px){body{padding:12px}.pair,.mobile .pair{grid-template-columns:1fr}}
+  @media(max-width:620px){body{padding:12px}.pair,.mobile .pair,.triple,.mobile .triple{grid-template-columns:1fr}}
 </style>
-<header><h1>PISOLAの店内の再現（#24・#26）</h1><a href="walk.html">街を開く →</a></header>
+<header><h1>PISOLAの店内の再現（#24・#26・#30）</h1><a href="walk.html">街を開く →</a></header>
 <p class="note">噴水の像（#26）：写真の像を、バリ風の2匹のカエルの重ね像と読み取った。正面から見て左右対称。上のカエルは座って前足2本をあごの下にそろえ、頭の上に目のこぶ、顔の幅いっぱいの口の溝の真ん中の管から水を出す。下のカエルはうずくまり、目は渦巻きの丸い膨らみ。いちばん下に渦の彫りの台座。一辺5cmのボクセルを文字の表で手で並べた（横8×奥行き7×高さ23段）。全体を同じ灰緑寄りの石にし、目・口・渦は段差で表した（くぼみの奥だけ25%暗い石。黒は使わない）。2.5cmのマスで丸い立体から作り直した版も試したが、iPhone で子ども向けの見た目に戻ったため使わなかった（続きは #28）。水の柱は像の正面の真ん中を落ち、台の手前の桶の水面で止まる。視点はどちらも目の高さ1.6mで、入って最初の視点は (x, z) = (-0.65, 5.0)・向き0.12・見下ろし0.12、噴水の正面は (-2.3, 2.7)・向き0・見下ろし0.3。UI を隠して canvas だけを撮った。</p>
 <p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。噴水の像は #26 で作り直した（下の最初の節。画面は 30c2c9c から、B2 の像は main 5fc4b58 から、同じ視点・同じ撮り方で撮った）。ほかの画面写真と上から見た図は 27cdd10 から撮ったもので、噴水の像は B2 のもの。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う）。</p>
+<p class="note">受付タブレット（#30）：入った直後にタブレットが画面の中央付近に大きく見えるよう、入った位置を変えた。目の高さ1.6mと配置・明るさは変えていない（タブレットの画面の表示だけ「おまちどう／ご来店受付」にした）。<strong>案D</strong>はタブレットの正面1.0m（(x, z) = (-0.75, 4.3)・向き0・見下ろし0.44）、<strong>案E</strong>は正面1.1m（(-0.75, 4.45)・向き0・見下ろし0.40）。このページで比べ、<strong>比較の結果、案Dを採用</strong>した。案Eの画像は比較の資料として残している。変更前は main 55c7f36（B2.5）から撮った。どれも同じ撮り方で UI を隠して canvas だけを撮った（375×812 の「UIあり」の2枚を除く）。タブレットを押すと、本物のおまちどうの客の受付画面（omachi-do 54dd5d1 の web/ を作り直さずに取り込んだもの）が、作り物のデータで開く。上の帯「デモ版（開発中）・架空のデータ」と「✕ 閉じる」だけが外側の枠。下の画面写真は、本物の画面に替えた版を review/walk.html で撮った（時刻と受付日は撮った日のもの）。</p>
 <div class="options" role="group" aria-label="撮影サイズ">
   <label><input type="radio" name="size" value="desktop" checked> PC · 1280 × 800</label>
   <label><input type="radio" name="size" value="mobile"> スマホ · 375 × 812</label>
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
+  <h2>受付タブレット（#30）：入った直後の視点（案Dと案E）</h2>
+  <div class="triple">
+    <figure><figcaption>変更前（B2.5・main 55c7f36）<br>タブレットの画面：画面の範囲 横48〜58%・縦59〜71%、幅10%</figcaption><a href="pisola30-first-before-1280x800.jpg"><img src="pisola30-first-before-1280x800.jpg" alt="PC・変更前の入った直後の視点。タブレットは画面の下寄りに小さい"></a></figure>
+    <figure><figcaption>案D（正面1.0m・見下ろし0.44）<br>タブレットの画面：横42〜58%・縦44〜62%、幅16%・高さ18%</figcaption><a href="pisola30-first-d-1280x800.jpg"><img src="pisola30-first-d-1280x800.jpg" alt="PC・案Dの入った直後の視点。タブレットが画面の中央に大きい"></a></figure>
+    <figure><figcaption>案E（正面1.1m・見下ろし0.40）<br>タブレットの画面：横43〜57%・縦43〜59%、幅14%・高さ16%</figcaption><a href="pisola30-first-e-1280x800.jpg"><img src="pisola30-first-e-1280x800.jpg" alt="PC・案Eの入った直後の視点。タブレットが画面の中央、案Dより少し小さく奥が少し多く見える"></a></figure>
+  </div>
+  <h2>受付タブレット（#30）：おまちどうの受付画面（本物の画面・架空のデータ）</h2>
+  <div class="pair">
+    <figure><figcaption>画面A（待ち状況）</figcaption><a href="pisola30-omachido-home-1280x800.jpg"><img src="pisola30-omachido-home-1280x800.jpg" alt="PC・おまちどうの受付画面の画面A（待ち状況）"></a></figure>
+    <figure><figcaption>画面B（人数の入力。大人2名・子供1名）</figcaption><a href="pisola30-omachido-entry-1280x800.jpg"><img src="pisola30-omachido-entry-1280x800.jpg" alt="PC・おまちどうの受付画面の画面B（人数の入力。大人2名・子供1名）"></a></figure>
+    <figure><figcaption>受付完了（画面Aに通知が出る）</figcaption><a href="pisola30-omachido-receipt-1280x800.jpg"><img src="pisola30-omachido-receipt-1280x800.jpg" alt="PC・おまちどうの受付画面の受付完了（画面Aに通知が出る）"></a></figure>
+  </div>
+  <h2>受付タブレット（#30）：おまちどうの受付画面（横向きのスマホ 852×393）</h2>
+  <div class="triple">
+    <figure><figcaption>画面A（待ち状況）</figcaption><a href="pisola30-omachido-home-852x393.jpg"><img src="pisola30-omachido-home-852x393.jpg" alt="横向きのスマホ・おまちどうの受付画面の画面A（待ち状況）"></a></figure>
+    <figure><figcaption>画面B（人数の入力。大人2名・子供1名）</figcaption><a href="pisola30-omachido-entry-852x393.jpg"><img src="pisola30-omachido-entry-852x393.jpg" alt="横向きのスマホ・おまちどうの受付画面の画面B（人数の入力。大人2名・子供1名）"></a></figure>
+    <figure><figcaption>受付完了（画面Aに通知が出る）</figcaption><a href="pisola30-omachido-receipt-852x393.jpg"><img src="pisola30-omachido-receipt-852x393.jpg" alt="横向きのスマホ・おまちどうの受付画面の受付完了（画面Aに通知が出る）"></a></figure>
+  </div>
   <h2>噴水の像を作り直した（#26）</h2>
   <h3>入って最初の視点</h3>
   <div class="pair">
@@ -67,6 +88,23 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
+  <h2>受付タブレット（#30）：入った直後の視点（案Dと案E）</h2>
+  <div class="triple">
+    <figure><figcaption>変更前（B2.5・main 55c7f36）<br>タブレットの画面：横45〜70%・縦56〜65%、幅25%</figcaption><a href="pisola30-first-before-375x812.jpg"><img src="pisola30-first-before-375x812.jpg" alt="スマホ幅・変更前の入った直後の視点。タブレットは画面の下寄りに小さい"></a></figure>
+    <figure><figcaption>案D（正面1.0m・見下ろし0.44）<br>タブレットの画面：横30〜70%・縦46〜59%、幅40%</figcaption><a href="pisola30-first-d-375x812.jpg"><img src="pisola30-first-d-375x812.jpg" alt="スマホ幅・案Dの入った直後の視点。タブレットが画面の中央に大きい"></a></figure>
+    <figure><figcaption>案E（正面1.1m・見下ろし0.40）<br>タブレットの画面：横32〜68%・縦45〜57%、幅35%</figcaption><a href="pisola30-first-e-375x812.jpg"><img src="pisola30-first-e-375x812.jpg" alt="スマホ幅・案Eの入った直後の視点。タブレットが画面の中央、案Dより少し小さく奥が少し多く見える"></a></figure>
+  </div>
+  <h3>UIあり（方向ボタン・フッターがタブレットに重ならないこと）</h3>
+  <div class="pair">
+    <figure><figcaption>案D</figcaption><a href="pisola30-first-d-ui-375x812.jpg"><img src="pisola30-first-d-ui-375x812.jpg" alt="スマホ幅・案D・UIあり。左下に出る・タブレットを使う、右下に方向ボタン"></a></figure>
+    <figure><figcaption>案E</figcaption><a href="pisola30-first-e-ui-375x812.jpg"><img src="pisola30-first-e-ui-375x812.jpg" alt="スマホ幅・案E・UIあり"></a></figure>
+  </div>
+  <h2>受付タブレット（#30）：おまちどうの受付画面（本物の画面・架空のデータ）</h2>
+  <div class="triple">
+    <figure><figcaption>画面A（待ち状況）</figcaption><a href="pisola30-omachido-home-375x812.jpg"><img src="pisola30-omachido-home-375x812.jpg" alt="スマホ幅・おまちどうの受付画面の画面A（待ち状況）"></a></figure>
+    <figure><figcaption>画面B（人数の入力。大人2名・子供1名）</figcaption><a href="pisola30-omachido-entry-375x812.jpg"><img src="pisola30-omachido-entry-375x812.jpg" alt="スマホ幅・おまちどうの受付画面の画面B（人数の入力。大人2名・子供1名）"></a></figure>
+    <figure><figcaption>受付完了（画面Aに通知が出る）</figcaption><a href="pisola30-omachido-receipt-375x812.jpg"><img src="pisola30-omachido-receipt-375x812.jpg" alt="スマホ幅・おまちどうの受付画面の受付完了（画面Aに通知が出る）"></a></figure>
+  </div>
   <h2>噴水の像を作り直した（#26）</h2>
   <h3>入って最初の視点</h3>
   <div class="pair">
@@ -143,6 +181,19 @@
   <tr><td>375×812</td><td>#26</td><td>16.7ms</td><td>17.2ms</td><td>約59.9</td><td>4</td><td>35,620（+2,212、+6.6%）</td></tr>
 </table></div>
 <p class="note">iPhone（#26）：1回目（黒い目と口の版）はカエルに見える・水が水面に落ちるは合格、FPS（Safari 30／24）は低電力モードのため参考外。2回目（彫り物にした版、低電力モードを切って）は Safari で FPS 60／38、問題なし（ただしカエルに見えなかった）。3回目（2.5cmの版）は Safari で FPS 67／48 だったが、子ども向けの見た目に戻ったため使わなかった。4回目は最終の版の確認（2026-12-06・ユーザー、86f4f35）：Safari と LINE で確認。左右対称の石の彫り物で問題なし。FPS は Safari 63／56。この形で決めた。</p>
+
+<h3>受付タブレット（#30）</h3>
+<p class="note">同じ環境（窓ありの Windows 版 Chrome、Intel Iris Xe・D3D11、表示倍率1）・同じ測り方（入った位置で Q を押し続けて旋回し、91フレームのうち最初の11フレームを除いた80の間隔）。B2.5 は main 55c7f36。位置の違いを除くため、B2.5 を案Dの位置に置き換えた版でも測った。描画の回数と三角形は、旋回の最後のフレーム（タブレットが画面の外）と、入った直後（タブレットが映る）の値。タブレットの画面を文字を描いた1枚の板にしたので、映るときは描画が1回増え、三角形は光る箱1つ分（12）減って板（2）が増えた。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>版・位置</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>FPS（中央値から換算）</th><th>描画の回数（旋回の最後／入った直後）</th><th>三角形（旋回の最後／入った直後）</th></tr>
+  <tr><td>1280×800</td><td>B2.5・B2.5の入った位置</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4</td><td>35,620</td></tr>
+  <tr><td>1280×800</td><td>B2.5・案Dの位置</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4／4</td><td>35,620／35,620</td></tr>
+  <tr><td>1280×800</td><td>#30・案D</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4／5</td><td>35,608／35,610</td></tr>
+  <tr><td>375×812</td><td>B2.5・B2.5の入った位置</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4</td><td>35,620</td></tr>
+  <tr><td>375×812</td><td>B2.5・案Dの位置</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4</td><td>35,620</td></tr>
+  <tr><td>375×812</td><td>#30・案D</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
+</table></div>
+<p class="note">上の表は作り直した画面の版で測った（店内の描画は本物の画面に替えた版と同じ）。iPhone：作り直した画面の版（ecee29b）を Safari と LINE で確かめ、入った直後のタブレット・開く・受付する・閉じる・横向きの「受付する」はすべて問題なし、FPS は Safari で 60／50（ユーザー）。本物の画面に替えた版は iPhone でまだ確かめていない。</p>
 
 <script>
   document.querySelector('.options').addEventListener('change', event => {
