@@ -290,9 +290,65 @@ def writes_protected(seg):
     return False
 
 
+HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
+# ヒアドキュメントの本文をそのまま実行・解釈するコマンド。これらの本文は、今までどおりコマンドとして調べる。
+HEREDOC_RUNNERS = SHELLS | SCRIPT_RUNNERS | DB_CLIENTS | {"eval", "xargs", "ssh", "source", ".", "exec"}
+
+
+def split_heredocs(command):
+    """ヒアドキュメントの本文のうち、データとして書き出すだけのもの（cat > x.md <<EOF など）を取り出す。
+    戻り値は（本文を除いたコマンド, データの本文の行のリスト）。
+    bash <<EOF のように本文を実行するものは除かず、今までどおりコマンドとして調べる。"""
+    lines = command.replace("\r", "").split("\n")
+    kept, data = [], []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        kept.append(line)
+        i += 1
+        found = HEREDOC.findall(line)
+        if not found:
+            continue
+        before = line[:HEREDOC.search(line).start()]
+        seg = list(segments(tokenize(before)))
+        body_cmd = strip_prefix(seg[-1]) if seg else []
+        runs = bool(body_cmd) and os.path.basename(body_cmd[0]) in HEREDOC_RUNNERS
+        for dash, _quote, word in found:
+            body = []
+            while i < len(lines):
+                end = lines[i].lstrip("\t") if dash else lines[i]
+                i += 1
+                if end == word:
+                    break
+                body.append(lines[i - 1])
+            if runs:
+                kept.extend(body)
+            else:
+                data.extend(body)
+            kept.append(word)
+    return "\n".join(kept), data
+
+
+def check_heredoc_data(lines):
+    """データとして書き出す本文は、コマンドとしては実行されない。
+    そのため、ここで見るのは秘密情報のファイルと安全設定のファイルへの言及だけにする
+    （PR 本文に git checkout と書いただけで止まる誤検知を防ぐ。#29）。"""
+    for line in lines:
+        for seg in segments(mark_calls(tokenize(line))):
+            if writes_protected(seg):
+                return PROTECTED_REASON
+            if any(is_secret_path(a) for a in seg if not a.startswith("-")):
+                return "秘密情報のファイル（.env・鍵など）へのアクセス"
+    return None
+
+
 def check_command(command):
     if re.search(r"(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", command):
         return "ダウンロードしたスクリプトをそのまま実行する操作"
+    command, heredoc_data = split_heredocs(command)
+    reason = check_heredoc_data(heredoc_data)
+    if reason:
+        return reason
     for seg in segments(mark_calls(tokenize(command))):
         if writes_protected(seg):
             return PROTECTED_REASON
