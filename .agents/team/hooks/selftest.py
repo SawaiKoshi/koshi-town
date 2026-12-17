@@ -81,6 +81,14 @@ BLOCK_BASH = [
     "cp certs/tls.key /tmp/x",
     "cat > /tmp/r.sh <<'EOF'\ncat secrets/private.key\nEOF",
     "cat ~/.ssh/config",
+    # ヒアドキュメント（#29）：本文を実行するもの・秘密情報・安全設定は今までどおり止める
+    "bash <<'EOF'\nrm -rf build\nEOF",
+    "sh <<EOF\ngit reset --hard\nEOF",
+    "python3 - <<'PY'\nimport shutil\nPY\nrm -rf build",
+    "cat > /tmp/body.md <<'EOF'\nmemo\nEOF\ngit checkout -- .",
+    "cat > /tmp/body.md <<'EOF'\ncat .env\nEOF",
+    "cat > /tmp/body.md <<'EOF'\nsed -i 's/2/0/' .agents/team/hooks/guard.py\nEOF",
+    "cat <<EOF > /tmp/x.md\nok\nEOF\nrm -rf dist",
 ]
 
 ALLOW_BASH = [
@@ -116,6 +124,11 @@ ALLOW_BASH = [
     "cat > /tmp/repro.mjs <<'EOF'\nawait p.key('keyDown', {key: 'Enter'})\nEOF\nnode /tmp/repro.mjs",
     "node -e \"page.key('Enter')\"",
     "gh issue create --title 'x' --body 'await p.key(\\'keyDown\\')'",
+    # ヒアドキュメントの本文がデータだけのときは、本文の中のコマンドの文字で止めない（#29）
+    "cat > /tmp/pr.md <<'EOF'\n53d64ee の版に戻した。\ngit checkout 53d64ee -- prototype/pisola-room.js\nEOF\ngh pr edit 27 --body-file /tmp/pr.md",
+    "gh pr edit 27 --body-file - <<'EOF'\n手順：\nrm -rf out\ngit reset --hard\nEOF",
+    "git commit -F - <<'EOF'\nfix: 説明を直す\n\ngit clean -fd\nEOF",
+    "cat <<-EOF > /tmp/n.md\n\tgit branch -D old\n\tEOF",
 ]
 
 BLOCK_FILES = [
