@@ -1,64 +1,14 @@
-// The made-up connection for the おまちどう demo (#30, B3). prototype/omachido/ holds the real
-// customer reception page of おまちどう, copied unchanged from SawaiKoshi/omachi-do (see
-// prototype/README.md). Its index.html loads this file before the page's own modules, inside the
-// panel's iframe. The page talks to the server only through window.fetch, at three addresses:
+// The made-up connection for the おまちどう customer screen (#30 B3, #33 B4). prototype/omachido/
+// holds the real customer reception page of おまちどう, copied unchanged from SawaiKoshi/omachi-do
+// (see prototype/README.md). Its index.html loads this file before the page's own modules, inside
+// the panel's iframe. The page talks to the server only through window.fetch, at three addresses:
 // GET /public/queue (every 5 seconds), POST /predict and POST /receptions. This file puts a stand-in
-// fetch in front of them that answers from made-up data, in the shapes the page checks. Anything
-// else is refused here, so nothing ever leaves the device.
-//
-// The data lives only in this window. The tablet panel makes a new iframe each time it opens, so
-// every visitor starts from the same three groups; a reception is added to the list as the real
-// service does. Times and the reception date follow the device's clock.
+// fetch in front of them. The answers come from the made-up server of the open panel
+// (omachido-store.js, window.omachidoDemoData in the page around the iframe), which the staff
+// screen shares. Anything else is refused here, so nothing ever leaves the device.
 (() => {
-  // The groups already waiting, in the order they were received.
-  const groups = [
-    {number: 31, people: 4, status: 'called'},
-    {number: 32, people: 2, status: 'waiting'},
-    {number: 33, people: 3, status: 'waiting'}
-  ];
-  let next = 34;
-  const receipts = new Map();  // Idempotency-Key → the receipt already given for it
-  // The reception day as the real service writes it (Japan time): 20261201-31.
-  const day = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Tokyo'}).format(new Date()).replaceAll('-', '');
-  // The made-up reference wait in minutes. A fixed formula, not the real model.
-  const minutes = (adults, children) => Math.round((6.4 + 3.1*adults + 1.7*children) * 10) / 10;
-  const validParty = (adults, children) => Number.isInteger(adults) && Number.isInteger(children) &&
-    adults >= 0 && children >= 0 && adults + children >= 1 && adults + children <= 100;
-  const snapshot = () => ({waiting_groups: groups.length});
-  const prediction = (adults, children) => ({
-    status: 'available', minutes: minutes(adults, children), predicted_at: new Date().toISOString(), warnings: []
-  });
-  const reply = (status, body) => new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json'}});
-  const party = body => {
-    try { const {adults, children} = JSON.parse(body); return validParty(adults, children) ? {adults, children} : null }
-    catch { return null }
-  };
-  const answer = (path, method, init) => {
-    if (path === '/public/queue' && method === 'GET') {
-      return reply(200, {waiting_groups: groups.length, notice: '', groups: groups.map(g => ({
-        display_number: `${day}-${g.number}`, total_people: g.people, status: g.status
-      }))});
-    }
-    if (path === '/predict' && method === 'POST') {
-      const p = party(init.body);
-      return p ? reply(200, {prediction: prediction(p.adults, p.children), snapshot: snapshot()}) : reply(422, {});
-    }
-    if (path === '/receptions' && method === 'POST') {
-      const p = party(init.body), key = new Headers(init.headers).get('Idempotency-Key');
-      if (!p || !key) return reply(422, {});
-      const saved = receipts.get(key);
-      if (saved) return reply(200, saved);
-      const number = next++;
-      groups.push({number, people: p.adults + p.children, status: 'waiting'});
-      const receipt = {
-        display_number: `${day}-${number}`, adults: p.adults, children: p.children,
-        total_people: p.adults + p.children, snapshot: snapshot(), prediction: prediction(p.adults, p.children)
-      };
-      receipts.set(key, receipt);
-      return reply(201, receipt);
-    }
-    return null;
-  };
+  // The open panel's made-up server, or null (the panel closed, or the page was opened on its own).
+  const server = () => { try { return window.parent !== window && window.parent.omachidoDemoData || null } catch { return null } };
   // Every call the page makes, for the checks in the README (address, method, time).
   const calls = [];
   window.omachidoDemo = {calls};
@@ -71,8 +21,9 @@
     const method = (init.method || 'GET').toUpperCase();
     calls.push({path: path ?? raw, method, at: Date.now()});
     if (init.signal?.aborted) return Promise.reject(new DOMException('The request was stopped.', 'AbortError'));
-    const response = path ? answer(path, method, init) : null;
-    return response ? Promise.resolve(response)
+    const headers = Object.fromEntries(new Headers(init.headers));
+    const answer = path ? server()?.answer('customer', path, method, headers, init.body) : null;
+    return answer ? Promise.resolve(new Response(answer.body, {status: answer.status, headers: answer.headers}))
       : Promise.reject(new TypeError('The demo answers only the reception page and does not go outside.'));
   };
   // A page opened over plain http on a local address (an iPhone on the same Wi-Fi) is not a secure
