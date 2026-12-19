@@ -1,6 +1,6 @@
 # 川辺の制作街・街区レビュー
 
-[街を開く](review/walk.html) ／ [橋の眺めを理想画像と比べる](review/vista.html) ／ [俯瞰と石橋からの変更前後を見る](review/compare.html) ／ [橋の眺めの画角の見直しを見る（#13）](review/vista-fov.html) ／ [PISOLAに入る・出る（#20）](#pisolaに入る出る20) ／ [PISOLAの店内の再現を見る（#24）](review/pisola-interior.html) ／ [PISOLAの受付タブレット（#30）](#pisolaの受付タブレット30)
+[街を開く](review/walk.html) ／ [橋の眺めを理想画像と比べる](review/vista.html) ／ [俯瞰と石橋からの変更前後を見る](review/compare.html) ／ [橋の眺めの画角の見直しを見る（#13）](review/vista-fov.html) ／ [PISOLAに入る・出る（#20）](#pisolaに入る出る20) ／ [PISOLAの店内の再現を見る（#24）](review/pisola-interior.html) ／ [PISOLAの受付タブレット（#30）](#pisolaの受付タブレット30) ／ [スタッフ画面と開発の過程（#33）](#スタッフ画面と開発の過程33)
 
 初回は石橋で「歩く」から始まる。左手のPISOLA、右手のSISTER、その奥の坂の上にゲーム展示館がある。「街を眺める」を選ぶと、同じ街区を川の上から見渡せる。「橋の眺め」を選ぶと、東岸の高台から橋と川越しに街を見る固定の構図になる。歩行中の地点・向き・画角は、ほかのモードから「歩く」に戻ると復帰する。
 
@@ -736,14 +736,14 @@ B3。来訪者は順番を待つ客として PISOLA に入り、受付のタブ�
 | [`omachido/static/reception.mjs`](omachido/static/reception.mjs) | `web/static/reception.mjs` | 変えていない（`98bde65`） |
 | [`omachido/static/prediction-preview.mjs`](omachido/static/prediction-preview.mjs) | `web/static/prediction-preview.mjs` | 変えていない（`3e75b09`） |
 
-- **作り物の通信**（[`omachido-demo.js`](omachido-demo.js)）：本物の画面がサーバーと話すのは `window.fetch` の3か所だけ（`GET /public/queue` を5秒ごと、`POST /predict`、`POST /receptions`）。この3つに、本物の画面が確かめる形のとおりに作り物の答えを返す。それ以外の宛先（完全なアドレスを含む）は外に出さずにエラーにする。外への通信は0件
+- **作り物の通信**（[`omachido-demo.js`](omachido-demo.js)）：本物の画面がサーバーと話すのは `window.fetch` の3か所だけ（`GET /public/queue` を5秒ごと、`POST /predict`、`POST /receptions`）。この3つに、本物の画面が確かめる形のとおりに作り物の答えを返す。それ以外の宛先（完全なアドレスを含む）は外に出さずにエラーにする。外への通信は0件。#33 から、答えのもとになるデータはスタッフ画面と共有する [`omachido-store.js`](omachido-store.js) に移した（下の「スタッフ画面と開発の過程（#33）」）
 - **外側の枠**（[`omachido.js`](omachido.js)）：`<dialog>` の上の帯「デモ版（開発中）・架空のデータ」と「✕ 閉じる」だけを足し、その下に本物の画面を iframe で出す。帯は本物の画面の中ではなく外側にある。本物の画面の中で Esc を押しても閉じる
 - **開くたびに新しく読み込む**：開くたびに iframe を作って読み込み、閉じると iframe を外す（DOM から取り除く）。閉じているあいだは、本物の画面の5秒ごとの読み直しも、ほかのタイマーも動かない。本物の画面は受付の途中の控えを sessionStorage（`omachi.pending-reception.v1`）に置き、読み込み直すと「同じ受付を再送する」を出す。タブレットでは次の来訪者が前の受付を見ないよう、外側の枠が開く前と閉じたあとにこの控えを消す
 - **本物の動きはそのまま**：受付完了の通知と「新しい受付」の強調は30秒で消え、人数の画面で60秒操作がないと最初の画面に戻る。人数の入力・注意・ボタンの働き、窓の大きさごとの並べ方（幅960px以上かつ高さ700px以上で2列、それより小さいときは1列で「受付する →」を下に留める）も本物のまま。1列のときは、受付した直後の受付完了の通知が「受付する →」の下にあり、見るには少しスクロールが要る（本物と同じ）
 - **単独の `review/walk.html`**：ファイルから開いたページは別のファイルの module を読めないので、`build_walk.py` が組み立てるときだけ、取り込んだ4つのファイルと作り物の通信を1つの文書にして `window.omachidoPage` に入れ、iframe はそれ（srcdoc）を出す。`reception.mjs` が読む `./prediction-preview.mjs` は import map で data: のアドレスに向ける。リポジトリのファイルはどれも変えない。`index.html` から開くときは `omachido/index.html` をそのまま読む
 - **iPhone で開くとき**：`review/walk.html` は上のとおり1つの文書なので、`python -m http.server` のままで動く。`index.html` から開くときは `.mjs` を JavaScript（`text/javascript`）として配る必要がある。Windows で `.mjs` が `text/plain` に登録されていると（確かめたPCがそうだった）、`python -m http.server` では本物の画面が「確認しています…」のまま動かない。その場合は `review/walk.html` で確かめるか、次のように `.mjs` の種類を直したサーバーで配る：`python -c "import functools,http.server as h;H=h.SimpleHTTPRequestHandler;H.extensions_map['.mjs']='text/javascript';h.ThreadingHTTPServer(('0.0.0.0',8000),functools.partial(H,directory='prototype')).serve_forever()"`。http://<IPアドレス> は安全な接続ではなく `crypto.randomUUID` がないので、そのときだけ作り物の通信の側で補う
 
-**架空のデータ**（`omachido-demo.js`。本物の値やモデルではない）
+**架空のデータ**（#33 から `omachido-store.js`。本物の値やモデルではない）
 
 - 受付済みのお客様：31番 4人 呼出中、32番 2人、33番 3人（受付待機中）。受付すると34番から順に番号を出し、本物どおり一覧の最後に加える。開き直すと元の3組に戻る
 - 受付日と時刻は端末の今の時刻（受付日は日本時間の日付。「最終更新」「〇〇取得」も今の時刻）
@@ -762,7 +762,7 @@ B3。来訪者は順番を待つ客として PISOLA に入り、受付のタブ�
 
 1. omachi-do の `web/index.html` と `web/static/` の3つのファイルを、`prototype/omachido/` に写し直す。例：`gh api "repos/SawaiKoshi/omachi-do/contents/web/static/reception.mjs?ref=<コミット>" -H "Accept: application/vnd.github.raw" > prototype/omachido/static/reception.mjs`。`web/static/` にファイルが増えていたら、それも写す
 2. `omachido/index.html` の2か所の変更をやり直す（`/assets/` → `static/`、作り物の通信を読む1行）。`static/` のファイルは変えない（`git hash-object` が元の blob と同じことを確かめる）
-3. 本物の画面が使う宛先と、答えの形（`reception.mjs` の `validQueue`・`validReceipt`、`prediction-preview.mjs` の `validResult`）が変わっていないかを見る。変わっていたら `omachido-demo.js` を合わせる
+3. 本物の画面が使う宛先と、答えの形（`reception.mjs` の `validQueue`・`validReceipt`、`prediction-preview.mjs` の `validResult`）が変わっていないかを見る。変わっていたら `omachido-demo.js`・`omachido-store.js` を合わせる
 4. `python prototype/review/build_walk.py` で `walk.html` を作り直し（`omachido/index.html` の3つのタグが見つからないと止まる）、比較画面の画像（最初の画面・人数の画面・受付完了の 1280×800・375×812・852×393）を撮り直して、`.agents/team/gate.sh` を通す
 5. この節の取り込んだコミットと日付を書き換える
 
@@ -785,3 +785,81 @@ B3。来訪者は順番を待つ客として PISOLA に入り、受付のタブ�
 **iPhone での確認（ユーザー）**　作り直した画面の版（ecee29b）を iPhone の Safari と LINE で確かめた。入った直後のタブレット、開く・受付する・閉じる、横向きの「受付する」は、すべて問題なし。FPS は Safari で 60／50。
 
 **未確認**　本物の画面に替えた版の iPhone の Safari と LINE での見え方・操作・FPS（ユーザーが確かめる）、Android、iOS 15.4 より前（`<dialog>` がないので、タブレットは開かない）。
+
+## スタッフ画面と開発の過程（#33）
+
+B4。PISOLA の受付タブレットで、客の受付（B3）の裏側として、おまちどうの**スタッフ画面**と**開発の過程**も見られるようにした。タブレットの開き方・入った位置（案D）・店内の描画は変えていない。比較画面は [review/pisola-interior.html](review/pisola-interior.html) の「スタッフ画面と開発の過程（#33）」の節。
+
+**操作**　タブレットのパネルの帯に、タブ「お客様の受付」「スタッフ画面」「開発の過程」を足した（帯の「デモ版（開発中）・架空のデータ」と「✕ 閉じる」は B3 のまま）。開くと「お客様の受付」から始まる。タブを切り替えると前の画面（iframe）を外して次を出すので、見えていない画面の読み直しやタイマーは動かない。閉じると B3 と同じく店内の同じ位置・向き・見下ろしに戻り、開き直すとどの画面も最初の状態に戻る。窓が幅760px以下のときは、帯を2段にしてタブを下の段に並べる（375×812 で帯の高さ106px、1280×800 と 852×393 は1段で56px）。どのボタンも高さ44px以上。
+
+**画面は本物のおまちどう**　スタッフ画面は、omachi-do（公開）main **`54dd5d1`** の `web/staff/` を、作り直さずにそのまま取り込んだ（`web/staff/` の最後の変更は **`32b1942`、2026-12-04**）。
+
+| 取り込んだファイル | 元のファイル | 変えたところ |
+|---|---|---|
+| [`omachido/staff/index.html`](omachido/staff/index.html)（受付状況） | `web/staff/index.html` | 2か所だけ。(a) `/staff/assets/staff.css`・`/staff/assets/staff.mjs` を `assets/…` に、(b) 画面の module より前に作り物（`<script src="../../omachido-staff-demo.js"></script>`）を読む1行を足した |
+| [`omachido/staff/login.html`](omachido/staff/login.html)（スタッフログイン） | `web/staff/login.html` | 同じ2か所だけ |
+| `omachido/staff/assets/` の8つ | `web/staff/assets/` | 変えていない。`git hash-object` が元の blob と同じ：`staff.css c324d1e`、`staff.mjs 94b42a1`、`staff-call.mjs db08576`、`staff-call-journal.mjs afd2b3f`、`staff-operation-contract.mjs 1a55f6d`、`staff-operation-journal.mjs f3b46c2`、`staff-operation-ui.mjs 6d5b7f5`、`staff-operations.mjs c560cfa` |
+
+- **本物の画面の動かし方**（[`omachido-staff-demo.js`](omachido-staff-demo.js)）：本物のスタッフ画面は、専用の HTTPS のアドレス（`https://staff.localhost`）で開いたときしか動かない。`staff.mjs` は通信の前に毎回 `window.location` を確かめ、ほかのアドレスでは「スタッフ専用のHTTPS接続で開いてください。」で止まる。ページは自分のアドレスを変えられず、タブレットはファイル・GitHub Pages・手元のサーバーから開く。一方で `staff.mjs` は `createStaffApp({document, fetchImpl, window})` を外に出していて、使う window を渡せる。omachi-do 自身のテスト（`tests/frontend/staff.test.mjs`）も、この形で作り物の window を渡して本物の画面を動かしている。そこで同じやり方にした。(1) module が動く直前（文書を読み終えて `readyState` が `interactive` になったとき。module はそのあとに動く）に `body` の `data-staff-page` を外し、`staff.mjs` の最後の行（本物の window で自動的に始める所）が何もしないようにする。(2) `DOMContentLoaded` で属性を戻し、読み込み済みの同じ module の `createStaffApp` を、作り物の window で始める。作り物の window は omachi-do のテストと同じ形で、アドレスは本物の「呼出・不在」の合成ラボ（`https://staff.localhost:8445`）、通信は作り物、sessionStorage と localStorage はメモリの中だけ、Web Locks の代わりはその場で許可を返すもの（テストと同じ）。タイマーとイベントは iframe 自身のものを使うので、iframe を外すとすべて止まる
+- **本物の「呼出・不在」の合成ラボとして動く**：スタッフ画面の操作は、本物の画面が 8445 のラボで出す「呼出」「不在」だけ。メニューにはほかの操作（案内完了・受付取消・復帰）も本物どおり「（未接続・実行不可）」で並ぶ。帯の下の「開発専用・合成データのみ」、見出しの「共有認証・合成call／absent限定」、下の「開発用合成データ · 呼出・不在のみ」は、どれも本物の画面が出す文言
+- **作り物の通信**：答えるのは本物の画面が使う宛先だけ（`GET`・`POST`・`DELETE /staff/session`、`GET /staff/receptions?view=…`、`GET /staff/receptions/{id}/operation-context`、`POST /staff/receptions/{id}/operations`、`GET /staff/operations/{id}`）。答えには本物のラボと同じ `X-Omachi-Preview: synthetic`・`X-Omachi-Preview-Actions: call,absent` を付ける。答えの形と状態の移り方は、omachi-do の `staff_read_store.py`・`staff_operation.py`・`reception_schema.py` と、画面の確かめ方（`validSession`・`validRow`・`validMetadata`・`validOperationContext`・`validOperationReceipt`）に合わせた。それ以外の宛先は外に出さずにエラーにする。画面の中のリンク（`/staff/`・`/staff/login`）と、ログインの form の送信は横取りし、ページを移らない
+- **客の画面とつながる**（[`omachido-store.js`](omachido-store.js)）：客の画面とスタッフ画面は、パネルを開くたびに作る同じ作り物のデータを使う。客として受付した番号はスタッフ画面の「受付中」に出て、スタッフが呼び出した番号は客の画面の「呼出中」、不在にした番号は「不在」に出る（どちらも本物の画面にある表示）。パネルを閉じるとデータを捨てる。時間がたつだけで状態が変わる動きは入れていない（変わるのは来た人の操作と、本物の画面の5秒ごとの読み直しだけ）
+- **ログイン**：スタッフ画面はログイン済みから始まる。「ログアウト」を押すと本物のログイン画面に移り、そのあいだだけ帯に「デモ用の架空の認証情報：`omachi-demo`（本物ではありません）」を出す。入力した文字は作り物の通信の中で比べるだけで、保存も記録もしない（呼び出しの記録には宛先と方法だけを残す）。違う値では本物の「認証できませんでした」が出る
+
+**架空のデータ**（`omachido-store.js`。本物の値やモデルではない）
+
+| 番号 | 人数 | 状態（パネルを開いたとき） | 時刻（開いた時刻から） |
+|---|---|---|---|
+| 29番 | 大人2・子供0 | 案内済み | 受付72分前、呼出50分前、案内46分前 |
+| 30番 | 大人1・子供1 | 案内済み | 受付58分前、呼出20分前、案内15分前 |
+| 31番 | 大人3・子供1 | 呼出中 | 受付40分前、呼出3分前 |
+| 32番 | 大人2・子供0 | 待機中 | 受付31分前 |
+| 33番 | 大人2・子供1 | 待機中 | 受付22分前 |
+
+客の画面に出るのは受付中の31〜33番だけで、B3 と同じ（31番 4人 呼出中、32番 2人、33番 3人）。参考待ち時間の式も B3 のまま。案内済みの2組は、スタッフ画面の「案内済み」にだけ出る。
+
+**開発の過程**　[`omachido-history.js`](omachido-history.js) を、[`review/omachido_history.py`](review/omachido_history.py) が omachi-do（公開）から書き出す（`gh` で読むだけ）。どの文字も元の書き方のままで、要約や言い換えはしない。地の文は書かず、付けたのは節の見出しだけ。項目ごとに出典のリンク（すべて `https://github.com/SawaiKoshi/omachi-do/…`）を付け、押すと新しいタブで開く。パネルを開いても外への通信は起きない（リンクは押したときだけ）。
+
+| 節 | 中身（54dd5d1 の時点） |
+|---|---|
+| 数字 | コミット60件（54dd5d1 までの履歴）、ADR 18件、設計メモ 13件、マージ済みの PR 18件 |
+| 設計の判断（ADR） | ADR-0001〜0018 の見出し、「記録日」（0002〜0005 は元の書き方の「日付」）、「状態」。0006〜0013 の「後追いの記録」も元の書き方のまま |
+| 設計メモ（docs/design） | 13のファイルの最初の見出し |
+| おまちどう本体の PR | 54dd5d1 の履歴に入っている PR（#1〜#9・#15・#20・#24）の題とマージ日（UTC） |
+| AI チームの運用の PR | #10・#11・#13・#18・#21・#23（ユーザーが選んだ分け方） |
+| 進行中 | 書き出した日に開いている PR と Issue（#22・#25・#26・#27） |
+
+**単独の `review/walk.html` での組み立て方**　スタッフ画面の module は、`staff.mjs` → `staff-call.mjs` → `staff-call-journal.mjs` のように2段で読み合う。B3 のように data: のアドレスで渡すと、data: のアドレスにはフォルダーがないので、2段目の `./staff-call-journal.mjs` を読めない。そこで `build_walk.py` が組み立てるときだけ、7つの module の `from './x.mjs'` を `from 'omachido-staff/x.mjs'` に書き換え、import map でその名前を data: のアドレスに向ける。書き換えるのはこの書き方だけで、組み立てるたびに、書き換えを戻すと取り込んだファイルと同じになることを確かめる（違えば止まる）。リポジトリのファイルは1バイトも変えない。ページの `<script type="module" src="assets/staff.mjs">` は、import map が src には効かないので `import "./assets/staff.mjs"` の1行に置き換える。`index.html` から開くときは、取り込んだファイルをそのまま読む。
+
+**本物の画面のままでは収まらない所**（本物は横向きのタブレット向け。ADR-0013。本物は書き換えていない）
+
+- 375×812：本物の一覧は幅600pxが最小なので、一覧の中で横にスクロールする（見える幅341px）。一覧の高さは234pxで、スクロールせずに見える行は2つ
+- 852×393：本物の画面は高さ540px以下で最小の高さ420pxになるので、スタッフ画面は縦に104pxスクロールする。一覧の高さは118pxで、1行を全部見るにはスクロールが要る
+- 1280×800：収まる（一覧の高さ389px）
+
+**本物に合わせて更新する手順**（omachi-do には書き込まない）
+
+1. omachi-do の `web/staff/` の2つの HTML と `assets/` を、`prototype/omachido/staff/` に写し直す（例は B3 の節と同じ `gh api … -H "Accept: application/vnd.github.raw"`）。`assets/` にファイルが増えたら、それも写し、`build_walk.py` の `STAFF_MODULES` に足す
+2. 2つの HTML の2か所の変更をやり直す（`/staff/assets/` → `assets/`、作り物を読む1行）。`assets/` のファイルは変えない（`git hash-object` が元の blob と同じことを確かめる）
+3. 本物の画面が使う宛先・答えの確かめ方・`createStaffApp` の引数・最後の自動で始める行が変わっていないかを見る。変わっていたら `omachido-store.js`・`omachido-staff-demo.js` を合わせる
+4. `python prototype/review/omachido_history.py <コミット>` で開発の過程を書き出し直す
+5. `python prototype/review/build_walk.py` で `walk.html` を作り直し（タグや import の書き方が変わっていると止まる）、比較画面の画像を撮り直して、`.agents/team/gate.sh` を通す
+6. この節の取り込んだコミットと日付を書き換える
+
+**確かめたこと**（`review/walk.html` を file:// で開き、Chrome 159 の headless で実際の入力を送った。1280×800 はマウス、375×812 と 852×393 は模擬タッチ。3つの窓とも34項目すべて合格。`index.html` と `review/walk.html` を LAN の IP アドレスの http で（安全でない接続として）開いた 375×812 も32項目合格）
+
+- `#pisola` から入口まで歩いて入り、「タブレットを使う」で開く。「お客様の受付」が選ばれ、B3 と同じ最初の状態（約13分・31〜33番）。帯の文言、ボタンが窓に収まり高さ44px以上
+- 客として受付（34番）→「スタッフ画面」：本物の受付状況（題「受付状況 | おまちどう スタッフ」）に31〜34番、案内済みに30・29番、件数4／0／2、本物の合成ラボの表示。開いた直後に注意（「別タブで利用中…」）は出ない
+- 32番の「⋯」→「呼出」で本物の「保存結果：呼出成功 · 最新一覧を確認済み」。31番を「不在」で「不在成功」、不在タブ1組。33番の詳細を開き、Esc で詳細だけが閉じる（パネルは開いたまま）
+- 「お客様の受付」に戻ると、32番が「呼出中の番号」、31番が「不在の番号」に出る
+- 「開発の過程」：6つの節、リンク58件がすべて omachi-do・新しいタブ・`noopener`。横にはみ出さない
+- 「スタッフ画面」に戻ると操作の結果が残っている。ログアウト → 本物のログイン画面と帯の架空の認証情報 → 違う値で「認証できませんでした」→ `omachi-demo` で受付状況に戻る
+- sessionStorage・localStorage（外側のページとスタッフ画面）に何も残らない。入力した文字は呼び出しの記録にも残らない
+- ✕で閉じると同じ位置・向き・見下ろし。閉じたあと12秒、作り物の通信の呼び出しは0回、iframe と作り物のデータは外れる。T キーで開き直すと、客の画面もスタッフ画面も最初の状態。Esc で閉じても同じ位置
+- 「街を眺める」→「歩く」で同じ位置（眺めるあいだはタブレットのボタンが消える）。「出る」で PISOLA を出る
+- 外へのリクエストは0件（file:・data: と、http で開いたときの同じサーバーだけ）。コンソールのエラーなし
+- 呼ばれた宛先は、客の画面の3つとスタッフ画面の上の宛先だけ
+
+**描画の重さ**　比較画面の「描画の重さ」の「スタッフ画面と開発の過程（#33）」に表がある。窓ありの Chrome 159 で B3（main 686d3d3）と同じ測り方で、1280×800・375×812 とも、店内の旋回のフレーム間隔の中央値は16.7ms（約59.9FPS）で変わらない。スタッフ画面を開いているあいだも同じ。描画の回数（4）と三角形（35,608）も B3 と同じ。
+
+**未確認**　iPhone の Safari と LINE での開き方・スタッフ画面の操作・開発の過程・FPS（ユーザーが確かめる）。とくに、module より前に `data-staff-page` を外すやり方が Safari でも同じ順に動くか（順が違うと、本物の画面が本物の window でも始まり、「スタッフ専用のHTTPS接続で開いてください。」と作り物の側の表示が混ざるおそれがある。本物の window の側は通信の前に止まるので、外へは何も送らない）。Android。
