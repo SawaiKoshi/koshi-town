@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PISOLAの店内の再現（#24・#26・#30） ｜ 川辺の制作街</title>
+<title>PISOLAの店内の再現（#24・#26・#30・#33） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
@@ -27,16 +27,34 @@
   [hidden] { display: none }
   @media(max-width:620px){body{padding:12px}.pair,.mobile .pair,.triple,.mobile .triple{grid-template-columns:1fr}}
 </style>
-<header><h1>PISOLAの店内の再現（#24・#26・#30）</h1><a href="walk.html">街を開く →</a></header>
+<header><h1>PISOLAの店内の再現（#24・#26・#30・#33）</h1><a href="walk.html">街を開く →</a></header>
 <p class="note">噴水の像（#26）：写真の像を、バリ風の2匹のカエルの重ね像と読み取った。正面から見て左右対称。上のカエルは座って前足2本をあごの下にそろえ、頭の上に目のこぶ、顔の幅いっぱいの口の溝の真ん中の管から水を出す。下のカエルはうずくまり、目は渦巻きの丸い膨らみ。いちばん下に渦の彫りの台座。一辺5cmのボクセルを文字の表で手で並べた（横8×奥行き7×高さ23段）。全体を同じ灰緑寄りの石にし、目・口・渦は段差で表した（くぼみの奥だけ25%暗い石。黒は使わない）。2.5cmのマスで丸い立体から作り直した版も試したが、iPhone で子ども向けの見た目に戻ったため使わなかった（続きは #28）。水の柱は像の正面の真ん中を落ち、台の手前の桶の水面で止まる。視点はどちらも目の高さ1.6mで、入って最初の視点は (x, z) = (-0.65, 5.0)・向き0.12・見下ろし0.12、噴水の正面は (-2.3, 2.7)・向き0・見下ろし0.3。UI を隠して canvas だけを撮った。</p>
 <p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。噴水の像は #26 で作り直した（下の最初の節。画面は 30c2c9c から、B2 の像は main 5fc4b58 から、同じ視点・同じ撮り方で撮った）。ほかの画面写真と上から見た図は 27cdd10 から撮ったもので、噴水の像は B2 のもの。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う）。</p>
 <p class="note">受付タブレット（#30）：入った直後にタブレットが画面の中央付近に大きく見えるよう、入った位置を変えた。目の高さ1.6mと配置・明るさは変えていない（タブレットの画面の表示だけ「おまちどう／ご来店受付」にした）。<strong>案D</strong>はタブレットの正面1.0m（(x, z) = (-0.75, 4.3)・向き0・見下ろし0.44）、<strong>案E</strong>は正面1.1m（(-0.75, 4.45)・向き0・見下ろし0.40）。このページで比べ、<strong>比較の結果、案Dを採用</strong>した。案Eの画像は比較の資料として残している。変更前は main 55c7f36（B2.5）から撮った。どれも同じ撮り方で UI を隠して canvas だけを撮った（375×812 の「UIあり」の2枚を除く）。タブレットを押すと、本物のおまちどうの客の受付画面（omachi-do 54dd5d1 の web/ を作り直さずに取り込んだもの）が、作り物のデータで開く。上の帯「デモ版（開発中）・架空のデータ」と「✕ 閉じる」だけが外側の枠。下の画面写真は、本物の画面に替えた版を review/walk.html で撮った（時刻と受付日は撮った日のもの）。</p>
+<p class="note">スタッフ画面と開発の過程（#33）：タブレットの枠の帯に「お客様の受付」「スタッフ画面」「開発の過程」のタブを足した。入った位置（案D）・店内の描画・タブレットの開き方は変えていない。スタッフ画面は、本物のおまちどうのスタッフ画面（omachi-do 54dd5d1 の web/staff/ を作り直さずに取り込んだもの）を、本物の「呼出・不在」の合成ラボ（8445）として作り物のデータで動かしている（「開発専用・合成データのみ」「開発用合成データ · 呼出・不在のみ」は本物の画面の表示）。客の画面とスタッフ画面は同じ作り物のデータを使うので、スタッフが呼び出した番号は客の画面の「呼出中」に出る。開発の過程は、omachi-do の公開の資料（ADR・設計メモ・PR・Issue）の見出し・日付・件数を元の文字のまま並べ、出典のリンクを付けた一覧。画面写真は review/walk.html で、客として34番を受付 → スタッフ画面で32番を呼出・31番を不在 → 客の画面に戻る → 開発の過程 → ログアウトの順に撮った（時刻と受付日は撮った日のもの）。</p>
 <div class="options" role="group" aria-label="撮影サイズ">
   <label><input type="radio" name="size" value="desktop" checked> PC · 1280 × 800</label>
   <label><input type="radio" name="size" value="mobile"> スマホ · 375 × 812</label>
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
+  <h2>スタッフ画面と開発の過程（#33）：1280×800</h2>
+  <div class="triple">
+    <figure><figcaption>お客様の受付（帯にタブ。本物の客の画面）</figcaption><a href="pisola33-customer-1280x800.jpg"><img src="pisola33-customer-1280x800.jpg" alt="PC・帯にお客様の受付・スタッフ画面・開発の過程のタブ、下に本物の客の受付画面"></a></figure>
+    <figure><figcaption>スタッフ画面（受付状況。客として受付した34番が出る）</figcaption><a href="pisola33-staff-1280x800.jpg"><img src="pisola33-staff-1280x800.jpg" alt="PC・本物のスタッフ画面の受付状況。31番から34番の4組"></a></figure>
+    <figure><figcaption>スタッフ画面で32番を呼出（本物の成功表示）</figcaption><a href="pisola33-staff-called-1280x800.jpg"><img src="pisola33-staff-called-1280x800.jpg" alt="PC・スタッフ画面に保存結果：呼出成功の表示"></a></figure>
+    <figure><figcaption>客の画面に戻ると32番が呼出中、31番が不在</figcaption><a href="pisola33-customer-linked-1280x800.jpg"><img src="pisola33-customer-linked-1280x800.jpg" alt="PC・客の画面の受付済みのお客様に、呼出中の32番と不在の31番"></a></figure>
+    <figure><figcaption>開発の過程（omachi-do の公開の資料の一覧）</figcaption><a href="pisola33-history-1280x800.jpg"><img src="pisola33-history-1280x800.jpg" alt="PC・開発の過程。数字とADRの一覧"></a></figure>
+    <figure><figcaption>ログアウト後の本物のログイン画面（帯に架空の認証情報）</figcaption><a href="pisola33-login-1280x800.jpg"><img src="pisola33-login-1280x800.jpg" alt="PC・スタッフログイン画面。帯にデモ用の架空の認証情報"></a></figure>
+  </div>
+  <h2>スタッフ画面と開発の過程（#33）：横向きのスマホ 852×393</h2>
+  <div class="triple">
+    <figure><figcaption>お客様の受付</figcaption><a href="pisola33-customer-852x393.jpg"><img src="pisola33-customer-852x393.jpg" alt="横向きのスマホ・帯にタブ、下に本物の客の受付画面"></a></figure>
+    <figure><figcaption>スタッフ画面（本物の画面は縦に104pxスクロールする）</figcaption><a href="pisola33-staff-852x393.jpg"><img src="pisola33-staff-852x393.jpg" alt="横向きのスマホ・本物のスタッフ画面の上部"></a></figure>
+    <figure><figcaption>スタッフ画面で32番を呼出</figcaption><a href="pisola33-staff-called-852x393.jpg"><img src="pisola33-staff-called-852x393.jpg" alt="横向きのスマホ・スタッフ画面に呼出成功の表示"></a></figure>
+    <figure><figcaption>開発の過程</figcaption><a href="pisola33-history-852x393.jpg"><img src="pisola33-history-852x393.jpg" alt="横向きのスマホ・開発の過程の一覧"></a></figure>
+    <figure><figcaption>ログイン画面（帯に架空の認証情報）</figcaption><a href="pisola33-login-852x393.jpg"><img src="pisola33-login-852x393.jpg" alt="横向きのスマホ・スタッフログイン画面"></a></figure>
+  </div>
   <h2>受付タブレット（#30）：入った直後の視点（案Dと案E）</h2>
   <div class="triple">
     <figure><figcaption>変更前（B2.5・main 55c7f36）<br>タブレットの画面：画面の範囲 横48〜58%・縦59〜71%、幅10%</figcaption><a href="pisola30-first-before-1280x800.jpg"><img src="pisola30-first-before-1280x800.jpg" alt="PC・変更前の入った直後の視点。タブレットは画面の下寄りに小さい"></a></figure>
@@ -88,6 +106,14 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
+  <h2>スタッフ画面と開発の過程（#33）：375×812</h2>
+  <div class="grid">
+    <figure><figcaption>お客様の受付（帯は2段。タブは下の段）</figcaption><a href="pisola33-customer-375x812.jpg"><img src="pisola33-customer-375x812.jpg" alt="スマホ幅・帯の上の段にデモ版の表示と閉じる、下の段にタブ。下に本物の客の受付画面"></a></figure>
+    <figure><figcaption>スタッフ画面（本物の一覧は横にスクロールする）</figcaption><a href="pisola33-staff-375x812.jpg"><img src="pisola33-staff-375x812.jpg" alt="スマホ幅・本物のスタッフ画面の受付状況"></a></figure>
+    <figure><figcaption>スタッフ画面で32番を呼出</figcaption><a href="pisola33-staff-called-375x812.jpg"><img src="pisola33-staff-called-375x812.jpg" alt="スマホ幅・スタッフ画面に呼出成功の表示"></a></figure>
+    <figure><figcaption>開発の過程</figcaption><a href="pisola33-history-375x812.jpg"><img src="pisola33-history-375x812.jpg" alt="スマホ幅・開発の過程。数字とADRの一覧"></a></figure>
+    <figure><figcaption>ログイン画面（帯に架空の認証情報）</figcaption><a href="pisola33-login-375x812.jpg"><img src="pisola33-login-375x812.jpg" alt="スマホ幅・スタッフログイン画面"></a></figure>
+  </div>
   <h2>受付タブレット（#30）：入った直後の視点（案Dと案E）</h2>
   <div class="triple">
     <figure><figcaption>変更前（B2.5・main 55c7f36）<br>タブレットの画面：横45〜70%・縦56〜65%、幅25%</figcaption><a href="pisola30-first-before-375x812.jpg"><img src="pisola30-first-before-375x812.jpg" alt="スマホ幅・変更前の入った直後の視点。タブレットは画面の下寄りに小さい"></a></figure>
@@ -194,6 +220,18 @@
   <tr><td>375×812</td><td>#30・案D</td><td>16.7ms</td><td>16.8ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
 </table></div>
 <p class="note">上の表は作り直した画面の版で測った（店内の描画は本物の画面に替えた版と同じ）。iPhone：作り直した画面の版（ecee29b）を Safari と LINE で確かめ、入った直後のタブレット・開く・受付する・閉じる・横向きの「受付する」はすべて問題なし、FPS は Safari で 60／50（ユーザー）。本物の画面に替えた版は iPhone でまだ確かめていない。</p>
+<h3>スタッフ画面と開発の過程（#33）</h3>
+<p class="note">窓ありの Windows 版 Chrome 159（Intel Iris Xe、表示倍率1、表示領域を寸法指定）。同じ測り方（入った位置で Q を押し続けて旋回し、91フレームのうち最初の11フレームを除いた80の間隔）。B3 は main 686d3d3 の review/walk.html。それぞれ2回ずつ測った（表は1回目／2回目）。「スタッフ画面を開いている間」は、タブレットのパネルでスタッフ画面を出し、一覧を読み終えてから、外側のページで同じ91フレームを測った（そのあいだ本物の画面は5秒ごとに読み直す）。店内の描画は変えていないので、描画の回数と三角形は B3 と同じ。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>版・場面</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>FPS（中央値から換算）</th><th>描画の回数</th><th>三角形</th></tr>
+  <tr><td>1280×800</td><td>B3・旋回</td><td>16.7／16.7ms</td><td>17.0／17.2ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
+  <tr><td>1280×800</td><td>#33・旋回</td><td>16.7／16.7ms</td><td>16.9／17.1ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
+  <tr><td>1280×800</td><td>#33・スタッフ画面を開いている間</td><td>16.7／16.7ms</td><td>17.0／17.2ms</td><td>約59.9</td><td>—</td><td>—</td></tr>
+  <tr><td>375×812（模擬タッチ）</td><td>B3・旋回</td><td>16.7／16.7ms</td><td>17.2／17.1ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
+  <tr><td>375×812（模擬タッチ）</td><td>#33・旋回</td><td>16.7／16.7ms</td><td>17.0／17.2ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
+  <tr><td>375×812（模擬タッチ）</td><td>#33・スタッフ画面を開いている間</td><td>16.7／16.7ms</td><td>16.8／17.1ms</td><td>約59.9</td><td>—</td><td>—</td></tr>
+</table></div>
+<p class="note">iPhone の Safari と LINE での FPS は、まだ確かめていない（ユーザーが確かめる）。</p>
 
 <script>
   document.querySelector('.options').addEventListener('change', event => {
