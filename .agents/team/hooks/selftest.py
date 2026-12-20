@@ -89,6 +89,8 @@ BLOCK_BASH = [
     "cat > /tmp/body.md <<'EOF'\ncat .env\nEOF",
     "cat > /tmp/body.md <<'EOF'\nsed -i 's/2/0/' .agents/team/hooks/guard.py\nEOF",
     "cat <<EOF > /tmp/x.md\nok\nEOF\nrm -rf dist",
+    "cat > /tmp/r.sh <<'EOF'\nFOO=1 cp ~/.ssh/id_ed25519 /tmp/k\nEOF",
+    "cat > /tmp/r.sh <<'EOF'\nif true; then source .env; fi\nEOF",
 ]
 
 ALLOW_BASH = [
@@ -129,6 +131,9 @@ ALLOW_BASH = [
     "gh pr edit 27 --body-file - <<'EOF'\n手順：\nrm -rf out\ngit reset --hard\nEOF",
     "git commit -F - <<'EOF'\nfix: 説明を直す\n\ngit clean -fd\nEOF",
     "cat <<-EOF > /tmp/n.md\n\tgit branch -D old\n\tEOF",
+    # 本文の中のプログラムの e.key などは、鍵ファイルと見なさない（#33）
+    "cat > prototype/omachido.js <<'EOF'\nwindow.addEventListener('keydown', (e) => {\n  if (e.key === 'Escape') close()\n})\nEOF",
+    "cat > /tmp/n.md <<'EOF'\nsession.key と event.key の違いをメモする\nEOF",
 ]
 
 BLOCK_FILES = [

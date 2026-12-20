@@ -290,6 +290,9 @@ def writes_protected(seg):
     return False
 
 
+# ヒアドキュメントの本文の中で、秘密情報のファイルを指していたら止める「ファイルを読む・写す」コマンド。
+FILE_ACCESS = {"cat", "less", "more", "head", "tail", "cp", "mv", "scp", "rsync", "grep", "egrep", "rg",
+               "source", ".", "base64", "xxd", "od", "strings", "openssl", "gpg", "tar", "zip", "curl", "ssh", "sftp"}
 HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2")
 # ヒアドキュメントの本文をそのまま実行・解釈するコマンド。これらの本文は、今までどおりコマンドとして調べる。
 HEREDOC_RUNNERS = SHELLS | SCRIPT_RUNNERS | DB_CLIENTS | {"eval", "xargs", "ssh", "source", ".", "exec"}
@@ -337,7 +340,11 @@ def check_heredoc_data(lines):
         for seg in segments(mark_calls(tokenize(line))):
             if writes_protected(seg):
                 return PROTECTED_REASON
-            if any(is_secret_path(a) for a in seg if not a.startswith("-")):
+            body = strip_prefix(seg)
+            # 本文の中で、ファイルを読む・写すコマンドが秘密情報のファイルを指している行だけを止める。
+            # e.key === 'Escape' のようなプログラムの文字は、コマンドの形になっていないので止めない（#33）。
+            if body and os.path.basename(body[0]) in FILE_ACCESS and any(
+                    is_secret_path(a) for a in body[1:] if not a.startswith("-")):
                 return "秘密情報のファイル（.env・鍵など）へのアクセス"
     return None
 
