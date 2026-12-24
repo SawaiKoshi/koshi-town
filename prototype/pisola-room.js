@@ -21,7 +21,12 @@ const light={
  pendant:0xffaa58,pendantStrength:5,reach:7.5,
  // Two more of the same light for the darker corners (#36): the window seats and the booths. They
  // reach less far, so the rest of the room keeps its light.
- cornerReach:5
+ cornerReach:5,
+ // The curtained booths are a closed-in place, darker than the room (#36): everything in them
+ // takes boothShade of the light, and the tables under the white pendants boothTable, so the
+ // tables stand out. Without shadows the room's lights cannot be kept out of the booths, so this
+ // is done on the booths' own blocks. (Provisional values: 3-A; the user chooses 3-A or 3-B.)
+ boothShade:.75,boothTable:1.2
 };
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -42,9 +47,12 @@ for(const geometry of Object.values(shapes)){
 }
 const finishes={lit:new T.MeshLambertMaterial({vertexColors:true}),glow:new T.MeshBasicMaterial()};
 const parts={};
+// The shade the lit blocks being placed take: '' (full light), 'booth' or 'table' (light.boothShade,
+// light.boothTable). Glowing blocks are never shaded.
+let shade='';
 // A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
 function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
- const key=(round?'round':'box')+'@'+(glow?'glow':'lit');
+ const key=(round?'round':'box')+'@'+(glow?'glow':'lit')+(shade&&!glow?'@'+shade:'');
  (parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
 }
 // Places the walker goes around: centre x, z and size w (across), d (deep).
@@ -244,6 +252,7 @@ solid(planter.x,planter.z,planter.w,planter.d);
 // --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
 // curtains tied open on the sides, white leather benches, timber tables and white pendants.
 const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
+shade='booth';
 put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
 const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
 for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
@@ -278,13 +287,14 @@ for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2
   put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
   put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
  }
- put(bx,.7,zc,1.25,.06,.6,table);put(bx,.12,zc,.08,.58,.08,iron);
+ shade='table';put(bx,.7,zc,1.25,.06,.6,table);shade='booth';put(bx,.12,zc,.08,.58,.08,iron);
  oval(bx,zc);
 }
 for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
  put(booth.mx,.12,zc,.06,2.5,1.6,'#4c3f33');
  for(let z=zc-.75;z<zc+.76;z+=.1)put(booth.mx,.12,z,.09,2.5,.02,'#6a5848');
 }
+shade='';
 solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
 
 // --- 6. The fountain before the booths: two stone frogs pour into a pool edged with weathered
@@ -446,8 +456,12 @@ put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#
 
 // --- Build the instanced meshes.
 const place=new T.Object3D();
+const shades={booth:light.boothShade,table:light.boothTable};
 for(const [key,items] of Object.entries(parts)){
- const [shape,finish]=key.split('@'),mesh=new T.InstancedMesh(shapes[shape],finishes[finish],items.length);
+ const [shape,finish,shaded]=key.split('@');
+ const material=shaded?new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
+ const mesh=new T.InstancedMesh(shapes[shape],material,items.length);
+ mesh.name=key;
  items.forEach(([x,y,z,w,h,d,rx,ry,rz,color],i)=>{
   place.position.set(x,y,z);place.rotation.set(rx,ry,rz);place.scale.set(w,h,d);place.updateMatrix();
   mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
@@ -460,7 +474,8 @@ scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
 // The aisle, the right-hand seats, the fountain and the drink bar; then the window seats and the
 // booths (#36). The booths' light hangs over the left pair, a metre from the partition and below
-// the beams: closer to them, their faces next to it showed as bright lines.
+// the beams: closer to them, their faces next to it showed as bright lines. With the booths'
+// blocks shaded (light.boothShade) it is what keeps their tables bright.
 for(const [x,y,z,reach=light.reach] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6],
  [-6.9,2.2,0,light.cornerReach],[-3.6,2.3,-1.5,light.cornerReach]]){
  const bulb=new T.PointLight(light.pendant,light.pendantStrength,reach,2);bulb.position.set(x,y,z);scene.add(bulb);

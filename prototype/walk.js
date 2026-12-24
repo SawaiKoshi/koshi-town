@@ -101,11 +101,26 @@
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
     keys.clear(); pointers.clear();
   }
+  // Walking keeps a fixed vertical lens (78 degrees on narrow screens, 60 otherwise). On a short
+  // landscape screen (a phone on its side) that is over 100 degrees across, and looking round
+  // stretches whatever passes the edges, which made the iPhone feel seasick (#36). There the lens
+  // is held within walkAcross degrees across, in the shop and in the town. With ?debug=1 the URL's
+  // hfov (50 to 120) sets that limit, to compare 75 and 85 on the phone.
+  const walkAcross = (() => {
+    const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
+    return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 85;
+  })();
+  function walkFov() {
+    const fov = innerWidth < 600 ? 78 : 60;
+    if (!(innerHeight <= 430 && innerWidth > innerHeight)) return fov;
+    const fit = 2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(walkAcross)/2)/camera.aspect));
+    return Math.min(fov, fit);
+  }
   function size() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.fov = current === 'vista' ? lens(pose())
-      : isOverview() ? (camera.aspect < .8 ? 67 : 48) : (innerWidth < 600 ? 78 : 60);
+      : isOverview() ? (camera.aspect < .8 ? 67 : 48) : walkFov();
     const shift = current === 'vista' ? pose().shift : 0;
     if (shift) camera.setViewOffset(innerWidth, innerHeight, 0, shift*innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
