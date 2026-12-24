@@ -18,7 +18,10 @@ const light={
  sky:0xffe6c6,ground:0x75583f,hemisphere:1.25,
  fill:0xffdcb4,fillStrength:.45,
  // Amber point lights under the pendants (no shadows), each reaching `reach` metres.
- pendant:0xffaa58,pendantStrength:5,reach:7.5
+ pendant:0xffaa58,pendantStrength:5,reach:7.5,
+ // Two more of the same light for the darker corners (#36): the window seats and the booths. They
+ // reach less far, so the rest of the room keeps its light.
+ cornerReach:5
 };
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -455,8 +458,12 @@ for(const [key,items] of Object.entries(parts)){
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
-for(const [x,y,z] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6]]){
- const bulb=new T.PointLight(light.pendant,light.pendantStrength,light.reach,2);bulb.position.set(x,y,z);scene.add(bulb);
+// The aisle, the right-hand seats, the fountain and the drink bar; then the window seats and the
+// booths (#36). The booths' light hangs over the left pair, a metre from the partition and below
+// the beams: closer to them, their faces next to it showed as bright lines.
+for(const [x,y,z,reach=light.reach] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6],
+ [-6.9,2.2,0,light.cornerReach],[-3.6,2.3,-1.5,light.cornerReach]]){
+ const bulb=new T.PointLight(light.pendant,light.pendantStrength,reach,2);bulb.position.set(x,y,z);scene.add(bulb);
 }
 // The same 0.24m clearance as walking outside.
 const margin=.24;

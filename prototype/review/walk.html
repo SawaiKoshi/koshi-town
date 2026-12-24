@@ -31,6 +31,11 @@ footer span { font-size: 12px }
   padding: 6px 18px; border: 0; border-radius: 6px; background: #f4e1b6; color: #25372f; font-weight: bold;
   -webkit-touch-callout: none
 }
+/* Shown instead of the panel where the browser has no <dialog> (iOS before 15.4, #36). */
+#tablet-note {
+  max-width: 30em; margin: 0 0 8px; padding: 6px 10px; border-left: 4px solid #f4e1b6; border-radius: 4px;
+  background: #1c2a24; font-size: 13px; line-height: 1.5
+}
 #door kbd, #tablet-use kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
 #status { position: fixed; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 #pad, #touch-help { display: none }
@@ -74,6 +79,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
 <footer>
   <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
   <button id="tablet-use" type="button" hidden>タブレットを使う<kbd>T</kbd></button>
+  <p id="tablet-note" aria-live="polite" hidden></p>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -1620,7 +1626,10 @@ const light={
  sky:0xffe6c6,ground:0x75583f,hemisphere:1.25,
  fill:0xffdcb4,fillStrength:.45,
  // Amber point lights under the pendants (no shadows), each reaching `reach` metres.
- pendant:0xffaa58,pendantStrength:5,reach:7.5
+ pendant:0xffaa58,pendantStrength:5,reach:7.5,
+ // Two more of the same light for the darker corners (#36): the window seats and the booths. They
+ // reach less far, so the rest of the room keeps its light.
+ cornerReach:5
 };
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -2057,8 +2066,12 @@ for(const [key,items] of Object.entries(parts)){
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
-for(const [x,y,z] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6]]){
- const bulb=new T.PointLight(light.pendant,light.pendantStrength,light.reach,2);bulb.position.set(x,y,z);scene.add(bulb);
+// The aisle, the right-hand seats, the fountain and the drink bar; then the window seats and the
+// booths (#36). The booths' light hangs over the left pair, a metre from the partition and below
+// the beams: closer to them, their faces next to it showed as bright lines.
+for(const [x,y,z,reach=light.reach] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6],
+ [-6.9,2.2,0,light.cornerReach],[-3.6,2.3,-1.5,light.cornerReach]]){
+ const bulb=new T.PointLight(light.pendant,light.pendantStrength,reach,2);bulb.position.set(x,y,z);scene.add(bulb);
 }
 // The same 0.24m clearance as walking outside.
 const margin=.24;
@@ -2755,7 +2768,7 @@ const omachido = (() => {
 .om-history .om-counts strong { font-size: 22px }`;
 
   const dialog = document.querySelector('#omachido');
-  // Without <dialog> (iOS before 15.4) the tablet simply stays closed.
+  // Without <dialog> (iOS before 15.4) the panel never opens; walk.js then shows a note instead (#36).
   const available = !!dialog && typeof dialog.showModal === 'function';
   const TABS = [['customer', 'お客様の受付'], ['staff', 'スタッフ画面'], ['history', '開発の過程']];
   let onClose = null, content = null, tab = null, staffPage = 'index';
@@ -2917,7 +2930,17 @@ const omachido = (() => {
   // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
   const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
-  let shownTablet = false, tapStart = null;
+  // Where the browser has no <dialog> (iOS before 15.4) the panel cannot open, so using the tablet
+  // says so instead of doing nothing (#36). The note goes when the tablet is no longer offered.
+  const tabletNote = document.querySelector('#tablet-note'), noteFor = 6000;
+  let shownTablet = false, tapStart = null, noteTimer = 0;
+  function hideNote() { clearTimeout(noteTimer); tabletNote.hidden = true }
+  function showNote() {
+    clearTimeout(noteTimer);
+    tabletNote.textContent = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
+    tabletNote.hidden = false;
+    noteTimer = setTimeout(hideNote, noteFor);
+  }
   const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
@@ -3038,7 +3061,7 @@ const omachido = (() => {
   onTap(doorButton, useDoor);
   function tabletOffer() {
     const tablet = current === 'walk' && room && rooms[room].tablet;
-    return !!tablet && omachido.available && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
   }
   // Opens the demo over the scene. Walking state (x, z, yaw, pitch) is left as it is, so closing
   // returns to the same place, heading and tilt. The same half-second lock as the door keeps a
@@ -3046,6 +3069,7 @@ const omachido = (() => {
   function openTablet() {
     if (omachido.isOpen() || performance.now() < lockedUntil) return false;
     clearInput();
+    if (!omachido.available) { showNote(); return true }
     return omachido.open(() => {
       clearInput();
       lockedUntil = performance.now() + 500;
@@ -3225,7 +3249,10 @@ const omachido = (() => {
       if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
     }
     const tablet = tabletOffer();
-    if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
+    if (tablet !== shownTablet) {
+      tabletButton.hidden = !(shownTablet = tablet);
+      if (!tablet) hideNote();
+    }
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }

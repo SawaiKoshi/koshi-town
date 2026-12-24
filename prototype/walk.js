@@ -42,7 +42,17 @@
   // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
   const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
-  let shownTablet = false, tapStart = null;
+  // Where the browser has no <dialog> (iOS before 15.4) the panel cannot open, so using the tablet
+  // says so instead of doing nothing (#36). The note goes when the tablet is no longer offered.
+  const tabletNote = document.querySelector('#tablet-note'), noteFor = 6000;
+  let shownTablet = false, tapStart = null, noteTimer = 0;
+  function hideNote() { clearTimeout(noteTimer); tabletNote.hidden = true }
+  function showNote() {
+    clearTimeout(noteTimer);
+    tabletNote.textContent = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
+    tabletNote.hidden = false;
+    noteTimer = setTimeout(hideNote, noteFor);
+  }
   const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
@@ -163,7 +173,7 @@
   onTap(doorButton, useDoor);
   function tabletOffer() {
     const tablet = current === 'walk' && room && rooms[room].tablet;
-    return !!tablet && omachido.available && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
   }
   // Opens the demo over the scene. Walking state (x, z, yaw, pitch) is left as it is, so closing
   // returns to the same place, heading and tilt. The same half-second lock as the door keeps a
@@ -171,6 +181,7 @@
   function openTablet() {
     if (omachido.isOpen() || performance.now() < lockedUntil) return false;
     clearInput();
+    if (!omachido.available) { showNote(); return true }
     return omachido.open(() => {
       clearInput();
       lockedUntil = performance.now() + 500;
@@ -350,7 +361,10 @@
       if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
     }
     const tablet = tabletOffer();
-    if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
+    if (tablet !== shownTablet) {
+      tabletButton.hidden = !(shownTablet = tablet);
+      if (!tablet) hideNote();
+    }
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
