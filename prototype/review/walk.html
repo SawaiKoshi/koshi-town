@@ -61,6 +61,13 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   #pad button:first-child { grid-column: 2 }
   #pad button:nth-child(2) { grid-column: 1 }
 }
+/* On a short landscape screen (a phone on its side, 667x275 and the like) a note above the buttons
+   would grow the footer up over the picker, so it sits beside them instead (#36). */
+@media(max-height:430px) {
+  footer { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px }
+  footer > * { grid-column: 1 }
+  #tablet-note { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 2px 0 0 }
+}
 [hidden] { display: none !important }
 </style>
 <body>
@@ -79,7 +86,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
 <footer>
   <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
   <button id="tablet-use" type="button" hidden>タブレットを使う<kbd>T</kbd></button>
-  <p id="tablet-note" aria-live="polite" hidden></p>
+  <p id="tablet-note" hidden></p>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -2917,7 +2924,10 @@ const omachido = (() => {
   const aliases = {arrowup:'w', arrowdown:'s', arrowleft:'a', arrowright:'d'};
   const clamp = THREE.MathUtils.clamp;
   const start = location.hash.slice(1);
-  let [x,z,yaw,pitch] = Object.hasOwn(views,start) ? views[start] : views.bridge;
+  // Not Object.hasOwn: Safari has it only from 15.4, and the page must start on older iPhones too,
+  // where it tells the visitor the tablet cannot open (#36).
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  let [x,z,yaw,pitch] = has(views,start) ? views[start] : views.bridge;
   // The vantage keeps its own small look-around offset; walking state is never touched.
   let glance = {yaw:0, pitch:0};
   // This rig has its own focus, lens and orbit. Walking coordinates stay in metres.
@@ -2931,15 +2941,27 @@ const omachido = (() => {
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
   const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
   // Where the browser has no <dialog> (iOS before 15.4) the panel cannot open, so using the tablet
-  // says so instead of doing nothing (#36). The note goes when the tablet is no longer offered.
+  // says so instead of doing nothing (#36). The note is shown for noteFor ms, and goes at once when
+  // the tablet can no longer be used from here: another mode, out of the shop, or farther than a
+  // tap on it reaches. The visible note is not a live region; #status (role="status") reads it out,
+  // so it is announced once.
   const tabletNote = document.querySelector('#tablet-note'), noteFor = 6000;
+  const noteText = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
   let shownTablet = false, tapStart = null, noteTimer = 0;
   function hideNote() { clearTimeout(noteTimer); tabletNote.hidden = true }
   function showNote() {
     clearTimeout(noteTimer);
-    tabletNote.textContent = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
+    tabletNote.textContent = noteText;
     tabletNote.hidden = false;
+    // Cleared first, so pressing again reads it out again.
+    status.textContent = '';
+    setTimeout(() => { status.textContent = noteText });
     noteTimer = setTimeout(hideNote, noteFor);
+  }
+  // Whether a tap on the tablet would still reach it from here (the note may stay while it does).
+  function tabletInReach() {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletTouch;
   }
   const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
@@ -2997,6 +3019,7 @@ const omachido = (() => {
       return;
     }
     clearInput();
+    hideNote();
     current = next;
     glance = {yaw:0, pitch:0};
     document.body.classList.toggle('overview', next === 'overview');
@@ -3037,6 +3060,7 @@ const omachido = (() => {
     return nearDoor()?.[3] ? 'enter' : null;
   }
   function leaveRoom() {
+    hideNote();
     status.textContent = `${rooms[room].shop}を出ました`;
     room = null;
   }
@@ -3069,7 +3093,8 @@ const omachido = (() => {
   function openTablet() {
     if (omachido.isOpen() || performance.now() < lockedUntil) return false;
     clearInput();
-    if (!omachido.available) { showNote(); return true }
+    // The same lock keeps a touch's click after its pointerup from reading the note out twice.
+    if (!omachido.available) { showNote(); lockedUntil = performance.now() + 500; return true }
     return omachido.open(() => {
       clearInput();
       lockedUntil = performance.now() + 500;
@@ -3249,10 +3274,8 @@ const omachido = (() => {
       if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
     }
     const tablet = tabletOffer();
-    if (tablet !== shownTablet) {
-      tabletButton.hidden = !(shownTablet = tablet);
-      if (!tablet) hideNote();
-    }
+    if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
+    if (!tabletNote.hidden && !tabletInReach()) hideNote();
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
@@ -3286,7 +3309,7 @@ const omachido = (() => {
   }
   // #vista-b is kept for links made while two vistas were compared; #vista-a opens on the bridge.
   const openings = {vista:'vista', 'vista-b':'vista', overview:'overview'};
-  if (Object.hasOwn(openings,start)) mode(openings[start]);
+  if (has(openings,start)) mode(openings[start]);
   onresize=size; size(); requestAnimationFrame(frame);
 })();
 </script>

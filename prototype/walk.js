@@ -29,7 +29,10 @@
   const aliases = {arrowup:'w', arrowdown:'s', arrowleft:'a', arrowright:'d'};
   const clamp = THREE.MathUtils.clamp;
   const start = location.hash.slice(1);
-  let [x,z,yaw,pitch] = Object.hasOwn(views,start) ? views[start] : views.bridge;
+  // Not Object.hasOwn: Safari has it only from 15.4, and the page must start on older iPhones too,
+  // where it tells the visitor the tablet cannot open (#36).
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  let [x,z,yaw,pitch] = has(views,start) ? views[start] : views.bridge;
   // The vantage keeps its own small look-around offset; walking state is never touched.
   let glance = {yaw:0, pitch:0};
   // This rig has its own focus, lens and orbit. Walking coordinates stay in metres.
@@ -43,15 +46,27 @@
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
   const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
   // Where the browser has no <dialog> (iOS before 15.4) the panel cannot open, so using the tablet
-  // says so instead of doing nothing (#36). The note goes when the tablet is no longer offered.
+  // says so instead of doing nothing (#36). The note is shown for noteFor ms, and goes at once when
+  // the tablet can no longer be used from here: another mode, out of the shop, or farther than a
+  // tap on it reaches. The visible note is not a live region; #status (role="status") reads it out,
+  // so it is announced once.
   const tabletNote = document.querySelector('#tablet-note'), noteFor = 6000;
+  const noteText = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
   let shownTablet = false, tapStart = null, noteTimer = 0;
   function hideNote() { clearTimeout(noteTimer); tabletNote.hidden = true }
   function showNote() {
     clearTimeout(noteTimer);
-    tabletNote.textContent = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
+    tabletNote.textContent = noteText;
     tabletNote.hidden = false;
+    // Cleared first, so pressing again reads it out again.
+    status.textContent = '';
+    setTimeout(() => { status.textContent = noteText });
     noteTimer = setTimeout(hideNote, noteFor);
+  }
+  // Whether a tap on the tablet would still reach it from here (the note may stay while it does).
+  function tabletInReach() {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletTouch;
   }
   const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
@@ -109,6 +124,7 @@
       return;
     }
     clearInput();
+    hideNote();
     current = next;
     glance = {yaw:0, pitch:0};
     document.body.classList.toggle('overview', next === 'overview');
@@ -149,6 +165,7 @@
     return nearDoor()?.[3] ? 'enter' : null;
   }
   function leaveRoom() {
+    hideNote();
     status.textContent = `${rooms[room].shop}を出ました`;
     room = null;
   }
@@ -181,7 +198,8 @@
   function openTablet() {
     if (omachido.isOpen() || performance.now() < lockedUntil) return false;
     clearInput();
-    if (!omachido.available) { showNote(); return true }
+    // The same lock keeps a touch's click after its pointerup from reading the note out twice.
+    if (!omachido.available) { showNote(); lockedUntil = performance.now() + 500; return true }
     return omachido.open(() => {
       clearInput();
       lockedUntil = performance.now() + 500;
@@ -361,10 +379,8 @@
       if (offer) document.querySelector('#door-label').textContent = offer === 'enter' ? '入る' : '出る';
     }
     const tablet = tabletOffer();
-    if (tablet !== shownTablet) {
-      tabletButton.hidden = !(shownTablet = tablet);
-      if (!tablet) hideNote();
-    }
+    if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
+    if (!tabletNote.hidden && !tabletInReach()) hideNote();
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
@@ -398,6 +414,6 @@
   }
   // #vista-b is kept for links made while two vistas were compared; #vista-a opens on the bridge.
   const openings = {vista:'vista', 'vista-b':'vista', overview:'overview'};
-  if (Object.hasOwn(openings,start)) mode(openings[start]);
+  if (has(openings,start)) mode(openings[start]);
   onresize=size; size(); requestAnimationFrame(frame);
 })();
