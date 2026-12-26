@@ -31,6 +31,11 @@ footer span { font-size: 12px }
   padding: 6px 18px; border: 0; border-radius: 6px; background: #f4e1b6; color: #25372f; font-weight: bold;
   -webkit-touch-callout: none
 }
+/* Shown instead of the panel where the browser has no <dialog> (iOS before 15.4, #36). */
+#tablet-note {
+  max-width: 30em; margin: 0 0 8px; padding: 6px 10px; border-left: 4px solid #f4e1b6; border-radius: 4px;
+  background: #1c2a24; font-size: 13px; line-height: 1.5
+}
 #door kbd, #tablet-use kbd { padding: 0 5px; border: 1px solid #25372f70; border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace }
 #status { position: fixed; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 #pad, #touch-help { display: none }
@@ -56,6 +61,13 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
   #pad button:first-child { grid-column: 2 }
   #pad button:nth-child(2) { grid-column: 1 }
 }
+/* On a short landscape screen (a phone on its side, 667x275 and the like) a note above the buttons
+   would grow the footer up over the picker, so it sits beside them instead (#36). */
+@media(max-height:430px) {
+  footer { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px }
+  footer > * { grid-column: 1 }
+  #tablet-note { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 2px 0 0 }
+}
 [hidden] { display: none !important }
 </style>
 <body>
@@ -74,6 +86,7 @@ header, nav, footer { -webkit-user-select: none; user-select: none; -webkit-touc
 <footer>
   <button id="door" type="button" hidden><span id="door-label">入る</span><kbd>Enter</kbd></button>
   <button id="tablet-use" type="button" hidden>タブレットを使う<kbd>T</kbd></button>
+  <p id="tablet-note" hidden></p>
   <strong id="place">石橋</strong>
   <span id="desktop-help">WASD・矢印で歩く　ドラッグで見回す</span>
   <span id="touch-help">方向ボタンで歩く　ドラッグで見回す</span>
@@ -1620,7 +1633,16 @@ const light={
  sky:0xffe6c6,ground:0x75583f,hemisphere:1.25,
  fill:0xffdcb4,fillStrength:.45,
  // Amber point lights under the pendants (no shadows), each reaching `reach` metres.
- pendant:0xffaa58,pendantStrength:5,reach:7.5
+ pendant:0xffaa58,pendantStrength:5,reach:7.5,
+ // Two more of the same light for the darker corners (#36): the window seats and the booths. They
+ // reach less far, so the rest of the room keeps its light.
+ cornerReach:5,
+ // The curtained booths are a closed-in place, darker than the room (#36): everything in them
+ // takes boothShade of the light, and the tables under the white pendants boothTable, so the
+ // tables stand out. Without shadows the room's lights cannot be kept out of the booths, so this
+ // is done on the booths' own blocks inside; their outer faces are left as they were. Chosen by
+ // the user from two candidates on the review page (3-B; 3-A was .75 and 1.2).
+ boothShade:.55,boothTable:1.35
 };
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -1641,9 +1663,12 @@ for(const geometry of Object.values(shapes)){
 }
 const finishes={lit:new T.MeshLambertMaterial({vertexColors:true}),glow:new T.MeshBasicMaterial()};
 const parts={};
+// The shade the lit blocks being placed take: '' (full light), 'booth' or 'table' (light.boothShade,
+// light.boothTable). Glowing blocks are never shaded.
+let shade='';
 // A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
 function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
- const key=(round?'round':'box')+'@'+(glow?'glow':'lit');
+ const key=(round?'round':'box')+'@'+(glow?'glow':'lit')+(shade&&!glow?'@'+shade:'');
  (parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
 }
 // Places the walker goes around: centre x, z and size w (across), d (deep).
@@ -1843,7 +1868,15 @@ solid(planter.x,planter.z,planter.w,planter.d);
 // --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
 // curtains tied open on the sides, white leather benches, timber tables and white pendants.
 const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
-put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
+// Only the inside is shaded (light.boothShade): the floor's top, the inner face of the curtains
+// above the wainscot, the benches, the tables and the partitions. The posts, the pergola, the stone
+// wainscot (behind the fountain and along the corridor), the floor's edges, the curtains' outer
+// face and the curtains tied open at the sides keep the room's light, so the booths look the same
+// from outside. The floor and those curtains are therefore each two blocks: outside and inside.
+put(booth.mx,0,booth.mz,booth.x1-booth.x0,.11,booth.z1-booth.z0,'#7a4326');
+shade='booth';
+put(booth.mx,.11,booth.mz,booth.x1-booth.x0,.01,booth.z1-booth.z0,'#7a4326');
+shade='';
 const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
 for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
 for(const z of postsZ)put(booth.mx,2.62,z,booth.x1-booth.x0,.1,.12,wood);
@@ -1858,7 +1891,11 @@ for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
   x+=len;
  }
  for(let i=0;i<5;i++)put(booth.mx,1.08+i*.16,z,booth.x1-booth.x0,.07,.05,'#9a5230');
- for(let x=booth.x0+.1;x<booth.x1;x+=.2)put(x,1.06,z-s*(.13+(Math.round(x*5)%2)*.03),.2,1.5,.03,'#d5c7a8');
+ for(let x=booth.x0+.1;x<booth.x1;x+=.2){
+  const cz=z-s*(.13+(Math.round(x*5)%2)*.03);
+  put(x,1.06,cz+s*.0075,.2,1.5,.015,'#d5c7a8');
+  shade='booth';put(x,1.06,cz-s*.0075,.2,1.5,.015,'#d5c7a8');shade='';
+ }
 }
 for(const x of [booth.x0,booth.x1]){
  const s=x<booth.mx?-1:1;
@@ -1870,20 +1907,24 @@ for(const x of [booth.x0,booth.x1]){
   put(x-s*.02,.15,cz,.13,1.03,.22,'#d9ccb0');put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
  }
 }
+shade='booth';
 for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2,booth.x1]])for(const [z0,z1] of [[booth.z0,booth.mz],[booth.mz,booth.z1]]){
  const zc=(z0+z1)/2,len=1.7,bx=cx+(openX<cx?.08:-.08);
  for(const s of [-1,1]){
   const edge=s<0?z0:z1;
   put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
-  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  // The back's top 3cm shows over the wainscot from outside, so it keeps the room's light.
+  put(bx,.45,edge-s*.12,len,.55,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  shade='';put(bx,1,edge-s*.12,len,.03,.12,'#f2ece0');shade='booth';
  }
- put(bx,.7,zc,1.25,.06,.6,table);put(bx,.12,zc,.08,.58,.08,iron);
+ shade='table';put(bx,.7,zc,1.25,.06,.6,table);shade='booth';put(bx,.12,zc,.08,.58,.08,iron);
  oval(bx,zc);
 }
 for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
  put(booth.mx,.12,zc,.06,2.5,1.6,'#4c3f33');
  for(let z=zc-.75;z<zc+.76;z+=.1)put(booth.mx,.12,z,.09,2.5,.02,'#6a5848');
 }
+shade='';
 solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
 
 // --- 6. The fountain before the booths: two stone frogs pour into a pool edged with weathered
@@ -2045,8 +2086,12 @@ put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#
 
 // --- Build the instanced meshes.
 const place=new T.Object3D();
+const shades={booth:light.boothShade,table:light.boothTable};
 for(const [key,items] of Object.entries(parts)){
- const [shape,finish]=key.split('@'),mesh=new T.InstancedMesh(shapes[shape],finishes[finish],items.length);
+ const [shape,finish,shaded]=key.split('@');
+ const material=shaded?new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
+ const mesh=new T.InstancedMesh(shapes[shape],material,items.length);
+ mesh.name=key;
  items.forEach(([x,y,z,w,h,d,rx,ry,rz,color],i)=>{
   place.position.set(x,y,z);place.rotation.set(rx,ry,rz);place.scale.set(w,h,d);place.updateMatrix();
   mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
@@ -2057,8 +2102,13 @@ for(const [key,items] of Object.entries(parts)){
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
-for(const [x,y,z] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6]]){
- const bulb=new T.PointLight(light.pendant,light.pendantStrength,light.reach,2);bulb.position.set(x,y,z);scene.add(bulb);
+// The aisle, the right-hand seats, the fountain and the drink bar; then the window seats and the
+// booths (#36). The booths' light hangs over the left pair, a metre from the partition and below
+// the beams: closer to them, their faces next to it showed as bright lines. With the booths'
+// blocks shaded (light.boothShade) it is what keeps their tables bright.
+for(const [x,y,z,reach=light.reach] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6],
+ [-6.9,2.2,0,light.cornerReach],[-3.6,2.3,-1.5,light.cornerReach]]){
+ const bulb=new T.PointLight(light.pendant,light.pendantStrength,reach,2);bulb.position.set(x,y,z);scene.add(bulb);
 }
 // The same 0.24m clearance as walking outside.
 const margin=.24;
@@ -2755,7 +2805,7 @@ const omachido = (() => {
 .om-history .om-counts strong { font-size: 22px }`;
 
   const dialog = document.querySelector('#omachido');
-  // Without <dialog> (iOS before 15.4) the tablet simply stays closed.
+  // Without <dialog> (iOS before 15.4) the panel never opens; walk.js then shows a note instead (#36).
   const available = !!dialog && typeof dialog.showModal === 'function';
   const TABS = [['customer', 'お客様の受付'], ['staff', 'スタッフ画面'], ['history', '開発の過程']];
   let onClose = null, content = null, tab = null, staffPage = 'index';
@@ -2904,7 +2954,10 @@ const omachido = (() => {
   const aliases = {arrowup:'w', arrowdown:'s', arrowleft:'a', arrowright:'d'};
   const clamp = THREE.MathUtils.clamp;
   const start = location.hash.slice(1);
-  let [x,z,yaw,pitch] = Object.hasOwn(views,start) ? views[start] : views.bridge;
+  // Not Object.hasOwn: Safari has it only from 15.4, and the page must start on older iPhones too,
+  // where it tells the visitor the tablet cannot open (#36).
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  let [x,z,yaw,pitch] = has(views,start) ? views[start] : views.bridge;
   // The vantage keeps its own small look-around offset; walking state is never touched.
   let glance = {yaw:0, pitch:0};
   // This rig has its own focus, lens and orbit. Walking coordinates stay in metres.
@@ -2917,7 +2970,29 @@ const omachido = (() => {
   // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
   const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
-  let shownTablet = false, tapStart = null;
+  // Where the browser has no <dialog> (iOS before 15.4) the panel cannot open, so using the tablet
+  // says so instead of doing nothing (#36). The note is shown for noteFor ms, and goes at once when
+  // the tablet can no longer be used from here: another mode, out of the shop, or farther than a
+  // tap on it reaches. The visible note is not a live region; #status (role="status") reads it out,
+  // so it is announced once.
+  const tabletNote = document.querySelector('#tablet-note'), noteFor = 6000;
+  const noteText = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
+  let shownTablet = false, tapStart = null, noteTimer = 0;
+  function hideNote() { clearTimeout(noteTimer); tabletNote.hidden = true }
+  function showNote() {
+    clearTimeout(noteTimer);
+    tabletNote.textContent = noteText;
+    tabletNote.hidden = false;
+    // Cleared first, so pressing again reads it out again.
+    status.textContent = '';
+    setTimeout(() => { status.textContent = noteText });
+    noteTimer = setTimeout(hideNote, noteFor);
+  }
+  // Whether a tap on the tablet would still reach it from here (the note may stay while it does).
+  function tabletInReach() {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletTouch;
+  }
   const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
@@ -2951,11 +3026,26 @@ const omachido = (() => {
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
     keys.clear(); pointers.clear();
   }
+  // Walking keeps a fixed vertical lens (78 degrees on narrow screens, 60 otherwise). On a short
+  // landscape screen (a phone on its side) that is over 100 degrees across, and looking round
+  // stretches whatever passes the edges, which made the iPhone feel seasick (#36). There the lens
+  // is held within walkAcross degrees across, in the shop and in the town. With ?debug=1 the URL's
+  // hfov (50 to 120) sets that limit, to compare 75 and 85 on the phone.
+  const walkAcross = (() => {
+    const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
+    return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 85;
+  })();
+  function walkFov() {
+    const fov = innerWidth < 600 ? 78 : 60;
+    if (!(innerHeight <= 430 && innerWidth > innerHeight)) return fov;
+    const fit = 2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(walkAcross)/2)/camera.aspect));
+    return Math.min(fov, fit);
+  }
   function size() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.fov = current === 'vista' ? lens(pose())
-      : isOverview() ? (camera.aspect < .8 ? 67 : 48) : (innerWidth < 600 ? 78 : 60);
+      : isOverview() ? (camera.aspect < .8 ? 67 : 48) : walkFov();
     const shift = current === 'vista' ? pose().shift : 0;
     if (shift) camera.setViewOffset(innerWidth, innerHeight, 0, shift*innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
@@ -2974,6 +3064,7 @@ const omachido = (() => {
       return;
     }
     clearInput();
+    hideNote();
     current = next;
     glance = {yaw:0, pitch:0};
     document.body.classList.toggle('overview', next === 'overview');
@@ -3014,6 +3105,7 @@ const omachido = (() => {
     return nearDoor()?.[3] ? 'enter' : null;
   }
   function leaveRoom() {
+    hideNote();
     status.textContent = `${rooms[room].shop}を出ました`;
     room = null;
   }
@@ -3038,7 +3130,7 @@ const omachido = (() => {
   onTap(doorButton, useDoor);
   function tabletOffer() {
     const tablet = current === 'walk' && room && rooms[room].tablet;
-    return !!tablet && omachido.available && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
   }
   // Opens the demo over the scene. Walking state (x, z, yaw, pitch) is left as it is, so closing
   // returns to the same place, heading and tilt. The same half-second lock as the door keeps a
@@ -3046,6 +3138,8 @@ const omachido = (() => {
   function openTablet() {
     if (omachido.isOpen() || performance.now() < lockedUntil) return false;
     clearInput();
+    // The same lock keeps a touch's click after its pointerup from reading the note out twice.
+    if (!omachido.available) { showNote(); lockedUntil = performance.now() + 500; return true }
     return omachido.open(() => {
       clearInput();
       lockedUntil = performance.now() + 500;
@@ -3226,6 +3320,7 @@ const omachido = (() => {
     }
     const tablet = tabletOffer();
     if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
+    if (!tabletNote.hidden && !tabletInReach()) hideNote();
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
@@ -3259,7 +3354,7 @@ const omachido = (() => {
   }
   // #vista-b is kept for links made while two vistas were compared; #vista-a opens on the bridge.
   const openings = {vista:'vista', 'vista-b':'vista', overview:'overview'};
-  if (Object.hasOwn(openings,start)) mode(openings[start]);
+  if (has(openings,start)) mode(openings[start]);
   onresize=size; size(); requestAnimationFrame(frame);
 })();
 </script>

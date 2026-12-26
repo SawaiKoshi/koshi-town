@@ -18,7 +18,16 @@ const light={
  sky:0xffe6c6,ground:0x75583f,hemisphere:1.25,
  fill:0xffdcb4,fillStrength:.45,
  // Amber point lights under the pendants (no shadows), each reaching `reach` metres.
- pendant:0xffaa58,pendantStrength:5,reach:7.5
+ pendant:0xffaa58,pendantStrength:5,reach:7.5,
+ // Two more of the same light for the darker corners (#36): the window seats and the booths. They
+ // reach less far, so the rest of the room keeps its light.
+ cornerReach:5,
+ // The curtained booths are a closed-in place, darker than the room (#36): everything in them
+ // takes boothShade of the light, and the tables under the white pendants boothTable, so the
+ // tables stand out. Without shadows the room's lights cannot be kept out of the booths, so this
+ // is done on the booths' own blocks inside; their outer faces are left as they were. Chosen by
+ // the user from two candidates on the review page (3-B; 3-A was .75 and 1.2).
+ boothShade:.55,boothTable:1.35
 };
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -39,9 +48,12 @@ for(const geometry of Object.values(shapes)){
 }
 const finishes={lit:new T.MeshLambertMaterial({vertexColors:true}),glow:new T.MeshBasicMaterial()};
 const parts={};
+// The shade the lit blocks being placed take: '' (full light), 'booth' or 'table' (light.boothShade,
+// light.boothTable). Glowing blocks are never shaded.
+let shade='';
 // A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
 function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
- const key=(round?'round':'box')+'@'+(glow?'glow':'lit');
+ const key=(round?'round':'box')+'@'+(glow?'glow':'lit')+(shade&&!glow?'@'+shade:'');
  (parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
 }
 // Places the walker goes around: centre x, z and size w (across), d (deep).
@@ -241,7 +253,15 @@ solid(planter.x,planter.z,planter.w,planter.d);
 // --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
 // curtains tied open on the sides, white leather benches, timber tables and white pendants.
 const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
-put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
+// Only the inside is shaded (light.boothShade): the floor's top, the inner face of the curtains
+// above the wainscot, the benches, the tables and the partitions. The posts, the pergola, the stone
+// wainscot (behind the fountain and along the corridor), the floor's edges, the curtains' outer
+// face and the curtains tied open at the sides keep the room's light, so the booths look the same
+// from outside. The floor and those curtains are therefore each two blocks: outside and inside.
+put(booth.mx,0,booth.mz,booth.x1-booth.x0,.11,booth.z1-booth.z0,'#7a4326');
+shade='booth';
+put(booth.mx,.11,booth.mz,booth.x1-booth.x0,.01,booth.z1-booth.z0,'#7a4326');
+shade='';
 const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
 for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
 for(const z of postsZ)put(booth.mx,2.62,z,booth.x1-booth.x0,.1,.12,wood);
@@ -256,7 +276,11 @@ for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
   x+=len;
  }
  for(let i=0;i<5;i++)put(booth.mx,1.08+i*.16,z,booth.x1-booth.x0,.07,.05,'#9a5230');
- for(let x=booth.x0+.1;x<booth.x1;x+=.2)put(x,1.06,z-s*(.13+(Math.round(x*5)%2)*.03),.2,1.5,.03,'#d5c7a8');
+ for(let x=booth.x0+.1;x<booth.x1;x+=.2){
+  const cz=z-s*(.13+(Math.round(x*5)%2)*.03);
+  put(x,1.06,cz+s*.0075,.2,1.5,.015,'#d5c7a8');
+  shade='booth';put(x,1.06,cz-s*.0075,.2,1.5,.015,'#d5c7a8');shade='';
+ }
 }
 for(const x of [booth.x0,booth.x1]){
  const s=x<booth.mx?-1:1;
@@ -268,20 +292,24 @@ for(const x of [booth.x0,booth.x1]){
   put(x-s*.02,.15,cz,.13,1.03,.22,'#d9ccb0');put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
  }
 }
+shade='booth';
 for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2,booth.x1]])for(const [z0,z1] of [[booth.z0,booth.mz],[booth.mz,booth.z1]]){
  const zc=(z0+z1)/2,len=1.7,bx=cx+(openX<cx?.08:-.08);
  for(const s of [-1,1]){
   const edge=s<0?z0:z1;
   put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
-  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  // The back's top 3cm shows over the wainscot from outside, so it keeps the room's light.
+  put(bx,.45,edge-s*.12,len,.55,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  shade='';put(bx,1,edge-s*.12,len,.03,.12,'#f2ece0');shade='booth';
  }
- put(bx,.7,zc,1.25,.06,.6,table);put(bx,.12,zc,.08,.58,.08,iron);
+ shade='table';put(bx,.7,zc,1.25,.06,.6,table);shade='booth';put(bx,.12,zc,.08,.58,.08,iron);
  oval(bx,zc);
 }
 for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
  put(booth.mx,.12,zc,.06,2.5,1.6,'#4c3f33');
  for(let z=zc-.75;z<zc+.76;z+=.1)put(booth.mx,.12,z,.09,2.5,.02,'#6a5848');
 }
+shade='';
 solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
 
 // --- 6. The fountain before the booths: two stone frogs pour into a pool edged with weathered
@@ -443,8 +471,12 @@ put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#
 
 // --- Build the instanced meshes.
 const place=new T.Object3D();
+const shades={booth:light.boothShade,table:light.boothTable};
 for(const [key,items] of Object.entries(parts)){
- const [shape,finish]=key.split('@'),mesh=new T.InstancedMesh(shapes[shape],finishes[finish],items.length);
+ const [shape,finish,shaded]=key.split('@');
+ const material=shaded?new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
+ const mesh=new T.InstancedMesh(shapes[shape],material,items.length);
+ mesh.name=key;
  items.forEach(([x,y,z,w,h,d,rx,ry,rz,color],i)=>{
   place.position.set(x,y,z);place.rotation.set(rx,ry,rz);place.scale.set(w,h,d);place.updateMatrix();
   mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
@@ -455,8 +487,13 @@ for(const [key,items] of Object.entries(parts)){
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
-for(const [x,y,z] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6]]){
- const bulb=new T.PointLight(light.pendant,light.pendantStrength,light.reach,2);bulb.position.set(x,y,z);scene.add(bulb);
+// The aisle, the right-hand seats, the fountain and the drink bar; then the window seats and the
+// booths (#36). The booths' light hangs over the left pair, a metre from the partition and below
+// the beams: closer to them, their faces next to it showed as bright lines. With the booths'
+// blocks shaded (light.boothShade) it is what keeps their tables bright.
+for(const [x,y,z,reach=light.reach] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6],
+ [-6.9,2.2,0,light.cornerReach],[-3.6,2.3,-1.5,light.cornerReach]]){
+ const bulb=new T.PointLight(light.pendant,light.pendantStrength,reach,2);bulb.position.set(x,y,z);scene.add(bulb);
 }
 // The same 0.24m clearance as walking outside.
 const margin=.24;

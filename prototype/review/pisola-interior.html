@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PISOLAの店内の再現（#24・#26・#30・#33） ｜ 川辺の制作街</title>
+<title>PISOLAの店内の再現（#24・#26・#30・#33・#36） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
@@ -27,9 +27,59 @@
   [hidden] { display: none }
   @media(max-width:620px){body{padding:12px}.pair,.mobile .pair,.triple,.mobile .triple{grid-template-columns:1fr}}
 </style>
-<header><h1>PISOLAの店内の再現（#24・#26・#30・#33）</h1><a href="walk.html">街を開く →</a></header>
+<header><h1>PISOLAの店内の再現（#24・#26・#30・#33・#36）</h1><a href="walk.html">街を開く →</a></header>
+<p class="note"><strong>B5（#36）：ユーザーが選んだ案</strong>　明るさは<strong>1-B（点光源を2つ足して6つ）を採用</strong>、植木は<strong>2-A（今のまま）を採用</strong>。1-A・1-C・2-B・2-C は不採用で、比べた資料として残している。採用した 1-B は、候補の画像で半個室の仕切りの縁に出た細い明るい線と、パーゴラの格子の上の明るさを抑えるため、半個室の灯りを (-2.6, 2.5, -1.5) から (-3.6, 2.3, -1.5)（仕切りから約1m、梁より下）へ移した。<strong>「採用（最新の実装）」の画像は、この PR の実装から撮った</strong>。縦長で植木を動かしても噴水の像が見えないのは、像が画面の左の端（横の画角の外側ぎりぎり）にあるため。<code>&lt;dialog&gt;</code> がない環境（iOS 15.4 より前）では、タブレットを使おうとすると開けないことを案内するようにした（下の画像）。</p>
+<p class="note"><strong>B5（#36）の追加：iPhone での確認のあと</strong>　ユーザーが iPhone で 1d81e9b を確かめ、横向きで見回すと画面が伸び縮みして酔うことと、半個室を店内より少し暗くしたいことの2点が出た。<strong>半個室は 3-B に決まった</strong>（ただし暗くするのは半個室の内側だけ。下の表と画像は、その版から撮った）。<strong>横向きの画角の上限（75°／85°）は、この版を iPhone で見て決める（選択待ち）</strong>。</p>
+<p class="note"><strong>横向きの画角</strong>　歩くときの縦の画角は 60°（幅600px未満は78°）で決まっていて、横の画角は窓の縦横の比で決まる。横向きのスマホでは横が約103〜110°になり（852×393 で102.8°、844×340 で110.2°、667×275 で108.9°）、端の物は中央の約2.6倍に引き伸ばされる。見回すと、端で伸びた物が中央へ来るにつれて縮むので、伸び縮みして見える。模擬の 852×393・932×430・667×375・667×275・844×340 で、1本指で左右に約150°見回すあいだ、canvas の大きさ・画角・縦横の比は毎フレーム同じで、resize も0回だった（見回しているあいだに大きさや画角は変わっていない）。直し方：高さ430px以下の横画面だけ、横の画角を上限までに抑え、縦の画角を逆算する（店内と外の街の両方）。既定は 85°。<code>?debug=1&amp;hfov=75</code> または <code>?debug=1&amp;hfov=85</code> で切り替えられる（50〜120、<code>debug=1</code> のときだけ）。852×393 の縦の画角は、85° で 45.8°、75° で 39.0°。375×812・393×659・1280×800 は今と同じ（縦78°・78°・60°）。</p>
+<p class="note"><strong>半個室の暗さ</strong>　参考は実際の半個室の写真（このページには載せない）。囲まれていて周りは暗く、吊りランプの下のテーブルだけが明るい。影を使わない作りなので、店内の灯りを半個室の中だけ遮ることはできない。そこで、半個室の内側の箱を灯りの何割かだけで照らし、テーブルの天板だけを少し強く照らす。<strong>採用した 3-B</strong>：内側の箱 0.55倍、テーブル 1.35倍（<code>pisola-room.js</code> の <code>light.boothShade</code>・<code>light.boothTable</code>）。不採用の 3-A は 0.75倍・1.2倍。</p>
+<p class="note"><strong>暗くするのは内側だけ</strong>（ユーザーの指示）　最初の候補では、腰壁・柱・パーゴラ・カーテンまで含めて暗くしていたので、噴水の後ろや通路側の石の腰壁も暗くなっていた。今の版で暗くするのは、床の上面（厚さ1cmの層）、腰壁の上のカーテンの内向きの半分（厚さ3cmの布を外向きと内向きの1.5cmずつに分けた）、ベンチ（外から腰壁越しに見える背の上の3cmは除く）、テーブル、仕切りだけ。石の腰壁、柱、梁とパーゴラ、横で束ねたカーテン、床の縁、カーテンの外向きの面は、暗くする前の明るさのまま。点光源は6つのまま（窓際の灯りも半個室の灯りも残す）なので、iPhone で確かめた初めて入るときの重さは変わらない見込み。描画の回数は4 → 5（半個室の内側とテーブルを別にまとめて描くため）。PC では、フレーム間隔の中央値は16.7ms で今と同じ。半個室の灯りを外す案も試したが、テーブルまで暗くなったので（半個室の中のテーブル 87.5 → 77.2）、やめた。</p>
+<div class="wide"><table>
+  <tr><th>平均の明るさ（輝度 0〜255。PNG で撮って測った）</th><th>今（1d81e9b）</th><th>3-B 採用・内側だけ</th><th>今と違う画素（どれかの色で3階調以上の差）</th></tr>
+  <tr><td>通路から半個室を覗く 1280×800：半個室の中／テーブル／外の通路の床</td><td>80.4／76.1／128.8</td><td>63.1／87.1／128.8</td><td>39.3%（半個室の口の中）</td></tr>
+  <tr><td>通路から半個室を覗く 375×812：半個室の中／テーブル</td><td>72.0／77.4</td><td>57.6／86.0</td><td>50.8%（同）</td></tr>
+  <tr><td>半個室の中 1280×800：全体／テーブル</td><td>94.0／87.5</td><td>87.0／95.0</td><td>36.8%</td></tr>
+  <tr><td>半個室の中 375×812：全体／テーブル</td><td>88.4／80.7</td><td>73.8／89.9</td><td>72.0%</td></tr>
+  <tr><td>通路から 1280×800（全体）</td><td>82.0</td><td>81.3</td><td>2.6%（右の半個室の口の中と、腰壁の上の隙間）</td></tr>
+  <tr><td>通路から 375×812（全体）</td><td>87.7</td><td>86.7</td><td>3.8%（同）</td></tr>
+  <tr><td>噴水の後ろの腰壁 1280×800（全体）</td><td>88.8</td><td>88.7</td><td>0.9%（腰壁の上の数pxの隙間と、カーテンのひだの縁の線）</td></tr>
+  <tr><td>噴水の後ろの腰壁 375×812（全体）</td><td>101.2</td><td>101.1</td><td>0.9%（同）</td></tr>
+  <tr><td>窓際の席 1280×800：全体／席のまわり（左55%・下60%）</td><td>83.8／74.6</td><td>83.3／74.6</td><td>1.9%（右奥の半個室の口の中だけ。席のまわりは0画素）</td></tr>
+  <tr><td>窓際の席 375×812（全体）</td><td>104.1</td><td>104.1</td><td>0%（画素まで同じ）</td></tr>
+  <tr><td>入った直後 1280×800／375×812（全体）</td><td>86.4／77.8</td><td>86.3／77.8</td><td>0.5%／0.4%（左奥の半個室の隙間）</td></tr>
+</table></div>
+<p class="note">見て分かったこと：半個室の外側の面（噴水の後ろと通路側の石の腰壁、柱、パーゴラ、束ねたカーテン）は、暗くする前と同じ明るさに戻った。今と違う画素は、半個室の中が見えるところだけ（横の口から見える中、腰壁とカーテンのあいだの数pxの隙間、カーテンのひだの縁の1px ほどの線）。窓際の席そのものは画素まで同じ。半個室の中は外の通路の床の半分ほどの明るさになり、テーブルが周りより明るく浮かぶ。半個室の上のパーゴラの琥珀色の照り返しは、パーゴラを暗くしなくなったので、今と同じに戻った。撮影の条件は下の候補と同じ。噴水の後ろの腰壁は (-2.3, 2.7)・向き0・見下ろし0.3、入った直後は案D の位置から撮った。視点は、通路から (0.3, 2.5)・向き0・見下ろし0.12、通路から半個室を覗く (1.1, -0.65)・1.5708（左を向く）・0.15、半個室の中 (-5.8, -0.65)・-1.5708・0.08、窓際の席 (-5.3, 2.6)・0.25・0.1。「今」は 1d81e9b の review/walk.html から撮った。</p>
+<p class="note"><strong>B5 の候補（#36）</strong>：窓際の席と半個室の中の暗さ（候補1）と、縦長で入った直後に噴水の像が見えにくい点（候補2）について、案を並べた。<strong>候補の画像はどれも main b2721f9 から撮った</strong>（アプリのファイルは変えていない）。明るさの案は、撮影のスクリプトから店内の灯り（<code>pisolaRoom.scene</code>）を書き換えて撮った。植木の案は、リポジトリの外に写した <code>pisola-room.js</code> の受付横のゴムの木の1行だけを変えて撮った。撮影は窓ありの Windows 版 Chrome 159（Intel Iris Xe・D3D11）。1280×800 は画素比1、375×812 は画素比3の模擬（描く解像度は town.js の上限の1.6倍）。UI を隠して canvas だけを撮った。視点はどれも目の高さ1.6mで、(x, z)・向き・見下ろしは次のとおり。入った直後 (-0.75, 4.3)・0・0.44（案D、<code>spawn</code> のまま）。窓際の席 (-5.3, 2.6)・0.25・0.1。半個室の中 (-5.8, -0.65)・-1.5708（右を向く）・0.08。</p>
+<p class="note"><strong>候補1の案</strong>　<strong>1-A 現状</strong>：半球光1・平行光1・点光源4。<strong>1-B 点光源を2つ足して6つ</strong>：窓際の席の上 (-6.9, 2.2, 0) と半個室の中央の上 (-2.6, 2.5, -1.5)。色・強さは今の点光源と同じ（琥珀色・5）で、届く距離は5m（今は7.5m）。<strong>1-C 灯りの数は4つのまま</strong>：半球光 1.25 → 1.5、噴水の灯りを (-2.3, 2.3, 1.8) から半個室の手前 (-3.8, 2.4, 0.2) へ移し届く距離を11m、通路の灯りの届く距離を9m。影はどの案も使わない（光は壁を通り抜ける）。</p>
+<p class="note"><strong>候補2の案</strong>（どれも入った位置・向き・見下ろしは案D のまま）　<strong>2-A 現状</strong>：ゴムの木は受付の奥 (-0.75, 2.55)、高さ1.9m・広がり0.55m。<strong>2-B 同じ位置で低く細く</strong>：高さ1.4m・広がり0.4m。葉は60枚のままで、乱数の順番が変わらず、ほかの部品の配置は同じ。<strong>2-C 花台の右の木の床へ移す</strong>：(1.4, 1.6)。実際の店の写真の配置から外れるので、比較のためだけに撮った。<br>見て分かったこと：375×812 では横の画角が片側約20.5°しかなく、噴水の像は入った位置から左へ約20〜25°にある。そのため、<strong>どの案でも像は画面の左の端に一部が出るだけ</strong>（植木をどけても大きくは見えない）。1280×800 では、どの案でも像は見える。</p>
+<p class="note">通れる場所（0.2m 格子の <code>pisolaRoom.canWalk</code>）：2-A・2-B は1,877点で、すべて入った位置とつながる。2-C は1,865点で、すべてつながる。</p>
+<div class="wide"><table>
+  <tr><th>平均の明るさ（輝度 0〜255、全体／注目する範囲）</th><th>1-A 現状</th><th>1-B 6灯</th><th>1-C 4灯で調整</th></tr>
+  <tr><td>窓際の席 1280×800（範囲：左55%・下60%の席）</td><td>74.3／65.8</td><td>82.6／74.1</td><td>84.4／73.0</td></tr>
+  <tr><td>窓際の席 375×812（同）</td><td>85.0／94.0</td><td>101.9／103.7</td><td>96.8／103.8</td></tr>
+  <tr><td>半個室の中 1280×800（範囲：中央60%・下半分のベンチと卓）</td><td>76.5／89.1</td><td>88.1／99.2</td><td>88.0／103.4</td></tr>
+  <tr><td>半個室の中 375×812（同）</td><td>66.9／66.8</td><td>78.9／73.0</td><td>85.1／79.6</td></tr>
+  <tr><td>入った直後 1280×800（全体）</td><td>86.2</td><td>86.4</td><td>86.8</td></tr>
+  <tr><td>入った直後 375×812（全体）</td><td>77.8</td><td>77.9</td><td>77.9</td></tr>
+</table></div>
+<div class="wide"><table>
+  <tr><th>入った直後の平均の明るさ（全体）</th><th>2-A 現状</th><th>2-B 低く細く</th><th>2-C 花台の右へ（比較用）</th></tr>
+  <tr><td>1280×800</td><td>86.2</td><td>85.6</td><td>88.6</td></tr>
+  <tr><td>375×812</td><td>77.8</td><td>78.3</td><td>87.7</td></tr>
+</table></div>
+<p class="note">描画の重さ（明るさの案）：これまでと同じ測り方。入った位置で Q を押し続けて旋回し、91フレームのうち最初の11フレームを除いた80の間隔を、それぞれ2回測った（表は1回目／2回目）。「入った直後の1フレーム」は、「入る」を押してから1秒のあいだでいちばん長かったフレーム間隔。灯りの数が変わると、初めて描くときにシェーダーを作り直す。同じブラウザーの中で続けて測ったので、2回目は作ったシェーダーの再利用が効いている。1回目の 1-A の 66.7ms は、このブラウザーで初めて店内を描いたときの値。植木の案は箱の数も灯りも変わらないので測っていない。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>案</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>入った直後の1フレーム</th><th>描画の回数</th><th>三角形</th></tr>
+  <tr><td>1280×800</td><td>1-A 現状</td><td>16.7／16.7ms</td><td>16.8／16.8ms</td><td>66.7／17.3ms</td><td>4</td><td>35,608</td></tr>
+  <tr><td>1280×800</td><td>1-B 6灯</td><td>16.7／16.7ms</td><td>16.9／16.9ms</td><td>33.2／16.9ms</td><td>4</td><td>35,608</td></tr>
+  <tr><td>1280×800</td><td>1-C 4灯で調整</td><td>16.7／16.7ms</td><td>17.0／17.0ms</td><td>17.2／17.3ms</td><td>4</td><td>35,608</td></tr>
+  <tr><td>375×812（模擬）</td><td>1-A 現状</td><td>16.7／16.7ms</td><td>17.1／17.1ms</td><td>17.4／18.0ms</td><td>4</td><td>35,608</td></tr>
+  <tr><td>375×812（模擬）</td><td>1-B 6灯</td><td>16.7／16.7ms</td><td>17.0／17.1ms</td><td>17.5／16.8ms</td><td>4</td><td>35,608</td></tr>
+  <tr><td>375×812（模擬）</td><td>1-C 4灯で調整</td><td>16.7／16.7ms</td><td>17.0／17.0ms</td><td>18.4／17.2ms</td><td>4</td><td>35,608</td></tr>
+</table></div>
+<p class="note">B4（#33）の同じ測り方の値（中央値16.7ms、95パーセンタイル16.9〜17.2ms、描画4回、三角形35,608）と比べて、どの案も変わらない。PC ではピクセルごとの灯りの計算が増えても差が出にくい。iPhone では、灯りを2つ足す 1-B の重さを、選んだあとに実機で確かめる必要がある。</p>
+<p class="note">採用した版（最新の実装）の描画の重さと、初めて入ったときの1フレームは、下の「描画の重さ」の「B5（#36）」にある。採用した版の平均の明るさ（全体／注目する範囲）：窓際の席 1280×800 83.8／74.6、375×812 104.1／104.7。半個室の中 1280×800 94.0／105.5、375×812 88.3／78.6。入った直後 1280×800 86.4、375×812 77.8。</p>
 <p class="note">噴水の像（#26）：写真の像を、バリ風の2匹のカエルの重ね像と読み取った。正面から見て左右対称。上のカエルは座って前足2本をあごの下にそろえ、頭の上に目のこぶ、顔の幅いっぱいの口の溝の真ん中の管から水を出す。下のカエルはうずくまり、目は渦巻きの丸い膨らみ。いちばん下に渦の彫りの台座。一辺5cmのボクセルを文字の表で手で並べた（横8×奥行き7×高さ23段）。全体を同じ灰緑寄りの石にし、目・口・渦は段差で表した（くぼみの奥だけ25%暗い石。黒は使わない）。2.5cmのマスで丸い立体から作り直した版も試したが、iPhone で子ども向けの見た目に戻ったため使わなかった（続きは #28）。水の柱は像の正面の真ん中を落ち、台の手前の桶の水面で止まる。視点はどちらも目の高さ1.6mで、入って最初の視点は (x, z) = (-0.65, 5.0)・向き0.12・見下ろし0.12、噴水の正面は (-2.3, 2.7)・向き0・見下ろし0.3。UI を隠して canvas だけを撮った。</p>
-<p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。噴水の像は #26 で作り直した（下の最初の節。画面は 30c2c9c から、B2 の像は main 5fc4b58 から、同じ視点・同じ撮り方で撮った）。ほかの画面写真と上から見た図は 27cdd10 から撮ったもので、噴水の像は B2 のもの。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う）。</p>
+<p class="note">PISOLAの入口で「入る」を押すと、この店内に入る。実際の店内の写真をもとに、外の街と同じ箱を組む絵柄で作った。参考写真はこのページに載せていない。噴水の像は #26 で作り直した（下の最初の節。画面は 30c2c9c から、B2 の像は main 5fc4b58 から、同じ視点・同じ撮り方で撮った）。ほかの画面写真と上から見た図は 27cdd10 から撮ったもので、噴水の像は B2 のもの。店内の目の高さは、2.02m（外の街と同じ）と1.6mを並べて比べ、ユーザーが1.6mを選んだ（外の街は2.02mのまま）。比べたときの2.02mの画面は e9dbc88 から撮ったもので、「不採用」として残してある。配置と明るさは今のままに決まった（窓際の席と半個室の奥が少し暗い点は B5 の仕上げで扱う → #36 で点光源を2つ足した。上の節）。</p>
 <p class="note">受付タブレット（#30）：入った直後にタブレットが画面の中央付近に大きく見えるよう、入った位置を変えた。目の高さ1.6mと配置・明るさは変えていない（タブレットの画面の表示だけ「おまちどう／ご来店受付」にした）。<strong>案D</strong>はタブレットの正面1.0m（(x, z) = (-0.75, 4.3)・向き0・見下ろし0.44）、<strong>案E</strong>は正面1.1m（(-0.75, 4.45)・向き0・見下ろし0.40）。このページで比べ、<strong>比較の結果、案Dを採用</strong>した。案Eの画像は比較の資料として残している。変更前は main 55c7f36（B2.5）から撮った。どれも同じ撮り方で UI を隠して canvas だけを撮った（375×812 の「UIあり」の2枚を除く）。タブレットを押すと、本物のおまちどうの客の受付画面（omachi-do 54dd5d1 の web/ を作り直さずに取り込んだもの）が、作り物のデータで開く。上の帯「デモ版（開発中）・架空のデータ」と「✕ 閉じる」だけが外側の枠。下の画面写真は、本物の画面に替えた版を review/walk.html で撮った（時刻と受付日は撮った日のもの）。</p>
 <p class="note">スタッフ画面と開発の過程（#33）：タブレットの枠の帯に「お客様の受付」「スタッフ画面」「開発の過程」のタブを足した。入った位置（案D）・店内の描画・タブレットの開き方は変えていない。スタッフ画面は、本物のおまちどうのスタッフ画面（omachi-do 54dd5d1 の web/staff/ を作り直さずに取り込んだもの）を、本物の「呼出・不在」の合成ラボ（8445）として作り物のデータで動かしている（「開発専用・合成データのみ」「開発用合成データ · 呼出・不在のみ」は本物の画面の表示）。客の画面とスタッフ画面は同じ作り物のデータを使うので、スタッフが呼び出した番号は客の画面の「呼出中」に出る。開発の過程は、omachi-do の公開の資料（ADR・設計メモ・PR・Issue）の見出し・日付・件数を元の文字のまま並べ、出典のリンクを付けた一覧。画面写真は review/walk.html で、客として34番を受付 → スタッフ画面で32番を呼出・31番を不在 → 客の画面に戻る → 開発の過程 → ログアウトの順に撮った（時刻と受付日は撮った日のもの）。</p>
 <div class="options" role="group" aria-label="撮影サイズ">
@@ -38,6 +88,56 @@
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
+  <h2>B5（#36）の追加：半個室の暗さ（3-B を採用、内側だけ暗くした版）</h2>
+  <div class="triple">
+    <figure><figcaption>通路から（今：1d81e9b）</figcaption><a href="pisola36-booth-now-aisle-1280x800.jpg"><img src="pisola36-booth-now-aisle-1280x800.jpg" alt="PC・通路・今の版"></a></figure>
+    <figure><figcaption>通路から（3-B 採用・内側だけ）</figcaption><a href="pisola36-booth-b-aisle-1280x800.jpg"><img src="pisola36-booth-b-aisle-1280x800.jpg" alt="PC・通路・3-B。左の半個室の外側の腰壁は今と同じ明るさ"></a></figure>
+    <figure><figcaption>通路から（3-A 不採用・外側も暗くしていた版）</figcaption><a href="pisola36-booth-a-aisle-1280x800.jpg"><img src="pisola36-booth-a-aisle-1280x800.jpg" alt="PC・通路・3-A。左の半個室の外壁が少し暗い"></a></figure>
+    <figure><figcaption>噴水の後ろの腰壁（今）</figcaption><a href="pisola36-booth-now-fountain-1280x800.jpg"><img src="pisola36-booth-now-fountain-1280x800.jpg" alt="PC・噴水と後ろの石の腰壁・今の版"></a></figure>
+    <figure><figcaption>噴水の後ろの腰壁（3-B 採用・内側だけ）</figcaption><a href="pisola36-booth-b-fountain-1280x800.jpg"><img src="pisola36-booth-b-fountain-1280x800.jpg" alt="PC・噴水と後ろの石の腰壁・3-B。腰壁と上のカーテンは今と同じ明るさ"></a></figure>
+    <figure><figcaption>（3-A は撮っていない）</figcaption></figure>
+    <figure><figcaption>通路から半個室を覗く（今）</figcaption><a href="pisola36-booth-now-front-1280x800.jpg"><img src="pisola36-booth-now-front-1280x800.jpg" alt="PC・通路から半個室・今の版"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（3-B 採用）</figcaption><a href="pisola36-booth-b-front-1280x800.jpg"><img src="pisola36-booth-b-front-1280x800.jpg" alt="PC・通路から半個室・3-B。中が暗く、テーブルが浮かぶ。柱と横のカーテンは今と同じ"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（3-A 不採用）</figcaption><a href="pisola36-booth-a-front-1280x800.jpg"><img src="pisola36-booth-a-front-1280x800.jpg" alt="PC・通路から半個室・3-A"></a></figure>
+    <figure><figcaption>半個室の中（今）</figcaption><a href="pisola36-booth-now-inside-1280x800.jpg"><img src="pisola36-booth-now-inside-1280x800.jpg" alt="PC・半個室の中・今の版"></a></figure>
+    <figure><figcaption>半個室の中（3-B 採用）</figcaption><a href="pisola36-booth-b-inside-1280x800.jpg"><img src="pisola36-booth-b-inside-1280x800.jpg" alt="PC・半個室の中・3-B"></a></figure>
+    <figure><figcaption>半個室の中（3-A 不採用）</figcaption><a href="pisola36-booth-a-inside-1280x800.jpg"><img src="pisola36-booth-a-inside-1280x800.jpg" alt="PC・半個室の中・3-A"></a></figure>
+    <figure><figcaption>窓際の席（今）</figcaption><a href="pisola36-booth-now-window-1280x800.jpg"><img src="pisola36-booth-now-window-1280x800.jpg" alt="PC・窓際の席・今の版"></a></figure>
+    <figure><figcaption>窓際の席（3-B 採用。席のまわりは今と画素まで同じ）</figcaption><a href="pisola36-booth-b-window-1280x800.jpg"><img src="pisola36-booth-b-window-1280x800.jpg" alt="PC・窓際の席・3-B。右奥の半個室の口の中だけ暗い"></a></figure>
+    <figure><figcaption>窓際の席（3-A 不採用）</figcaption><a href="pisola36-booth-a-window-1280x800.jpg"><img src="pisola36-booth-a-window-1280x800.jpg" alt="PC・窓際の席・3-A。右奥の半個室が暗い"></a></figure>
+  </div>
+  <h2>B5（#36）：採用した版（最新の実装から撮影）</h2>
+  <div class="triple">
+    <figure><figcaption>窓際の席（1-B 採用）</figcaption><a href="pisola36-final-window-1280x800.jpg"><img src="pisola36-final-window-1280x800.jpg" alt="PC・窓際の席・採用した版。席と天井が琥珀色に明るい"></a></figure>
+    <figure><figcaption>半個室の中（1-B 採用。灯りを仕切りから離した）</figcaption><a href="pisola36-final-booths-1280x800.jpg"><img src="pisola36-final-booths-1280x800.jpg" alt="PC・半個室の中・採用した版。仕切りの縁に明るい線が出ない"></a></figure>
+    <figure><figcaption>入った直後（1-B・2-A 採用。植木は今のまま）</figcaption><a href="pisola36-final-first-1280x800.jpg"><img src="pisola36-final-first-1280x800.jpg" alt="PC・入った直後・採用した版"></a></figure>
+  </div>
+  <h3><code>&lt;dialog&gt;</code> がない環境（模擬）でタブレットを使ったとき</h3>
+  <div class="single"><a href="pisola36-nodialog-1280x800.jpg"><img src="pisola36-nodialog-1280x800.jpg" alt="PC・フッターに、このブラウザーではタブレットの画面を開けないという案内" style="max-width:1000px"></a></div>
+  <h2>B5 の候補：候補1 窓際の席の明るさ（main b2721f9 から撮影）</h2>
+  <div class="triple">
+    <figure><figcaption>1-A 現状（不採用）</figcaption><a href="pisola36-a-window-1280x800.jpg"><img src="pisola36-a-window-1280x800.jpg" alt="PC・窓際の席・現状の明るさ"></a></figure>
+    <figure><figcaption>1-B 点光源を2つ足して6つ（採用。半個室の灯りは採用の版で移した）</figcaption><a href="pisola36-light-b-window-1280x800.jpg"><img src="pisola36-light-b-window-1280x800.jpg" alt="PC・窓際の席・点光源を足した案。席と天井が琥珀色に明るい"></a></figure>
+    <figure><figcaption>1-C 灯りの数は4つのまま（強さと位置を調整。不採用）</figcaption><a href="pisola36-light-c-window-1280x800.jpg"><img src="pisola36-light-c-window-1280x800.jpg" alt="PC・窓際の席・灯りの数を変えずに調整した案。全体が少し明るい"></a></figure>
+  </div>
+  <h2>B5 の候補：候補1 半個室の中の明るさ</h2>
+  <div class="triple">
+    <figure><figcaption>1-A 現状（不採用）</figcaption><a href="pisola36-a-booths-1280x800.jpg"><img src="pisola36-a-booths-1280x800.jpg" alt="PC・半個室の中・現状の明るさ"></a></figure>
+    <figure><figcaption>1-B 6灯（候補の版。半個室の中央の上に1つ。仕切りの縁に細い明るい線が出た）</figcaption><a href="pisola36-light-b-booths-1280x800.jpg"><img src="pisola36-light-b-booths-1280x800.jpg" alt="PC・半個室の中・点光源を足した案。ベンチと卓が暖かく明るい"></a></figure>
+    <figure><figcaption>1-C 4灯で調整（不採用）</figcaption><a href="pisola36-light-c-booths-1280x800.jpg"><img src="pisola36-light-c-booths-1280x800.jpg" alt="PC・半個室の中・灯りの数を変えずに調整した案"></a></figure>
+  </div>
+  <h2>B5 の候補：候補1 入った直後（明るさの案で変わらないことの確認）</h2>
+  <div class="triple">
+    <figure><figcaption>1-A 現状</figcaption><a href="pisola36-a-first-1280x800.jpg"><img src="pisola36-a-first-1280x800.jpg" alt="PC・入った直後・現状"></a></figure>
+    <figure><figcaption>1-B 6灯</figcaption><a href="pisola36-light-b-first-1280x800.jpg"><img src="pisola36-light-b-first-1280x800.jpg" alt="PC・入った直後・点光源を足した案"></a></figure>
+    <figure><figcaption>1-C 4灯で調整（噴水の灯りを移したので、像のまわりが少し変わる）</figcaption><a href="pisola36-light-c-first-1280x800.jpg"><img src="pisola36-light-c-first-1280x800.jpg" alt="PC・入った直後・灯りの数を変えずに調整した案"></a></figure>
+  </div>
+  <h2>B5 の候補：候補2 入った直後の植木と噴水（位置は案D のまま）</h2>
+  <div class="triple">
+    <figure><figcaption>2-A 現状（受付の奥、高さ1.9m。採用）</figcaption><a href="pisola36-a-first-1280x800.jpg"><img src="pisola36-a-first-1280x800.jpg" alt="PC・入った直後・ゴムの木は現状"></a></figure>
+    <figure><figcaption>2-B 同じ位置で低く細く（高さ1.4m・広がり0.4m。不採用）</figcaption><a href="pisola36-plant-b-first-1280x800.jpg"><img src="pisola36-plant-b-first-1280x800.jpg" alt="PC・入った直後・ゴムの木を低く細くした案。奥の客席とドリンクバーが多く見える"></a></figure>
+    <figure><figcaption>2-C 花台の右へ移す（比較用。写真の配置から外れる。不採用）</figcaption><a href="pisola36-plant-c-first-1280x800.jpg"><img src="pisola36-plant-c-first-1280x800.jpg" alt="PC・入った直後・ゴムの木を花台の右へ移した案"></a></figure>
+  </div>
   <h2>スタッフ画面と開発の過程（#33）：1280×800</h2>
   <div class="triple">
     <figure><figcaption>お客様の受付（帯にタブ。本物の客の画面）</figcaption><a href="pisola33-customer-1280x800.jpg"><img src="pisola33-customer-1280x800.jpg" alt="PC・帯にお客様の受付・スタッフ画面・開発の過程のタブ、下に本物の客の受付画面"></a></figure>
@@ -106,6 +206,61 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
+  <h2>B5（#36）の追加：半個室の暗さ（3-B を採用、内側だけ暗くした版）</h2>
+  <div class="triple">
+    <figure><figcaption>通路から（今：1d81e9b）</figcaption><a href="pisola36-booth-now-aisle-375x812.jpg"><img src="pisola36-booth-now-aisle-375x812.jpg" alt="スマホ幅・通路・今の版"></a></figure>
+    <figure><figcaption>通路から（3-B 採用・内側だけ）</figcaption><a href="pisola36-booth-b-aisle-375x812.jpg"><img src="pisola36-booth-b-aisle-375x812.jpg" alt="スマホ幅・通路・3-B"></a></figure>
+    <figure><figcaption>通路から（3-A 不採用・外側も暗くしていた版）</figcaption><a href="pisola36-booth-a-aisle-375x812.jpg"><img src="pisola36-booth-a-aisle-375x812.jpg" alt="スマホ幅・通路・3-A"></a></figure>
+    <figure><figcaption>噴水の後ろの腰壁（今）</figcaption><a href="pisola36-booth-now-fountain-375x812.jpg"><img src="pisola36-booth-now-fountain-375x812.jpg" alt="スマホ幅・噴水と後ろの石の腰壁・今の版"></a></figure>
+    <figure><figcaption>噴水の後ろの腰壁（3-B 採用・内側だけ）</figcaption><a href="pisola36-booth-b-fountain-375x812.jpg"><img src="pisola36-booth-b-fountain-375x812.jpg" alt="スマホ幅・噴水と後ろの石の腰壁・3-B。今と同じ明るさ"></a></figure>
+    <figure><figcaption>（3-A は撮っていない）</figcaption></figure>
+    <figure><figcaption>通路から半個室を覗く（今）</figcaption><a href="pisola36-booth-now-front-375x812.jpg"><img src="pisola36-booth-now-front-375x812.jpg" alt="スマホ幅・通路から半個室・今の版"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（3-B 採用）</figcaption><a href="pisola36-booth-b-front-375x812.jpg"><img src="pisola36-booth-b-front-375x812.jpg" alt="スマホ幅・通路から半個室・3-B"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（3-A 不採用）</figcaption><a href="pisola36-booth-a-front-375x812.jpg"><img src="pisola36-booth-a-front-375x812.jpg" alt="スマホ幅・通路から半個室・3-A"></a></figure>
+    <figure><figcaption>半個室の中（今）</figcaption><a href="pisola36-booth-now-inside-375x812.jpg"><img src="pisola36-booth-now-inside-375x812.jpg" alt="スマホ幅・半個室の中・今の版"></a></figure>
+    <figure><figcaption>半個室の中（3-B 採用）</figcaption><a href="pisola36-booth-b-inside-375x812.jpg"><img src="pisola36-booth-b-inside-375x812.jpg" alt="スマホ幅・半個室の中・3-B"></a></figure>
+    <figure><figcaption>半個室の中（3-A 不採用）</figcaption><a href="pisola36-booth-a-inside-375x812.jpg"><img src="pisola36-booth-a-inside-375x812.jpg" alt="スマホ幅・半個室の中・3-A"></a></figure>
+    <figure><figcaption>窓際の席（今）</figcaption><a href="pisola36-booth-now-window-375x812.jpg"><img src="pisola36-booth-now-window-375x812.jpg" alt="スマホ幅・窓際の席・今の版"></a></figure>
+    <figure><figcaption>窓際の席（3-B 採用。今と画素まで同じ）</figcaption><a href="pisola36-booth-b-window-375x812.jpg"><img src="pisola36-booth-b-window-375x812.jpg" alt="スマホ幅・窓際の席・3-B。今と同じ"></a></figure>
+    <figure><figcaption>窓際の席（3-A 不採用）</figcaption><a href="pisola36-booth-a-window-375x812.jpg"><img src="pisola36-booth-a-window-375x812.jpg" alt="スマホ幅・窓際の席・3-A"></a></figure>
+  </div>
+  <h2>B5（#36）：採用した版（最新の実装から撮影）</h2>
+  <div class="grid">
+    <figure><figcaption>窓際の席（1-B 採用）</figcaption><a href="pisola36-final-window-375x812.jpg"><img src="pisola36-final-window-375x812.jpg" alt="スマホ幅・窓際の席・採用した版"></a></figure>
+    <figure><figcaption>半個室の中（1-B 採用）</figcaption><a href="pisola36-final-booths-375x812.jpg"><img src="pisola36-final-booths-375x812.jpg" alt="スマホ幅・半個室の中・採用した版"></a></figure>
+    <figure><figcaption>入った直後（1-B・2-A 採用）</figcaption><a href="pisola36-final-first-375x812.jpg"><img src="pisola36-final-first-375x812.jpg" alt="スマホ幅・入った直後・採用した版。噴水の像は左の端"></a></figure>
+    <figure><figcaption><code>&lt;dialog&gt;</code> がない環境（模擬）で「タブレットを使う」を押したとき（UIあり）</figcaption><a href="pisola36-nodialog-375x812.jpg"><img src="pisola36-nodialog-375x812.jpg" alt="スマホ幅・フッターに、このブラウザーではタブレットの画面を開けないという案内。方向ボタンに重ならない"></a></figure>
+  </div>
+  <h3>横向きのスマホ 852×393：<code>&lt;dialog&gt;</code> がない環境（模擬）</h3>
+  <p class="note">レビュー（R4）のあと、高さ430px以下の横画面では案内をボタンの右に並べ、フッターが上の「視点を移す」に伸びないようにした。852×393 と 667×275 は、その版から撮り直した。</p>
+  <div class="single"><a href="pisola36-nodialog-852x393.jpg"><img src="pisola36-nodialog-852x393.jpg" alt="横向きのスマホ・フッターのボタンの右に、タブレットの画面を開けないという案内" style="max-width:852px"></a></div>
+  <h3>低い横画面 667×275：<code>&lt;dialog&gt;</code> がない環境（模擬）</h3>
+  <div class="single"><a href="pisola36-nodialog-667x275.jpg"><img src="pisola36-nodialog-667x275.jpg" alt="低い横画面・フッターのボタンの右に案内。「出る」は「視点を移す」に重ならない" style="max-width:667px"></a></div>
+  <h2>B5 の候補：候補1 窓際の席の明るさ（main b2721f9 から撮影）</h2>
+  <div class="triple">
+    <figure><figcaption>1-A 現状（不採用）</figcaption><a href="pisola36-a-window-375x812.jpg"><img src="pisola36-a-window-375x812.jpg" alt="スマホ幅・窓際の席・現状の明るさ"></a></figure>
+    <figure><figcaption>1-B 点光源を2つ足して6つ（採用）</figcaption><a href="pisola36-light-b-window-375x812.jpg"><img src="pisola36-light-b-window-375x812.jpg" alt="スマホ幅・窓際の席・点光源を足した案"></a></figure>
+    <figure><figcaption>1-C 4灯で調整（不採用）</figcaption><a href="pisola36-light-c-window-375x812.jpg"><img src="pisola36-light-c-window-375x812.jpg" alt="スマホ幅・窓際の席・灯りの数を変えずに調整した案"></a></figure>
+  </div>
+  <h2>B5 の候補：候補1 半個室の中の明るさ</h2>
+  <div class="triple">
+    <figure><figcaption>1-A 現状（不採用）</figcaption><a href="pisola36-a-booths-375x812.jpg"><img src="pisola36-a-booths-375x812.jpg" alt="スマホ幅・半個室の中・現状の明るさ"></a></figure>
+    <figure><figcaption>1-B 6灯（候補の版。採用の版では灯りを仕切りから離した）</figcaption><a href="pisola36-light-b-booths-375x812.jpg"><img src="pisola36-light-b-booths-375x812.jpg" alt="スマホ幅・半個室の中・点光源を足した案"></a></figure>
+    <figure><figcaption>1-C 4灯で調整（不採用）</figcaption><a href="pisola36-light-c-booths-375x812.jpg"><img src="pisola36-light-c-booths-375x812.jpg" alt="スマホ幅・半個室の中・灯りの数を変えずに調整した案"></a></figure>
+  </div>
+  <h2>B5 の候補：候補1 入った直後（明るさの案で変わらないことの確認）</h2>
+  <div class="triple">
+    <figure><figcaption>1-A 現状</figcaption><a href="pisola36-a-first-375x812.jpg"><img src="pisola36-a-first-375x812.jpg" alt="スマホ幅・入った直後・現状"></a></figure>
+    <figure><figcaption>1-B 6灯</figcaption><a href="pisola36-light-b-first-375x812.jpg"><img src="pisola36-light-b-first-375x812.jpg" alt="スマホ幅・入った直後・点光源を足した案"></a></figure>
+    <figure><figcaption>1-C 4灯で調整</figcaption><a href="pisola36-light-c-first-375x812.jpg"><img src="pisola36-light-c-first-375x812.jpg" alt="スマホ幅・入った直後・灯りの数を変えずに調整した案"></a></figure>
+  </div>
+  <h2>B5 の候補：候補2 入った直後の植木と噴水（位置は案D のまま）</h2>
+  <p class="note">噴水の像は画面の左の端（横の画角の外側ぎりぎり）にあり、どの案でも端に一部が出るだけ。2-B は葉が低い所に集まるだけで、縦長での見え方はほとんど変わらない（上の端の灯りが少し見える程度）。2-C は受付の奥が開けて奥の客席とドリンクバーが見えるが、写真の配置から外れる。</p>
+  <div class="triple">
+    <figure><figcaption>2-A 現状（採用）</figcaption><a href="pisola36-a-first-375x812.jpg"><img src="pisola36-a-first-375x812.jpg" alt="スマホ幅・入った直後・ゴムの木は現状。像は左の端"></a></figure>
+    <figure><figcaption>2-B 同じ位置で低く細く（不採用）</figcaption><a href="pisola36-plant-b-first-375x812.jpg"><img src="pisola36-plant-b-first-375x812.jpg" alt="スマホ幅・入った直後・ゴムの木を低く細くした案。葉が低い所に集まり、見え方は現状とほとんど同じ"></a></figure>
+    <figure><figcaption>2-C 花台の右へ移す（比較用。不採用）</figcaption><a href="pisola36-plant-c-first-375x812.jpg"><img src="pisola36-plant-c-first-375x812.jpg" alt="スマホ幅・入った直後・ゴムの木を花台の右へ移した案"></a></figure>
+  </div>
   <h2>スタッフ画面と開発の過程（#33）：375×812</h2>
   <div class="grid">
     <figure><figcaption>お客様の受付（帯は2段。タブは下の段）</figcaption><a href="pisola33-customer-375x812.jpg"><img src="pisola33-customer-375x812.jpg" alt="スマホ幅・帯の上の段にデモ版の表示と閉じる、下の段にタブ。下に本物の客の受付画面"></a></figure>
@@ -175,7 +330,7 @@
   <tr><td>1 入口と受付</td><td>○</td><td>入口の段（石タイルと濃い石の縁）、黒い縦格子に木の笠木の手すり、台に立てたタブレット（画面は無地）、案内の立て札（無地）、ゴムの木の鉢、濃い灰色の石を積んだ花台と木の天板。段の高さは付けず、床は平ら（店内の目の高さは床から一定のため）</td></tr>
   <tr><td>2 床</td><td>○</td><td>通路はベージュ系4色の大判の石タイルの乱張り。半個室の右の客席まわりは赤茶の板張り</td></tr>
   <tr><td>3 天井と梁</td><td>○</td><td>白い天井、赤茶の太い梁、発光の小さなダウンライト</td></tr>
-  <tr><td>4 照明</td><td>○</td><td>琥珀色のガラスのペンダント（発光）と、影を落とさない琥珀色の点光源4つ。半個室の中は白い楕円の灯り（円柱で近似）。明るさの値は <code>pisola-room.js</code> の先頭にまとめてある</td></tr>
+  <tr><td>4 照明</td><td>○</td><td>琥珀色のガラスのペンダント（発光）と、影を落とさない琥珀色の点光源6つ（#36 で窓際の席と半個室に2つ足した）。半個室の中は白い楕円の灯り（円柱で近似）。明るさの値は <code>pisola-room.js</code> の先頭にまとめてある</td></tr>
   <tr><td>5 半個室</td><td>○</td><td>木の柱と梁、上にパーゴラの格子、生成りのカーテンをタッセルで留める、白っぽい石張りの腰壁と横格子。中に白い革張りのベンチと木のテーブル（4室）。中には入れない</td></tr>
   <tr><td>6 噴水</td><td>○</td><td>石で縁取った池、両脇の鉢植え、注ぎ口の水、足元の紫の光。石像は #26 で、2匹のカエルの重ね像として一辺5cmのボクセルで作り直した（B2 は箱十数個の近似）。同じ石の色の左右対称の彫り物で、注ぎ口は上のカエルの口の真ん中、水は台の手前の桶に落ちる。水は動かない（この試作は動いているときだけ描くため）</td></tr>
   <tr><td>7 通路右側の客席</td><td>○</td><td>窓に直角に向かい合うベージュのベンチと木のテーブル4組、石の根元の木の柱2本、夜の街の窓</td></tr>
@@ -231,7 +386,19 @@
   <tr><td>375×812（模擬タッチ）</td><td>#33・旋回</td><td>16.7／16.7ms</td><td>17.0／17.2ms</td><td>約59.9</td><td>4</td><td>35,608</td></tr>
   <tr><td>375×812（模擬タッチ）</td><td>#33・スタッフ画面を開いている間</td><td>16.7／16.7ms</td><td>16.8／17.1ms</td><td>約59.9</td><td>—</td><td>—</td></tr>
 </table></div>
-<p class="note">iPhone の Safari と LINE での FPS は、まだ確かめていない（ユーザーが確かめる）。</p>
+<p class="note">iPhone（ユーザー、8bdcaeb）：Safari と LINE の内蔵ブラウザーで確かめ、問題なし。FPS は Safari で 73／42（Issue #36 の本文の記録）。</p>
+<h3>B5（#36）：点光源を6つにした版</h3>
+<p class="note">窓ありの Windows 版 Chrome 159（Intel Iris Xe・D3D11）。同じ測り方（入った位置で Q を押し続けて旋回し、91フレームのうち最初の11フレームを除いた80の間隔）。review/walk.html で、main b2721f9 と #36 をそれぞれ2回ずつ測った（表は1回目／2回目）。灯りが6つになっても、描画の回数と三角形は変わらない。「初めて入ったときの1フレーム」は、毎回新しいブラウザーのプロファイル（作った描き方が何も残っていない状態）で、「入る」を押してから1秒のあいだでいちばん長かったフレーム間隔を3回ずつ測った値。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>版</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>描画の回数</th><th>三角形</th><th>初めて入ったときの1フレーム</th></tr>
+  <tr><td>1280×800</td><td>B4（#33 の記録）</td><td>16.7／16.7ms</td><td>16.9／17.1ms</td><td>4</td><td>35,608</td><td>—</td></tr>
+  <tr><td>1280×800</td><td>main b2721f9</td><td>16.7／16.7ms</td><td>16.8／16.8ms</td><td>4</td><td>35,608</td><td>133・133・133ms</td></tr>
+  <tr><td>1280×800</td><td>#36（6灯）</td><td>16.7／16.7ms</td><td>16.8／16.8ms</td><td>4</td><td>35,608</td><td>167・200・150ms</td></tr>
+  <tr><td>375×812（模擬）</td><td>B4（#33 の記録）</td><td>16.7／16.7ms</td><td>17.0／17.2ms</td><td>4</td><td>35,608</td><td>—</td></tr>
+  <tr><td>375×812（模擬）</td><td>main b2721f9</td><td>16.7／16.7ms</td><td>16.8／16.8ms</td><td>4</td><td>35,608</td><td>133・133・133ms</td></tr>
+  <tr><td>375×812（模擬）</td><td>#36（6灯）</td><td>16.7／16.7ms</td><td>16.8／16.8ms</td><td>4</td><td>35,608</td><td>150・167・167ms</td></tr>
+</table></div>
+<p class="note">旋回の速さは B4 とも main とも変わらない。初めて入るときだけ、灯りが2つ増えたぶん描き方の作り直しが約20〜70ms長い（2回目からは短い）。iPhone での初めて入るときの引っかかりは、README の確認項目 D15 でユーザーが確かめる。</p>
 
 <script>
   document.querySelector('.options').addEventListener('change', event => {
