@@ -25,8 +25,9 @@ const light={
  // The curtained booths are a closed-in place, darker than the room (#36): everything in them
  // takes boothShade of the light, and the tables under the white pendants boothTable, so the
  // tables stand out. Without shadows the room's lights cannot be kept out of the booths, so this
- // is done on the booths' own blocks. (Provisional values: 3-A; the user chooses 3-A or 3-B.)
- boothShade:.75,boothTable:1.2
+ // is done on the booths' own blocks inside; their outer faces are left as they were. Chosen by
+ // the user from two candidates on the review page (3-B; 3-A was .75 and 1.2).
+ boothShade:.55,boothTable:1.35
 };
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -252,8 +253,15 @@ solid(planter.x,planter.z,planter.w,planter.d);
 // --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
 // curtains tied open on the sides, white leather benches, timber tables and white pendants.
 const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
+// Only the inside is shaded (light.boothShade): the floor's top, the inner face of the curtains
+// above the wainscot, the benches, the tables and the partitions. The posts, the pergola, the stone
+// wainscot (behind the fountain and along the corridor), the floor's edges, the curtains' outer
+// face and the curtains tied open at the sides keep the room's light, so the booths look the same
+// from outside. The floor and those curtains are therefore each two blocks: outside and inside.
+put(booth.mx,0,booth.mz,booth.x1-booth.x0,.11,booth.z1-booth.z0,'#7a4326');
 shade='booth';
-put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
+put(booth.mx,.11,booth.mz,booth.x1-booth.x0,.01,booth.z1-booth.z0,'#7a4326');
+shade='';
 const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
 for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
 for(const z of postsZ)put(booth.mx,2.62,z,booth.x1-booth.x0,.1,.12,wood);
@@ -268,7 +276,11 @@ for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
   x+=len;
  }
  for(let i=0;i<5;i++)put(booth.mx,1.08+i*.16,z,booth.x1-booth.x0,.07,.05,'#9a5230');
- for(let x=booth.x0+.1;x<booth.x1;x+=.2)put(x,1.06,z-s*(.13+(Math.round(x*5)%2)*.03),.2,1.5,.03,'#d5c7a8');
+ for(let x=booth.x0+.1;x<booth.x1;x+=.2){
+  const cz=z-s*(.13+(Math.round(x*5)%2)*.03);
+  put(x,1.06,cz+s*.0075,.2,1.5,.015,'#d5c7a8');
+  shade='booth';put(x,1.06,cz-s*.0075,.2,1.5,.015,'#d5c7a8');shade='';
+ }
 }
 for(const x of [booth.x0,booth.x1]){
  const s=x<booth.mx?-1:1;
@@ -280,12 +292,15 @@ for(const x of [booth.x0,booth.x1]){
   put(x-s*.02,.15,cz,.13,1.03,.22,'#d9ccb0');put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
  }
 }
+shade='booth';
 for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2,booth.x1]])for(const [z0,z1] of [[booth.z0,booth.mz],[booth.mz,booth.z1]]){
  const zc=(z0+z1)/2,len=1.7,bx=cx+(openX<cx?.08:-.08);
  for(const s of [-1,1]){
   const edge=s<0?z0:z1;
   put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
-  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  // The back's top 3cm shows over the wainscot from outside, so it keeps the room's light.
+  put(bx,.45,edge-s*.12,len,.55,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  shade='';put(bx,1,edge-s*.12,len,.03,.12,'#f2ece0');shade='booth';
  }
  shade='table';put(bx,.7,zc,1.25,.06,.6,table);shade='booth';put(bx,.12,zc,.08,.58,.08,iron);
  oval(bx,zc);
