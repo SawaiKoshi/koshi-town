@@ -29,7 +29,27 @@
 </style>
 <header><h1>PISOLAの店内の再現（#24・#26・#30・#33・#36）</h1><a href="walk.html">街を開く →</a></header>
 <p class="note"><strong>B5（#36）：ユーザーが選んだ案</strong>　明るさは<strong>1-B（点光源を2つ足して6つ）を採用</strong>、植木は<strong>2-A（今のまま）を採用</strong>。1-A・1-C・2-B・2-C は不採用で、比べた資料として残している。採用した 1-B は、候補の画像で半個室の仕切りの縁に出た細い明るい線と、パーゴラの格子の上の明るさを抑えるため、半個室の灯りを (-2.6, 2.5, -1.5) から (-3.6, 2.3, -1.5)（仕切りから約1m、梁より下）へ移した。<strong>「採用（最新の実装）」の画像は、この PR の実装から撮った</strong>。縦長で植木を動かしても噴水の像が見えないのは、像が画面の左の端（横の画角の外側ぎりぎり）にあるため。<code>&lt;dialog&gt;</code> がない環境（iOS 15.4 より前）では、タブレットを使おうとすると開けないことを案内するようにした（下の画像）。</p>
-<p class="note"><strong>B5（#36）の追加：iPhone での確認のあと</strong>　ユーザーが iPhone で 1d81e9b を確かめ、横向きで見回すと画面が伸び縮みして酔うことと、半個室を店内より少し暗くしたいことの2点が出た。<strong>半個室は 3-B に決まった</strong>（ただし暗くするのは半個室の内側だけ。下の表と画像は、その版から撮った）。そのあと fc1367f を iPhone で見て、<strong>横向きの画角の上限は 75° に決まった</strong>（85° と酔いにくさはほぼ同じで、見え方が好み）。半個室は、0.55倍でも iPhone ではまだ明るいので、<strong>0.40倍と0.25倍を iPhone で比べて決める（選択待ち）</strong>。</p>
+<p class="note"><strong>B5（#36）の追加：iPhone での確認のあと</strong>　ユーザーが iPhone で 1d81e9b を確かめ、横向きで見回すと画面が伸び縮みして酔うことと、半個室を店内より少し暗くしたいことの2点が出た。<strong>半個室は 3-B に決まった</strong>（ただし暗くするのは半個室の内側だけ。下の表と画像は、その版から撮った）。そのあと fc1367f を iPhone で見て、<strong>横向きの画角の上限は 75° に決まった</strong>（85° と酔いにくさはほぼ同じで、見え方が好み）。半個室は、0.55倍でも iPhone ではまだ明るいので、0.40倍と0.25倍を作った。6da23d7 を iPhone で見ると0.25倍でもまだ明るかったので、<strong>暗くする場所を広げ、0.15倍を仮の既定にして、iPhone で数字を変えながら決める（選択待ち）</strong>。</p>
+<p class="note"><strong>半個室をさらに暗く：0.15倍・0.10倍（選択待ち）</strong>　スマホの縦画面では、暗くしていない上の格子・梁・天井、入口の柱と束ねたカーテン、ベンチの背の上の縁が大きく映り、全体が明るく見えた。そこで、それらの<strong>半個室の中を向いた面</strong>も暗くし、<strong>席に近い所ほど暗く</strong>した。暗さは <code>review/walk.html?debug=1&amp;booth=15</code> のように、5〜55の数字で変えられる（15なら0.15倍。<code>debug=1</code> がないときは0.15倍）。数字 b から、ほかの明るさは次のように決まる（<code>pisola-room.js</code> の <code>light</code>）。席・床・仕切り・内側のカーテンは <strong>b</strong>。入口の柱と束ねたカーテンの内向きの面、仕切りの中央の柱は <strong>b＋(1−b)×0.2</strong>。上の格子・梁と、その上の天井は <strong>b＋(1−b)×0.35</strong>。テーブルの天板は <strong>5.5×b（上限1.35）</strong>。吊りランプの白い発光と点光源は、どの数字でも変えない。</p>
+<div class="wide"><table>
+  <tr><th>数字 b</th><th>席・床・仕切り</th><th>柱とカーテンの内向きの面</th><th>上の格子・梁・天井</th><th>テーブル</th></tr>
+  <tr><td>55</td><td>0.55</td><td>0.64</td><td>0.71</td><td>1.35</td></tr>
+  <tr><td>25</td><td>0.25</td><td>0.40</td><td>0.51</td><td>1.35</td></tr>
+  <tr><td>15（既定）</td><td>0.15</td><td>0.32</td><td>0.45</td><td>0.83</td></tr>
+  <tr><td>10</td><td>0.10</td><td>0.28</td><td>0.42</td><td>0.55</td></tr>
+  <tr><td>5</td><td>0.05</td><td>0.24</td><td>0.38</td><td>0.28</td></tr>
+</table></div>
+<div class="wide"><table>
+  <tr><th>平均の明るさ（輝度 0〜255。PNG で撮って測った）</th><th>0.25倍（6da23d7）</th><th>0.15倍（既定）</th><th>0.10倍</th></tr>
+  <tr><td>通路から 1280×800／375×812（全体）</td><td>80.7／85.7</td><td>78.7／82.9</td><td>78.3／82.4</td></tr>
+  <tr><td>通路から半個室を覗く 1280×800：全体／テーブル／ベンチ／奥の仕切り／外の通路の床</td><td>79.9／78.6／80.5／18.1／128.8</td><td>73.0／67.7／62.3／13.3／128.8</td><td>69.8／55.2／50.3／10.4／128.8</td></tr>
+  <tr><td>通路から半個室を覗く 375×812：全体／テーブル／ベンチ／奥の仕切り</td><td>63.0／76.5／84.9／30.0</td><td>51.8／65.5／65.9／24.6</td><td>48.0／53.3／53.2／22.0</td></tr>
+  <tr><td>半個室の中 1280×800：全体／テーブル／ベンチ／奥の仕切り</td><td>79.3／83.5／83.0／22.7</td><td>70.2／71.8／61.0／15.8</td><td>67.0／58.4／50.6／11.8</td></tr>
+  <tr><td>半個室の中 375×812：全体／テーブル／ベンチ／奥の仕切り</td><td>58.2／80.0／87.4／23.0</td><td>43.3／69.0／68.0／16.5</td><td>37.2／56.1／55.2／12.5</td></tr>
+  <tr><td>半個室の中 375×812：画面の上の4分の1（格子・梁・天井）</td><td>72.6</td><td>52.4</td><td>—</td></tr>
+</table></div>
+<p class="note">席とテーブルの形：0.15倍でも0.10倍でも分かる。テーブルとベンチは、奥の仕切りの4〜5倍の明るさがあり、輪郭がはっきり残る。テーブルは、ベンチと同じか少し明るいくらい（PC の半個室の中で 71.8 と 61.0）に収まり、浮いて見えない。0.10倍でも、ベンチの側面と卓の下の床の境は見分けられるが、どちらも暗い茶色で、差は小さくなる。ベンチの背の上の縁は、暗くしたので明るい線に見えなくなった。</p>
+<p class="note"><strong>外からの見え方</strong>　1d81e9b（暗くする前）と比べて、半個室の中が見える所のほかに変わった画素を、下の「外からの見え方」の画像に赤で示した。<strong>変わったのは次の3つで、どれも暗くするよう指示された面が外からも見えるため</strong>。面を分けられない（分けても外から同じ面が見える）。(1) 上の格子と梁（腰壁より高いので、通路・窓際の席・噴水の後ろから見える）。(2) 入口の柱と束ねたカーテンの、半個室の中を向いた面（通路から斜めに見ると、口の奥に見える）。(3) ベンチの背の上の縁（腰壁の上に3cm出ているので、噴水の後ろと通路から細い線に見える）。変わった画素は、通路から 4.4%・7.9%、窓際の席から 4.3%・0.4%、噴水の後ろから 0.5%・2.8%（1280×800・375×812）。<strong>変えていない</strong>のは、噴水側と通路側の石の腰壁、柱とカーテンの外向きの面（腰壁の角の柱は丸ごと、入口の柱は外向きの面）、窓際の席、通路の床と天井（窓際の席のまわりは、1d81e9b と画素まで同じ）。まとめて描く箱の組は5 → 7（中を向いた面と上の格子を別にまとめるため）。入った位置で旋回したときの描画は4〜5回（見えない組は描かない）、フレーム間隔の中央値は16.7ms、95パーセンタイルは16.8〜16.9ms で、PC では変わらない。</p>
 <p class="note"><strong>半個室をもっと暗く：0.40倍・0.25倍</strong>　暗くするのは fc1367f と同じ内側だけで、外側の石の腰壁・柱・カーテンの外向きの面・窓際の席は変えていない（0.55倍の版と比べて、変わった画素は、もともと半個室の中が見えていた所だけ。縦長の通路と噴水の視点で、ほかに最大2階調の差が273・312画素あるだけ。窓際の席のまわりは画素まで同じ）。吊りランプ（白い発光）と点光源はそのまま。テーブルは、周りを暗くするほど浮いて見えるので、白いベンチと同じくらいの明るさまでに抑えた：<strong>0.40倍はテーブル1.2倍、0.25倍はテーブル1.1倍</strong>（0.55倍では1.35倍）。1.35倍のままだと、0.25倍の半個室の中でテーブル 91.3 がベンチ 83.0 より明るく、奥の仕切り 22.7 の4倍になり浮いて見えた。<code>review/walk.html?debug=1&amp;booth=40</code> と <code>?debug=1&amp;booth=25</code> で切り替えられる（<code>booth=55</code> は fc1367f の 3-B）。<code>debug=1</code> がないときは 0.40倍。</p>
 <div class="wide"><table>
   <tr><th>平均の明るさ（輝度 0〜255。PNG で撮って測った）</th><th>0.55倍（fc1367f）</th><th>0.40倍・テーブル1.2倍</th><th>0.25倍・テーブル1.1倍</th></tr>
@@ -99,7 +119,25 @@
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
-  <h2>B5（#36）の追加：半個室をもっと暗く 0.40倍・0.25倍（選択待ち）</h2>
+  <h2>B5（#36）の追加：半個室をさらに暗く 0.15倍・0.10倍（選択待ち）</h2>
+  <div class="triple">
+    <figure><figcaption>通路から（0.25倍：6da23d7）</figcaption><a href="pisola36-booth-25-aisle-1280x800.jpg"><img src="pisola36-booth-25-aisle-1280x800.jpg" alt="PC・通路・0.25倍"></a></figure>
+    <figure><figcaption>通路から（0.15倍、既定）</figcaption><a href="pisola36-booth-15-aisle-1280x800.jpg"><img src="pisola36-booth-15-aisle-1280x800.jpg" alt="PC・通路・0.15倍。上の格子と口の奥の柱が暗くなる"></a></figure>
+    <figure><figcaption>通路から（0.10倍）</figcaption><a href="pisola36-booth-10-aisle-1280x800.jpg"><img src="pisola36-booth-10-aisle-1280x800.jpg" alt="PC・通路・0.10倍"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（0.25倍）</figcaption><a href="pisola36-booth-25-front-1280x800.jpg"><img src="pisola36-booth-25-front-1280x800.jpg" alt="PC・通路から半個室・0.25倍"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（0.15倍）</figcaption><a href="pisola36-booth-15-front-1280x800.jpg"><img src="pisola36-booth-15-front-1280x800.jpg" alt="PC・通路から半個室・0.15倍。ベンチとテーブルの形は分かる"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（0.10倍）</figcaption><a href="pisola36-booth-10-front-1280x800.jpg"><img src="pisola36-booth-10-front-1280x800.jpg" alt="PC・通路から半個室・0.10倍。ベンチとテーブルの形は分かる"></a></figure>
+    <figure><figcaption>半個室の中（0.25倍）</figcaption><a href="pisola36-booth-25-inside-1280x800.jpg"><img src="pisola36-booth-25-inside-1280x800.jpg" alt="PC・半個室の中・0.25倍"></a></figure>
+    <figure><figcaption>半個室の中（0.15倍）</figcaption><a href="pisola36-booth-15-inside-1280x800.jpg"><img src="pisola36-booth-15-inside-1280x800.jpg" alt="PC・半個室の中・0.15倍"></a></figure>
+    <figure><figcaption>半個室の中（0.10倍）</figcaption><a href="pisola36-booth-10-inside-1280x800.jpg"><img src="pisola36-booth-10-inside-1280x800.jpg" alt="PC・半個室の中・0.10倍"></a></figure>
+  </div>
+  <h2>B5（#36）の追加：0.15倍の外からの見え方（左：暗くする前の 1d81e9b、右：0.15倍。赤は半個室の中のほかに変わった画素）</h2>
+  <div class="grid">
+    <figure><figcaption>通路から：上の格子と、口の奥に見える柱・カーテンの内向きの面</figcaption><a href="pisola36-booth-15-outer-aisle-1280x800.jpg"><img src="pisola36-booth-15-outer-aisle-1280x800.jpg" alt="PC・通路から。赤は上の格子と口の奥の柱とカーテン"></a></figure>
+    <figure><figcaption>窓際の席から：上の格子と、口の奥の面（窓際の席は同じ）</figcaption><a href="pisola36-booth-15-outer-window-1280x800.jpg"><img src="pisola36-booth-15-outer-window-1280x800.jpg" alt="PC・窓際の席から。赤は右の半個室の上の格子と口の奥"></a></figure>
+    <figure><figcaption>噴水の後ろから：ベンチの背の上の縁（腰壁の上の細い線）</figcaption><a href="pisola36-booth-15-outer-fountain-1280x800.jpg"><img src="pisola36-booth-15-outer-fountain-1280x800.jpg" alt="PC・噴水の後ろ。赤は腰壁の上の細い線だけ"></a></figure>
+  </div>
+  <h2>B5（#36）の追加：半個室をもっと暗く 0.40倍・0.25倍（不採用。比べた資料）</h2>
   <div class="triple">
     <figure><figcaption>通路から（0.55倍：fc1367f の 3-B）</figcaption><a href="pisola36-booth-b-aisle-1280x800.jpg"><img src="pisola36-booth-b-aisle-1280x800.jpg" alt="PC・通路・0.55倍"></a></figure>
     <figure><figcaption>通路から（0.40倍・テーブル1.2倍、既定）</figcaption><a href="pisola36-booth-40-aisle-1280x800.jpg"><img src="pisola36-booth-40-aisle-1280x800.jpg" alt="PC・通路・0.40倍。半個室の外側は同じ"></a></figure>
@@ -229,7 +267,25 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
-  <h2>B5（#36）の追加：半個室をもっと暗く 0.40倍・0.25倍（選択待ち）</h2>
+  <h2>B5（#36）の追加：半個室をさらに暗く 0.15倍・0.10倍（選択待ち）</h2>
+  <div class="triple">
+    <figure><figcaption>通路から（0.25倍：6da23d7）</figcaption><a href="pisola36-booth-25-aisle-375x812.jpg"><img src="pisola36-booth-25-aisle-375x812.jpg" alt="スマホ幅・通路・0.25倍"></a></figure>
+    <figure><figcaption>通路から（0.15倍、既定）</figcaption><a href="pisola36-booth-15-aisle-375x812.jpg"><img src="pisola36-booth-15-aisle-375x812.jpg" alt="スマホ幅・通路・0.15倍"></a></figure>
+    <figure><figcaption>通路から（0.10倍）</figcaption><a href="pisola36-booth-10-aisle-375x812.jpg"><img src="pisola36-booth-10-aisle-375x812.jpg" alt="スマホ幅・通路・0.10倍"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（0.25倍）</figcaption><a href="pisola36-booth-25-front-375x812.jpg"><img src="pisola36-booth-25-front-375x812.jpg" alt="スマホ幅・通路から半個室・0.25倍"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（0.15倍）</figcaption><a href="pisola36-booth-15-front-375x812.jpg"><img src="pisola36-booth-15-front-375x812.jpg" alt="スマホ幅・通路から半個室・0.15倍。ベンチとテーブルの形は分かる"></a></figure>
+    <figure><figcaption>通路から半個室を覗く（0.10倍）</figcaption><a href="pisola36-booth-10-front-375x812.jpg"><img src="pisola36-booth-10-front-375x812.jpg" alt="スマホ幅・通路から半個室・0.10倍。ベンチとテーブルの形は分かる"></a></figure>
+    <figure><figcaption>半個室の中（0.25倍）</figcaption><a href="pisola36-booth-25-inside-375x812.jpg"><img src="pisola36-booth-25-inside-375x812.jpg" alt="スマホ幅・半個室の中・0.25倍"></a></figure>
+    <figure><figcaption>半個室の中（0.15倍）</figcaption><a href="pisola36-booth-15-inside-375x812.jpg"><img src="pisola36-booth-15-inside-375x812.jpg" alt="スマホ幅・半個室の中・0.15倍。上の格子と天井も暗い"></a></figure>
+    <figure><figcaption>半個室の中（0.10倍）</figcaption><a href="pisola36-booth-10-inside-375x812.jpg"><img src="pisola36-booth-10-inside-375x812.jpg" alt="スマホ幅・半個室の中・0.10倍"></a></figure>
+  </div>
+  <h2>B5（#36）の追加：0.15倍の外からの見え方（左：1d81e9b、右：0.15倍。赤は半個室の中のほかに変わった画素）</h2>
+  <div class="grid">
+    <figure><figcaption>通路から：上の格子と、口の奥の柱・カーテンの内向きの面</figcaption><a href="pisola36-booth-15-outer-aisle-375x812.jpg"><img src="pisola36-booth-15-outer-aisle-375x812.jpg" alt="スマホ幅・通路から。赤は上の格子と口の奥"></a></figure>
+    <figure><figcaption>窓際の席から（ほとんど同じ）</figcaption><a href="pisola36-booth-15-outer-window-375x812.jpg"><img src="pisola36-booth-15-outer-window-375x812.jpg" alt="スマホ幅・窓際の席から。赤は右の端の細い所だけ"></a></figure>
+    <figure><figcaption>噴水の後ろから：上の梁と、ベンチの背の上の縁</figcaption><a href="pisola36-booth-15-outer-fountain-375x812.jpg"><img src="pisola36-booth-15-outer-fountain-375x812.jpg" alt="スマホ幅・噴水の後ろ。赤は上の梁と腰壁の上の細い線"></a></figure>
+  </div>
+  <h2>B5（#36）の追加：半個室をもっと暗く 0.40倍・0.25倍（不採用。比べた資料）</h2>
   <div class="triple">
     <figure><figcaption>通路から（0.55倍：fc1367f の 3-B）</figcaption><a href="pisola36-booth-b-aisle-375x812.jpg"><img src="pisola36-booth-b-aisle-375x812.jpg" alt="スマホ幅・通路・0.55倍"></a></figure>
     <figure><figcaption>通路から（0.40倍・テーブル1.2倍、既定）</figcaption><a href="pisola36-booth-40-aisle-375x812.jpg"><img src="pisola36-booth-40-aisle-375x812.jpg" alt="スマホ幅・通路・0.40倍"></a></figure>

@@ -1637,22 +1637,26 @@ const light={
  // Two more of the same light for the darker corners (#36): the window seats and the booths. They
  // reach less far, so the rest of the room keeps its light.
  cornerReach:5,
- // The curtained booths are a closed-in place, darker than the room (#36): everything in them
- // takes boothShade of the light, and the tables under the white pendants boothTable, so the
- // tables stand out. Without shadows the room's lights cannot be kept out of the booths, so this
- // is done on the booths' own blocks inside; their outer faces are left as they were. Set below
- // from boothChoices.
- boothShade:1,boothTable:1
+ // The curtained booths are a closed-in place, darker than the room (#36). Without shadows the
+ // room's lights cannot be kept out of them, so their own blocks take only part of the light, the
+ // nearer the seats the less: boothShade for the seats, floor and partitions; boothNear for the
+ // faces of the posts and tied curtains turned into the booths; boothHigh for the pergola and the
+ // ceiling above it; boothTable for the tables under the white pendants. Set below.
+ boothShade:1,boothNear:1,boothHigh:1,boothTable:1
 };
-// The booths' inside and table, chosen on the iPhone (#36): .55 (3-B) still looked bright there, so
-// .40 and .25 are compared. The table is held back as the inside darkens, to about the white
-// benches' brightness, so it does not float. With ?debug=1 the URL's booth (40, 25 or 55) picks one;
-// otherwise it is 40.
-const boothChoices={55:[.55,1.35],40:[.4,1.2],25:[.25,1.1]};
+// How dark the booths are, chosen on the iPhone (#36): .55, .40 and .25 all still looked bright
+// there. The seats, floor and partitions take boothLevel of the light (.15 unless ?debug=1 gives
+// booth=5 to 55, in hundredths). The rest follows from it: the faces near the seats a fifth of the
+// way back to full light, the pergola and ceiling about a third, and the table 5.5 times the level
+// (at most the 1.35 of the first choice), so it reads a little brighter than the benches around it
+// without floating. The pendants' glow and the lights do not change.
 {
- const q=new URLSearchParams(location.search),asked=q.get('booth');
- const key=q.get('debug')==='1'&&Object.prototype.hasOwnProperty.call(boothChoices,asked)?asked:'40';
- [light.boothShade,light.boothTable]=boothChoices[key];
+ const q=new URLSearchParams(location.search),asked=Number(q.get('booth'));
+ const level=q.get('debug')==='1'&&asked>=5&&asked<=55?asked/100:.15;
+ light.boothShade=level;
+ light.boothNear=level+(1-level)*.2;
+ light.boothHigh=level+(1-level)*.35;
+ light.boothTable=Math.min(1.35,5.5*level);
 }
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
@@ -1673,8 +1677,8 @@ for(const geometry of Object.values(shapes)){
 }
 const finishes={lit:new T.MeshLambertMaterial({vertexColors:true}),glow:new T.MeshBasicMaterial()};
 const parts={};
-// The shade the lit blocks being placed take: '' (full light), 'booth' or 'table' (light.boothShade,
-// light.boothTable). Glowing blocks are never shaded.
+// The shade the lit blocks being placed take: '' (full light), 'booth', 'near', 'high' or 'table'
+// (light.boothShade, boothNear, boothHigh, boothTable). Glowing blocks are never shaded.
 let shade='';
 // A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
 function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
@@ -1878,21 +1882,45 @@ solid(planter.x,planter.z,planter.w,planter.d);
 // --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
 // curtains tied open on the sides, white leather benches, timber tables and white pendants.
 const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
-// Only the inside is shaded (light.boothShade): the floor's top, the inner face of the curtains
-// above the wainscot, the benches, the tables and the partitions. The posts, the pergola, the stone
-// wainscot (behind the fountain and along the corridor), the floor's edges, the curtains' outer
-// face and the curtains tied open at the sides keep the room's light, so the booths look the same
-// from outside. The floor and those curtains are therefore each two blocks: outside and inside.
+// Only the inside is shaded, darkest near the seats (light.boothShade, boothNear, boothHigh): the
+// floor's top, the inner face of the curtains above the wainscot, the benches, the tables and the
+// partitions; the faces of the entrance posts and tied curtains turned into the booths; the pergola
+// and the ceiling over the booths. The stone wainscot (behind the fountain and along the corridor),
+// the floor's edges, the curtains' outer face and the outer faces of the entrance posts and tied
+// curtains keep the room's light, so the booths look the same from outside except where one sees
+// into them, up into the pergola or over the wainscot onto the benches' top edge. The floor and the
+// curtains above the wainscot are each two blocks, outside and inside; the posts and tied curtains
+// keep their blocks and get a thin shaded skin on their inner faces.
 put(booth.mx,0,booth.mz,booth.x1-booth.x0,.11,booth.z1-booth.z0,'#7a4326');
 shade='booth';
 put(booth.mx,.11,booth.mz,booth.x1-booth.x0,.01,booth.z1-booth.z0,'#7a4326');
 shade='';
+// A 4mm skin 2mm off a block's face, on the side dir (+-1) along the axis ('x' or 'z').
+function skin(x,y0,z,w,h,d,color,axis,dir){
+ if(axis==='x')put(x+dir*(w/2+.004),y0,z,.004,h,d,color);
+ else put(x,y0,z+dir*(d/2+.004),w,h,.004,color);
+}
 const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
-for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
+for(const x of postsX)for(const z of postsZ){
+ // The corner posts stand in the wainscot's line, outside the curtains, and keep the room's light.
+ // The middle post, between the four booths, is inside; the two entrance posts between a pair of
+ // booths keep their outer face and get skins on the faces turned into the booths.
+ const middle=z===booth.mz;
+ shade=middle&&x===booth.mx?'near':'';put(x,0,z,.12,2.72,.12,wood);
+ if(middle&&x!==booth.mx){
+  shade='near';
+  for(const [axis,dir] of [['x',x<booth.mx?1:-1],['z',-1],['z',1]])skin(x,.12,z,.12,2.5,.12,wood,axis,dir);
+ }
+ shade='';
+}
+// The pergola over the booths, and a shaded sheet just under the ceiling above them.
+shade='high';
 for(const z of postsZ)put(booth.mx,2.62,z,booth.x1-booth.x0,.1,.12,wood);
 for(const x of postsX)put(x,2.62,booth.mz,.12,.1,booth.z1-booth.z0,wood);
 for(let z=booth.z0-.3;z<=booth.z1+.31;z+=.3)put(booth.mx,2.74,z,booth.x1-booth.x0+.6,.1,.06,darkWood);
 for(let x=booth.x0-.3;x<=booth.x1+.31;x+=.6)put(x,2.84,booth.mz,.08,.1,booth.z1-booth.z0+.6,darkWood);
+put(booth.mx,ceiling-.01,booth.mz,booth.x1-booth.x0,.004,booth.z1-booth.z0,'#efe8dc');
+shade='';
 for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
  put(booth.mx,.12,z-s*.07,booth.x1-booth.x0,.88,.1,'#c9bda6');
  for(let y=.12;y<.99;y+=.22)for(let x=booth.x0-rand()*.3;x<booth.x1;){
@@ -1913,8 +1941,13 @@ for(const x of [booth.x0,booth.x1]){
  for(const z of postsZ)for(const side of [-1,1]){
   const cz=z+side*.17;
   if(cz<booth.z0||cz>booth.z1)continue;
-  put(x-s*.02,1.5,cz,.14,1.06,.26,'#d9ccb0');put(x-s*.02,1.18,cz,.1,.32,.14,'#d1c3a6');
-  put(x-s*.02,.15,cz,.13,1.03,.22,'#d9ccb0');put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
+  const pieces=[[1.5,.14,1.06,.26,'#d9ccb0'],[1.18,.1,.32,.14,'#d1c3a6'],[.15,.13,1.03,.22,'#d9ccb0']];
+  for(const [y0,w,h,d,color] of pieces){
+   put(x-s*.02,y0,cz,w,h,d,color);
+   // The faces turned into the booth: towards the partition and away from the post.
+   shade='near';skin(x-s*.02,y0,cz,w,h,d,color,'x',-s);skin(x-s*.02,y0,cz,w,h,d,color,'z',side);shade='';
+  }
+  put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
  }
 }
 shade='booth';
@@ -1923,9 +1956,9 @@ for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2
  for(const s of [-1,1]){
   const edge=s<0?z0:z1;
   put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
-  // The back's top 3cm shows over the wainscot from outside, so it keeps the room's light.
-  put(bx,.45,edge-s*.12,len,.55,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
-  shade='';put(bx,1,edge-s*.12,len,.03,.12,'#f2ece0');shade='booth';
+  // The back's top edge is shaded too (it showed as a bright line inside), though its top 3cm also
+  // shows over the wainscot from outside.
+  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
  }
  shade='table';put(bx,.7,zc,1.25,.06,.6,table);shade='booth';put(bx,.12,zc,.08,.58,.08,iron);
  oval(bx,zc);
@@ -2096,7 +2129,7 @@ put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#
 
 // --- Build the instanced meshes.
 const place=new T.Object3D();
-const shades={booth:light.boothShade,table:light.boothTable};
+const shades={booth:light.boothShade,near:light.boothNear,high:light.boothHigh,table:light.boothTable};
 for(const [key,items] of Object.entries(parts)){
  const [shape,finish,shaded]=key.split('@');
  const material=shaded?new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
