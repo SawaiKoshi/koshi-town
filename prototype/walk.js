@@ -111,6 +111,15 @@
     const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
     return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 75;
   })();
+  // A finger dragging to look round on that short landscape screen still turned the view about
+  // 2.8 times as fast as the finger moved, which also made the iPhone feel seasick (#36). There a
+  // touch drag while walking turns walkLook of the usual speed, the same across and up and down:
+  // 60% for now. With ?debug=1 the URL's look (20 to 100, in percent) sets another, to compare on
+  // the phone. Portrait, the mouse, the overview and the bridge view keep their speed.
+  const walkLook = (() => {
+    const q = new URLSearchParams(location.search), asked = Number(q.get('look'));
+    return q.get('debug') === '1' && asked >= 20 && asked <= 100 ? asked/100 : .6;
+  })();
   function walkFov() {
     const fov = innerWidth < 600 ? 78 : 60;
     if (!(innerHeight <= 430 && innerWidth > innerHeight)) return fov;
@@ -348,8 +357,9 @@
       orbit.bearing -= dx*.006;
       orbit.elevation = clamp(orbit.elevation+dy*.004,.30,1.24);
     } else if (pointers.size === 1) {
-      yaw -= dx*.005;
-      pitch = clamp(pitch-dy*.004,-.85,.86);
+      const k = e.pointerType === 'touch' && innerHeight <= 430 && innerWidth > innerHeight ? walkLook : 1;
+      yaw -= dx*.005*k;
+      pitch = clamp(pitch-dy*.004*k,-.85,.86);
     }
     dirty=true;
   };

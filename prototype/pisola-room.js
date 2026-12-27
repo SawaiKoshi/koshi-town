@@ -30,14 +30,13 @@ const light={
  boothShade:1,boothNear:1,boothHigh:1,boothTable:1
 };
 // How dark the booths are, chosen on the iPhone (#36): .55, .40 and .25 all still looked bright
-// there. The seats, floor and partitions take boothLevel of the light (.15 unless ?debug=1 gives
-// booth=5 to 55, in hundredths). The rest follows from it: the faces near the seats a fifth of the
-// way back to full light, the pergola and ceiling about a third, and the table 5.5 times the level
-// (at most the 1.35 of the first choice), so it reads a little brighter than the benches around it
-// without floating. The pendants' glow and the lights do not change.
+// there, .15 looked right and a touch dark, so the seats, floor and partitions take .18 of the
+// light. The rest follows from it: the faces near the seats a fifth of the way back to full light,
+// the pergola and ceiling about a third, and the table 5.5 times the level (at most the 1.35 of the
+// first choice), so it reads a little brighter than the benches around it without floating. The
+// pendants' glow and the lights do not change.
 {
- const q=new URLSearchParams(location.search),asked=Number(q.get('booth'));
- const level=q.get('debug')==='1'&&asked>=5&&asked<=55?asked/100:.15;
+ const level=.18;
  light.boothShade=level;
  light.boothNear=level+(1-level)*.2;
  light.boothHigh=level+(1-level)*.35;
