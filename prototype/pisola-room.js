@@ -25,10 +25,20 @@ const light={
  // The curtained booths are a closed-in place, darker than the room (#36): everything in them
  // takes boothShade of the light, and the tables under the white pendants boothTable, so the
  // tables stand out. Without shadows the room's lights cannot be kept out of the booths, so this
- // is done on the booths' own blocks inside; their outer faces are left as they were. Chosen by
- // the user from two candidates on the review page (3-B; 3-A was .75 and 1.2).
- boothShade:.55,boothTable:1.35
+ // is done on the booths' own blocks inside; their outer faces are left as they were. Set below
+ // from boothChoices.
+ boothShade:1,boothTable:1
 };
+// The booths' inside and table, chosen on the iPhone (#36): .55 (3-B) still looked bright there, so
+// .40 and .25 are compared. The table is held back as the inside darkens, to about the white
+// benches' brightness, so it does not float. With ?debug=1 the URL's booth (40, 25 or 55) picks one;
+// otherwise it is 40.
+const boothChoices={55:[.55,1.35],40:[.4,1.2],25:[.25,1.1]};
+{
+ const q=new URLSearchParams(location.search),asked=q.get('booth');
+ const key=q.get('debug')==='1'&&Object.prototype.hasOwnProperty.call(boothChoices,asked)?asked:'40';
+ [light.boothShade,light.boothTable]=boothChoices[key];
+}
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
 const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};

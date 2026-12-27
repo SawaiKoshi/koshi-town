@@ -104,11 +104,12 @@
   // Walking keeps a fixed vertical lens (78 degrees on narrow screens, 60 otherwise). On a short
   // landscape screen (a phone on its side) that is over 100 degrees across, and looking round
   // stretches whatever passes the edges, which made the iPhone feel seasick (#36). There the lens
-  // is held within walkAcross degrees across, in the shop and in the town. With ?debug=1 the URL's
-  // hfov (50 to 120) sets that limit, to compare 75 and 85 on the phone.
+  // is held within walkAcross degrees across, in the shop and in the town: 75, chosen on the iPhone
+  // over 85 (both eased the seasickness about as much; 75 looked better). With ?debug=1 the URL's
+  // hfov (50 to 120) sets another limit, to compare on the phone.
   const walkAcross = (() => {
     const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
-    return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 85;
+    return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 75;
   })();
   function walkFov() {
     const fov = innerWidth < 600 ? 78 : 60;
