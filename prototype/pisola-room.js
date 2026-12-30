@@ -275,9 +275,11 @@ const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
 // into them, up into the pergola or over the wainscot onto the benches' top edge. The floor and the
 // curtains above the wainscot are each two blocks, outside and inside; the posts and tied curtains
 // keep their blocks and get a thin shaded skin on their inner faces.
-put(booth.mx,0,booth.mz,booth.x1-booth.x0,.11,booth.z1-booth.z0,'#7a4326');
+// The floor's block keeps the room's light all the way up its outer edge (to 12cm); the shaded top
+// is a 4mm sheet on it, held 4mm in from every edge, so none of its sides shows on the outer edge.
+put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
 shade='booth';
-put(booth.mx,.11,booth.mz,booth.x1-booth.x0,.01,booth.z1-booth.z0,'#7a4326');
+put(booth.mx,.12,booth.mz,booth.x1-booth.x0-.008,.004,booth.z1-booth.z0-.008,'#7a4326');
 shade='';
 // A 4mm skin 2mm off a block's face, on the side dir (+-1) along the axis ('x' or 'z').
 function skin(x,y0,z,w,h,d,color,axis,dir){
@@ -289,8 +291,10 @@ for(const x of postsX)for(const z of postsZ){
  // The corner posts stand in the wainscot's line, outside the curtains, and keep the room's light.
  // The middle post, between the four booths, is inside; the two entrance posts between a pair of
  // booths keep their outer face and get skins on the faces turned into the booths.
+ // Each post stops under the pergola's beams (2.62m), so its faces never share a plane with a beam
+ // of another shade and flicker.
  const middle=z===booth.mz;
- shade=middle&&x===booth.mx?'near':'';put(x,0,z,.12,2.72,.12,wood);
+ shade=middle&&x===booth.mx?'near':'';put(x,0,z,.12,2.62,.12,wood);
  if(middle&&x!==booth.mx){
   shade='near';
   for(const [axis,dir] of [['x',x<booth.mx?1:-1],['z',-1],['z',1]])skin(x,.12,z,.12,2.5,.12,wood,axis,dir);
