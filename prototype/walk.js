@@ -111,12 +111,13 @@
     const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
     return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 75;
   })();
-  // A finger dragging to look round on that short landscape screen still turned the view about
-  // 2.8 times as fast as the finger moved, which also made the iPhone feel seasick (#36). There a
-  // touch drag while walking turns walkLook of the usual speed, the same across and up and down:
-  // 50%, chosen on the iPhone over 100, 60 and 40. With ?debug=1 the URL's look (20 to 100, in
-  // percent) sets another, to compare on the phone. Portrait, the mouse, the overview and the
-  // bridge view keep their speed.
+  // A finger dragging to look round on a short landscape screen turned the view about 2.8 times as
+  // fast as the finger moved, which made the iPhone feel seasick (#36). A touch drag while walking
+  // turns walkLook of the usual speed, the same across and up and down: 50%, chosen on the iPhone
+  // over 100, 60 and 40. It holds on every screen, portrait too, so turning the phone does not
+  // change the speed (that also felt seasick). With ?debug=1 the URL's look (20 to 100, in percent)
+  // sets another, to compare on the phone. The mouse, the overview and the bridge view keep their
+  // speed.
   const walkLook = (() => {
     const q = new URLSearchParams(location.search), asked = Number(q.get('look'));
     return q.get('debug') === '1' && asked >= 20 && asked <= 100 ? asked/100 : .5;
@@ -337,6 +338,7 @@
   canvas.onpointermove = e => {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    if (p.moved) { p.x=e.clientX; p.y=e.clientY; p.moved=false; return }
     // A press that wanders 10px or more is a drag to look around, not a tap on the tablet.
     if (tapStart?.id === e.pointerId && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y) >= 10) tapStart = null;
     const two = pointers.size === 2 && isOverview();
@@ -358,7 +360,7 @@
       orbit.bearing -= dx*.006;
       orbit.elevation = clamp(orbit.elevation+dy*.004,.30,1.24);
     } else if (pointers.size === 1) {
-      const k = e.pointerType === 'touch' && innerHeight <= 430 && innerWidth > innerHeight ? walkLook : 1;
+      const k = e.pointerType === 'touch' ? walkLook : 1;
       yaw -= dx*.005*k;
       pitch = clamp(pitch-dy*.004*k,-.85,.86);
     }
@@ -442,5 +444,8 @@
   // #vista-b is kept for links made while two vistas were compared; #vista-a opens on the bridge.
   const openings = {vista:'vista', 'vista-b':'vista', overview:'overview'};
   if (has(openings,start)) mode(openings[start]);
-  onresize=size; size(); requestAnimationFrame(frame);
+  // Turning the phone with a finger down moves where that finger sits on the page, so its next
+  // move only takes the new place, rather than turning the view by the jump (#36).
+  onresize = () => { for (const p of pointers.values()) p.moved = true; size() };
+  size(); requestAnimationFrame(frame);
 })();
