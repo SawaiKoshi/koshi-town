@@ -114,11 +114,12 @@
   // A finger dragging to look round on that short landscape screen still turned the view about
   // 2.8 times as fast as the finger moved, which also made the iPhone feel seasick (#36). There a
   // touch drag while walking turns walkLook of the usual speed, the same across and up and down:
-  // 60% for now. With ?debug=1 the URL's look (20 to 100, in percent) sets another, to compare on
-  // the phone. Portrait, the mouse, the overview and the bridge view keep their speed.
+  // 50%, chosen on the iPhone over 100, 60 and 40. With ?debug=1 the URL's look (20 to 100, in
+  // percent) sets another, to compare on the phone. Portrait, the mouse, the overview and the
+  // bridge view keep their speed.
   const walkLook = (() => {
     const q = new URLSearchParams(location.search), asked = Number(q.get('look'));
-    return q.get('debug') === '1' && asked >= 20 && asked <= 100 ? asked/100 : .6;
+    return q.get('debug') === '1' && asked >= 20 && asked <= 100 ? asked/100 : .5;
   })();
   function walkFov() {
     const fov = innerWidth < 600 ? 78 : 60;
