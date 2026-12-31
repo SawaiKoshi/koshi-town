@@ -111,16 +111,18 @@
     const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
     return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 75;
   })();
-  // A finger dragging to look round on a short landscape screen turned the view about 2.8 times as
-  // fast as the finger moved, which made the iPhone feel seasick (#36). A touch drag while walking
-  // turns walkLook of the usual speed, the same across and up and down: 50%, chosen on the iPhone
-  // over 100, 60 and 40. It holds on every screen, portrait too, so turning the phone does not
-  // change the speed (that also felt seasick). With ?debug=1 the URL's look (20 to 100, in percent)
-  // sets another, to compare on the phone. The mouse, the overview and the bridge view keep their
-  // speed.
+  // A finger dragging to look round while walking moves the scene with the finger, as the bridge
+  // view does: at the middle of the screen the scene moves walkLook px for each px of the finger,
+  // the same across and up and down, whatever the lens and the screen (#36). A fixed turn per px
+  // made the scene run faster on a landscape phone (about 1.39px per px) than upright (about 0.98),
+  // because the lens differs, and turning the phone felt seasick. 1.1, chosen on the iPhone after
+  // look=70 and 35 of the old fixed turn were too fast and too slow upright. With ?debug=1 the URL's
+  // look (50 to 200, in percent; 100 keeps the scene under the finger) sets another, to compare on
+  // the phone. It is worked out from the lens and height at each move, so it holds after the phone
+  // turns. The mouse, the overview and the bridge view keep their speed.
   const walkLook = (() => {
     const q = new URLSearchParams(location.search), asked = Number(q.get('look'));
-    return q.get('debug') === '1' && asked >= 20 && asked <= 100 ? asked/100 : .5;
+    return q.get('debug') === '1' && asked >= 50 && asked <= 200 ? asked/100 : 1.1;
   })();
   function walkFov() {
     const fov = innerWidth < 600 ? 78 : 60;
@@ -360,9 +362,9 @@
       orbit.bearing -= dx*.006;
       orbit.elevation = clamp(orbit.elevation+dy*.004,.30,1.24);
     } else if (pointers.size === 1) {
-      const k = e.pointerType === 'touch' ? walkLook : 1;
-      yaw -= dx*.005*k;
-      pitch = clamp(pitch-dy*.004*k,-.85,.86);
+      const touch = e.pointerType === 'touch', k = walkLook*2*Math.tan(camera.fov*Math.PI/360)/innerHeight;
+      yaw -= dx*(touch ? k : .005);
+      pitch = clamp(pitch-dy*(touch ? k : .004),-.85,.86);
     }
     dirty=true;
   };
