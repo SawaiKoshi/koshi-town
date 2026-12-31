@@ -1613,7 +1613,7 @@ const vistaKeep=[
 // The gallery front (both ends, foot and roof line) at the top of the slope is kept in frame too,
 // so the lane and the gallery stay in the vista in every window shape.
 const vistaGallery=onSite({x:2,z:-37,angle:.035},[[-9.5,0,3.5],[9.5,0,3.5],[-9.5,5.1,3.5],[9.5,5.1,3.5]]);
-return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salonDoor,pisola,vistaKeep,vistaGallery};
+return {renderer,scene,camera,buildings,height,bridgeY,road,quarter,canWalk,salon,salonDoor,pisola,vistaKeep,vistaGallery};
 })();
 </script><script>// PISOLA's interior (#24, B2), rebuilt from photographs of the shop in the same box-built style as
 // the town: the reception at the top of the entrance step, stone and timber floors, a white ceiling
@@ -2189,6 +2189,128 @@ return {
  tablet:{x:tablet.x,z:tablet.z,touch:touchTablet},
  // "出る" is offered within 1.4m of this point just inside the door.
  exit:[door.x,front-.5]
+};
+})();
+</script><script>// SISTER's interior, stage S1 (#40): only the room, the entrance, the counter, the three cutting
+// chairs with their mirrors, the sofa and the closed back door, as plain boxes. S2 rebuilds the
+// details. It is its own scene: while the walker is inside only this is drawn, never the town. Local
+// coordinates are metres with the floor at y=0 and the origin in the middle of the room; as in
+// town.js the front wall, which holds the entrance, faces the positive Z axis, so seen from the
+// street the entrance is on the left (negative x).
+const sisterRoom=(()=>{
+const T=THREE;
+// Every place and size is here: change a number and the boxes, the walking limits and the marks
+// follow. x and z are a box's centre, w its size across (x), d its size deep (z), h its height. The
+// shop has not been measured, so all of them are provisional.
+const layout={
+ // Inside measurements: the 8 x 6m facade less 0.3m of wall on each side.
+ room:{width:7.4,depth:5.4,ceiling:2.8},
+ // The facade door's place and size (town.js: timber(-2.63,1.19,3.1,1.35,2.38,...)).
+ door:{x:-2.63,width:1.35,height:2.38},
+ // Where the walker comes in: metres from the front wall, turned a little right to the chairs.
+ spawn:{inside:1,yaw:-.6,pitch:-.12},
+ // Its back end touches the back wall; the way through to the chairs is on the entrance side.
+ counter:{x:-1.45,z:-1.7,w:.5,d:2,h:1},
+ // Its back to the left wall, facing right.
+ sofa:{x:-3.275,z:-.75,w:.85,d:1.9,h:.85,seat:.42},
+ // One size for the three chairs, footrest included. They face the back wall; `foot` is how much of
+ // d the footrest takes, on the mirror side.
+ chair:{w:.7,d:1.1,h:1.05,seat:.5,foot:.4},
+ chairs:[{x:-.1,z:-1.5},{x:1.25,z:-1.5},{x:2.6,z:-1.5}],
+ // On the back wall, from y0 up to y1. Plain plates: they reflect nothing.
+ mirrors:[{x:-.1,w:1.1,y0:.6,y1:2.2},{x:1.25,w:1.1,y0:.6,y1:2.2},{x:2.6,w:.7,y0:.9,y1:1.9}],
+ // Always shut. To move it to the back wall, swap w and d and give the new x and z.
+ backDoor:{x:3.7,z:-1.9,w:.06,d:.8,h:2},
+ // Room kept for what S2 adds: a faint mark on the floor, walked over for now. The window's own mark
+ // is on the left wall behind the sofa, from y0 up to y1.
+ reserved:{
+  register:{x:-1.15,z:2.4,w:.6,d:.6},
+  tools:{x:.6,z:2.475,w:2.6,d:.45},
+  chair4:{x:2.9,z:1.5,w:.7,d:1.1},
+  mirror4:{x:2.9,z:2.66,w:.8,d:.08},
+  basin:{x:2.6,z:-2.45,w:.6,d:.5},
+  stoneShelf:{x:-2.7,z:-2.525,w:2,d:.35},
+  window:{x:-3.7,z:-.75,w:.04,d:1.6,y0:1,y1:2}
+ }
+};
+const {room,door,counter,sofa,chair,backDoor,reserved}=layout;
+const right=room.width/2,left=-right,front=room.depth/2,back=-front;
+const scene=new T.Scene();
+scene.background=new T.Color('#2a2522');
+// Boxes are collected here and drawn at the end as one instanced mesh.
+const parts=[];
+// A box standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
+const put=(x,y0,z,w,h,d,color)=>parts.push([x,y0+h/2,z,w,h,d,color]);
+// Places the walker goes around: centre x, z and size w (across), d (deep).
+const solids=[];
+const solid=({x,z,w,d})=>solids.push({x,z,w,d});
+
+// --- The shell. The floor is in tiles of two tones, so that walking over it shows.
+const across=Math.round(room.width/.6),deep=Math.round(room.depth/.6),tileW=room.width/across,tileD=room.depth/deep;
+for(let i=0;i<across;i++)for(let j=0;j<deep;j++)
+ put(left+(i+.5)*tileW,-.1,back+(j+.5)*tileD,tileW,.1,tileD,(i+j)%2?'#a9825f':'#b18a66');
+const wall='#ddd2c4',wood='#8a5b3a',mark='#cdb089';
+put(0,room.ceiling,0,room.width+.2,.1,room.depth+.2,'#eee8de');
+for(const side of [-1,1]){
+ put(side*(right+.05),0,0,.1,room.ceiling,room.depth+.2,wall);
+ put(0,0,side*(front+.05),room.width,room.ceiling,.1,wall);
+}
+put(door.x,0,front,door.width,door.height,.06,wood);
+put(door.x,.9,front-.03,door.width-.5,1.2,.02,'#d9dcd2');
+put(backDoor.x,0,backDoor.z,backDoor.w,backDoor.h,backDoor.d,wood);
+
+// --- Counter and sofa.
+put(counter.x,0,counter.z,counter.w,counter.h,counter.d,'#b9875a');solid(counter);
+put(sofa.x,0,sofa.z,sofa.w,sofa.seat,sofa.d,'#b98f8a');
+put(sofa.x-sofa.w/2+.1,sofa.seat,sofa.z,.2,sofa.h-sofa.seat,sofa.d,'#a97d78');
+solid(sofa);
+
+// --- The cutting chairs: the footrest towards the mirror (back wall), the backrest away from it.
+for(const {x,z} of layout.chairs){
+ const rear=z+chair.d/2,seatD=chair.d-chair.foot,seatZ=rear-seatD/2;
+ put(x,0,seatZ,chair.w*.7,chair.seat-.14,seatD*.7,'#3a3a3e');
+ put(x,chair.seat-.14,seatZ,chair.w,.14,seatD,'#26262a');
+ put(x,chair.seat,rear-.07,chair.w-.2,chair.h-chair.seat,.14,'#26262a');
+ for(const side of [-1,1])put(x+side*(chair.w/2-.05),chair.seat,seatZ,.1,.2,seatD,'#2f2f34');
+ put(x,.12,z-chair.d/2+chair.foot/2,chair.w*.6,.08,chair.foot,'#55555b');
+ solid({x,z,w:chair.w,d:chair.d});
+}
+for(const {x,w,y0,y1} of layout.mirrors){
+ put(x,y0-.04,back+.01,w+.08,y1-y0+.08,.02,wood);
+ put(x,y0,back+.02,w,y1-y0,.02,'#c3d2d6');
+}
+
+// --- What S2 adds: marks only.
+for(const {x,z,w,d,y0,y1} of Object.values(reserved)){
+ if(y0===undefined)put(x,0,z,w,.012,d,mark);
+ else put(x,y0,z,w,y1-y0,d,'#e9e1d5');
+}
+
+const place=new T.Object3D(),mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial(),parts.length);
+parts.forEach(([x,y,z,w,h,d,color],i)=>{
+ place.position.set(x,y,z);place.scale.set(w,h,d);place.updateMatrix();
+ mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
+});
+scene.add(mesh);
+// Plain, even light until S2. Nothing casts a shadow: town.js draws the sun's shadow map once and
+// turns automatic updates off, so a shadow-casting light here would never get its map drawn.
+scene.add(new T.HemisphereLight(0xfffaf2,0xe6dccf,2.6));
+const lamp=new T.DirectionalLight(0xfff0dc,.7);lamp.position.set(2,6,4);scene.add(lamp);
+// The same 0.24m clearance as walking outside.
+const margin=.24;
+function canWalk(x,z){
+ if(x<left+margin||x>right-margin||z<back+margin||z>front-margin)return false;
+ return !solids.some(s=>Math.abs(x-s.x)<s.w/2+margin&&Math.abs(z-s.z)<s.d/2+margin);
+}
+return {
+ shop:'SISTER',name:'SISTERの店内',scene,canWalk,floor:0,
+ // Eye height and walking speed (m/s) as in PISOLA.
+ eye:1.6,speed:2.8,
+ spawn:[door.x,front-layout.spawn.inside,layout.spawn.yaw,layout.spawn.pitch],
+ // "出る" is offered within 1.4m of this point just inside the door.
+ exit:[door.x,front-.5],
+ // For the plan on the review page, and for S2 and S3.
+ layout
 };
 })();
 </script><script>// The made-up おまちどう server behind PISOLA's reception tablet (#30 B3, #33 B4).
@@ -2988,14 +3110,17 @@ const omachido = (() => {
     bridge: [-.65,22,.015,.012], sister: [-.1,8.3,-.79,.15],
     pisola: [-4.3,-2.5,.95,.14], hill: [-.95,-20.9,-.28,.10]
   };
-  // An entrance with a fourth entry, a room id, offers "入る". SISTER and the gallery only show a name.
+  // An entrance with a fourth entry, a room id, offers "入る". The gallery only shows a name.
   const doors = [
-    ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1,'pisola'], ['ゲーム展示館の入口',2.15,-32.55]
+    ['SISTERの入口',...town.salonDoor,'sister'], ['PISOLAの入口',-8.05,-4.1,'pisola'], ['ゲーム展示館の入口',2.15,-32.55]
   ];
-  const rooms = {pisola: pisolaRoom};
+  const rooms = {pisola: pisolaRoom, sister: sisterRoom};
   // Leaving puts the walker back on the entrance step with the shop behind: the site's angle turned
   // half round, looking level.
-  const exits = {pisola: [-8.05,-4.1,town.pisola.angle+Math.PI,0]};
+  const exits = {
+    pisola: [-8.05,-4.1,town.pisola.angle+Math.PI,0],
+    sister: [...town.salonDoor,town.salon.angle+Math.PI,0]
+  };
   const reach = 1.4;
   // A fixed vantage on the east bank: the bridge and river in front, PISOLA left, SISTER right,
   // the curving lane and the whole gallery front behind. Portrait screens get their own framing,
