@@ -65,7 +65,7 @@ const omachido = (() => {
 .om-history .om-counts strong { font-size: 22px }`;
 
   const dialog = document.querySelector('#omachido');
-  // Without <dialog> (iOS before 15.4) the tablet simply stays closed.
+  // Without <dialog> (iOS before 15.4) the panel never opens; walk.js then shows a note instead (#36).
   const available = !!dialog && typeof dialog.showModal === 'function';
   const TABS = [['customer', 'お客様の受付'], ['staff', 'スタッフ画面'], ['history', '開発の過程']];
   let onClose = null, content = null, tab = null, staffPage = 'index';

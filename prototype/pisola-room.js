@@ -18,8 +18,30 @@ const light={
  sky:0xffe6c6,ground:0x75583f,hemisphere:1.25,
  fill:0xffdcb4,fillStrength:.45,
  // Amber point lights under the pendants (no shadows), each reaching `reach` metres.
- pendant:0xffaa58,pendantStrength:5,reach:7.5
+ pendant:0xffaa58,pendantStrength:5,reach:7.5,
+ // Two more of the same light for the darker corners (#36): the window seats and the booths. They
+ // reach less far, so the rest of the room keeps its light.
+ cornerReach:5,
+ // The curtained booths are a closed-in place, darker than the room (#36). Without shadows the
+ // room's lights cannot be kept out of them, so their own blocks take only part of the light, the
+ // nearer the seats the less: boothShade for the seats, floor and partitions; boothNear for the
+ // faces of the posts and tied curtains turned into the booths; boothHigh for the pergola and the
+ // ceiling above it; boothTable for the tables under the white pendants. Set below.
+ boothShade:1,boothNear:1,boothHigh:1,boothTable:1
 };
+// How dark the booths are, chosen on the iPhone (#36): .55, .40 and .25 all still looked bright
+// there, .15 looked right and a touch dark, so the seats, floor and partitions take .18 of the
+// light. The rest follows from it: the faces near the seats a fifth of the way back to full light,
+// the pergola and ceiling about a third, and the table 5.5 times the level (at most the 1.35 of the
+// first choice), so it reads a little brighter than the benches around it without floating. The
+// pendants' glow and the lights do not change.
+{
+ const level=.18;
+ light.boothShade=level;
+ light.boothNear=level+(1-level)*.2;
+ light.boothHigh=level+(1-level)*.35;
+ light.boothTable=Math.min(1.35,5.5*level);
+}
 // The room's own seeded random numbers, so the town's sequence is never disturbed.
 let seed=2404;
 const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -39,9 +61,12 @@ for(const geometry of Object.values(shapes)){
 }
 const finishes={lit:new T.MeshLambertMaterial({vertexColors:true}),glow:new T.MeshBasicMaterial()};
 const parts={};
+// The shade the lit blocks being placed take: '' (full light), 'booth', 'near', 'high' or 'table'
+// (light.boothShade, boothNear, boothHigh, boothTable). Glowing blocks are never shaded.
+let shade='';
 // A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
 function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
- const key=(round?'round':'box')+'@'+(glow?'glow':'lit');
+ const key=(round?'round':'box')+'@'+(glow?'glow':'lit')+(shade&&!glow?'@'+shade:'');
  (parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
 }
 // Places the walker goes around: centre x, z and size w (across), d (deep).
@@ -91,9 +116,11 @@ for(const [x,[z0,z1]] of [[left,windows.left],[right,windows.right]]){
  wallX(x,back,z0,0,ceiling);wallX(x,z1,front,0,ceiling);
  wallX(x,z0,z1,0,sill);wallX(x,z0,z1,head,ceiling);
  const s=Math.sign(x);
- for(let z=z0;z<=z1+.01;z+=(z1-z0)/Math.round((z1-z0)/1.4))put(x+s*.04,sill,z,.08,head-sill,.07,'#202224');
- put(x+s*.04,2.12,(z0+z1)/2,.08,.06,z1-z0,'#202224');
- put(x-s*.06,sill-.04,(z0+z1)/2,.14,.04,z1-z0,'#7a4a2c');
+ // The frame stands 1mm proud of the wall's face and the sill stops at it, so neither shares a
+ // plane with the wall and flickers (#36).
+ for(let z=z0;z<=z1+.01;z+=(z1-z0)/Math.round((z1-z0)/1.4))put(x+s*.039,sill,z,.08,head-sill,.07,'#202224');
+ put(x+s*.039,2.12,(z0+z1)/2,.08,.06,z1-z0,'#202224');
+ put(x-s*.065,sill-.04,(z0+z1)/2,.13,.04,z1-z0,'#7a4a2c');
  // A rolled fabric shade at the head of the window.
  put(x-s*.06,head-.22,(z0+z1)/2,.07,.22,z1-z0,'#5c5e64');
 }
@@ -108,7 +135,9 @@ for(const z of [-2.4,-.6,1.2,2.6])put(-8.9,.2,z,.08,.06,.08,'#ffd9a0',{glow:true
 put(8.3,-.2,1.4,2.4,.4,9.2,'#26282f');put(9.6,-.2,1.4,.2,4,9.2,'#1b2033');put(8.3,3.6,1.4,2.8,.2,9.2,'#12151d');
 put(7.6,.95,1.4,.05,.05,8.6,'#3a3d44');
 for(let z=-2.6;z<5.6;z+=1.1)put(7.6,0,z,.05,.95,.05,'#3a3d44');
-for(let i=0;i<26;i++)put(9.48,.9+rand()*2.4,-2.6+rand()*8,.04,.05+rand()*.12,.05+rand()*.14,pick(['#ffcf7a','#ff6a5a','#7fb4ff','#f4f0e6','#ffa24a']),{glow:true});
+// Each light sits 1mm further in from the far wall than the last, so overlapping ones never share
+// a plane (#36). Moving them out instead would sink them into the wall.
+for(let i=0;i<26;i++)put(9.48-i*.001,.9+rand()*2.4,-2.6+rand()*8,.04,.05+rand()*.12,.05+rand()*.14,pick(['#ffcf7a','#ff6a5a','#7fb4ff','#f4f0e6','#ffa24a']),{glow:true});
 // The front wall is built around the doorway; the door itself is closed, lit glass above a panel.
 const doorL=door.x-door.width/2,doorR=door.x+door.width/2;
 wallZ(front,left,doorL,0,ceiling);wallZ(front,doorR,right,0,ceiling);wallZ(front,doorL,doorR,door.height,ceiling);
@@ -170,7 +199,9 @@ function stack(x,z,w,d,height,{tones=darkStone,course=.14}={}){
   for(const [along,across,face] of [[w,d,'z'],[d,w,'x']])for(const s of [-1,1]){
    for(let u=-along/2+rand()*.15-.15;u<along/2;){
     const len=.2+rand()*.22,a=Math.max(u,-along/2),b=Math.min(u+len,along/2),out=across/2-.03+rand()*.03;
-    if(b-a>.04)face==='z'?put(x+(a+b)/2,y,z+s*out,b-a-.012,h,.06,pick(tones)):put(x+s*out,y,z+(a+b)/2,.06,h,b-a-.012,pick(tones));
+    // The stones on the x faces are 2mm lower, so where they cross the others at a corner their tops
+    // do not share a plane (#36).
+    if(b-a>.04)face==='z'?put(x+(a+b)/2,y,z+s*out,b-a-.012,h,.06,pick(tones)):put(x+s*out,y,z+(a+b)/2,.06,h-.002,b-a-.012,pick(tones));
     u+=len;
    }
   }
@@ -241,13 +272,52 @@ solid(planter.x,planter.z,planter.w,planter.d);
 // --- 5. The curtained booths: four rooms under a pergola, a pale stone wainscot front and back,
 // curtains tied open on the sides, white leather benches, timber tables and white pendants.
 const booth={x0:-4.6,x1:-.6,z0:-3.2,z1:.2,mx:-2.6,mz:-1.5};
+// Only the inside is shaded, darkest near the seats (light.boothShade, boothNear, boothHigh): the
+// floor's top, the inner face of the curtains above the wainscot, the benches, the tables and the
+// partitions; the faces of the entrance posts and tied curtains turned into the booths; the pergola
+// and the ceiling over the booths. The stone wainscot (behind the fountain and along the corridor),
+// the floor's edges, the curtains' outer face and the outer faces of the entrance posts and tied
+// curtains keep the room's light, so the booths look the same from outside except where one sees
+// into them, up into the pergola or over the wainscot onto the benches' top edge. The floor and the
+// curtains above the wainscot are each two blocks, outside and inside; the posts and tied curtains
+// keep their blocks and get a thin shaded skin on their inner faces.
+// The floor's block keeps the room's light all the way up its outer edge (to 12cm); the shaded top
+// is a 4mm sheet on it, held 4mm in from every edge, so none of its sides shows on the outer edge.
 put(booth.mx,0,booth.mz,booth.x1-booth.x0,.12,booth.z1-booth.z0,'#7a4326');
+shade='booth';
+put(booth.mx,.12,booth.mz,booth.x1-booth.x0-.008,.004,booth.z1-booth.z0-.008,'#7a4326');
+shade='';
+// A 4mm skin 2mm off a block's face, on the side dir (+-1) along the axis ('x' or 'z').
+function skin(x,y0,z,w,h,d,color,axis,dir){
+ if(axis==='x')put(x+dir*(w/2+.004),y0,z,.004,h,d,color);
+ else put(x,y0,z+dir*(d/2+.004),w,h,.004,color);
+}
 const postsX=[booth.x0+.06,booth.mx,booth.x1-.06],postsZ=[booth.z0+.06,booth.mz,booth.z1-.06];
-for(const x of postsX)for(const z of postsZ)put(x,0,z,.12,2.72,.12,wood);
+for(const x of postsX)for(const z of postsZ){
+ // The corner posts stand in the wainscot's line, outside the curtains, and keep the room's light.
+ // The middle post, between the four booths, is inside; the two entrance posts between a pair of
+ // booths keep their outer face and get skins on the faces turned into the booths.
+ // Each post stops under the pergola's beams (2.62m), so its faces never share a plane with a beam
+ // of another shade and flicker. They are 1mm fuller on every side than their 12cm line, so their
+ // faces stand just proud of the floor's edge, the wainscot, the rails, the curtains and the rods
+ // that end on the same lines, instead of sharing those planes and flickering (#36).
+ const middle=z===booth.mz;
+ shade=middle&&x===booth.mx?'near':'';put(x,0,z,.122,2.62,.122,wood);
+ if(middle&&x!==booth.mx){
+  shade='near';
+  for(const [axis,dir] of [['x',x<booth.mx?1:-1],['z',-1],['z',1]])skin(x,.12,z,.12,2.5,.12,wood,axis,dir);
+ }
+ shade='';
+}
+// The pergola over the booths, and a shaded sheet just under the ceiling above them.
+shade='high';
 for(const z of postsZ)put(booth.mx,2.62,z,booth.x1-booth.x0,.1,.12,wood);
 for(const x of postsX)put(x,2.62,booth.mz,.12,.1,booth.z1-booth.z0,wood);
 for(let z=booth.z0-.3;z<=booth.z1+.31;z+=.3)put(booth.mx,2.74,z,booth.x1-booth.x0+.6,.1,.06,darkWood);
 for(let x=booth.x0-.3;x<=booth.x1+.31;x+=.6)put(x,2.84,booth.mz,.08,.1,booth.z1-booth.z0+.6,darkWood);
+// The sheet stops 1mm short of the booths' ends, so it does not share the timber beam's face.
+put(booth.mx,ceiling-.01,booth.mz,booth.x1-booth.x0,.004,booth.z1-booth.z0-.002,'#efe8dc');
+shade='';
 for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
  put(booth.mx,.12,z-s*.07,booth.x1-booth.x0,.88,.1,'#c9bda6');
  for(let y=.12;y<.99;y+=.22)for(let x=booth.x0-rand()*.3;x<booth.x1;){
@@ -256,7 +326,11 @@ for(const [z,s] of [[booth.z1,1],[booth.z0,-1]]){
   x+=len;
  }
  for(let i=0;i<5;i++)put(booth.mx,1.08+i*.16,z,booth.x1-booth.x0,.07,.05,'#9a5230');
- for(let x=booth.x0+.1;x<booth.x1;x+=.2)put(x,1.06,z-s*(.13+(Math.round(x*5)%2)*.03),.2,1.5,.03,'#d5c7a8');
+ for(let x=booth.x0+.1;x<booth.x1;x+=.2){
+  const cz=z-s*(.13+(Math.round(x*5)%2)*.03);
+  put(x,1.06,cz+s*.0075,.2,1.5,.015,'#d5c7a8');
+  shade='booth';put(x,1.06,cz-s*.0075,.2,1.5,.015,'#d5c7a8');shade='';
+ }
 }
 for(const x of [booth.x0,booth.x1]){
  const s=x<booth.mx?-1:1;
@@ -264,24 +338,33 @@ for(const x of [booth.x0,booth.x1]){
  for(const z of postsZ)for(const side of [-1,1]){
   const cz=z+side*.17;
   if(cz<booth.z0||cz>booth.z1)continue;
-  put(x-s*.02,1.5,cz,.14,1.06,.26,'#d9ccb0');put(x-s*.02,1.18,cz,.1,.32,.14,'#d1c3a6');
-  put(x-s*.02,.15,cz,.13,1.03,.22,'#d9ccb0');put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
+  const pieces=[[1.5,.14,1.06,.26,'#d9ccb0'],[1.18,.1,.32,.14,'#d1c3a6'],[.15,.13,1.03,.22,'#d9ccb0']];
+  for(const [y0,w,h,d,color] of pieces){
+   put(x-s*.02,y0,cz,w,h,d,color);
+   // The faces turned into the booth: towards the partition and away from the post.
+   shade='near';skin(x-s*.02,y0,cz,w,h,d,color,'x',-s);skin(x-s*.02,y0,cz,w,h,d,color,'z',side);shade='';
+  }
+  put(x+s*.03,1.27,cz,.04,.1,.16,'#b08a4a');
  }
 }
+shade='booth';
 for(const [cx,openX] of [[(booth.x0+booth.mx)/2,booth.x0],[(booth.mx+booth.x1)/2,booth.x1]])for(const [z0,z1] of [[booth.z0,booth.mz],[booth.mz,booth.z1]]){
  const zc=(z0+z1)/2,len=1.7,bx=cx+(openX<cx?.08:-.08);
  for(const s of [-1,1]){
   const edge=s<0?z0:z1;
   put(bx,.12,edge-s*.3,len,.33,.44,'#ece5d6');
-  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len,.02,.125,'#cdc4b3');
+  // The back's top edge is shaded too (it showed as a bright line inside), though its top 3cm also
+  // shows over the wainscot from outside.
+  put(bx,.45,edge-s*.12,len,.58,.12,'#f2ece0');put(bx,.73,edge-s*.12,len-.002,.02,.125,'#cdc4b3');
  }
- put(bx,.7,zc,1.25,.06,.6,table);put(bx,.12,zc,.08,.58,.08,iron);
+ shade='table';put(bx,.7,zc,1.25,.06,.6,table);shade='booth';put(bx,.12,zc,.08,.58,.08,iron);
  oval(bx,zc);
 }
 for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
  put(booth.mx,.12,zc,.06,2.5,1.6,'#4c3f33');
  for(let z=zc-.75;z<zc+.76;z+=.1)put(booth.mx,.12,z,.09,2.5,.02,'#6a5848');
 }
+shade='';
 solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
 
 // --- 6. The fountain before the booths: two stone frogs pour into a pool edged with weathered
@@ -354,7 +437,8 @@ solid(pool.x,pool.z,pool.w,pool.d);
 for(const zc of [4.6,2.5,.4,-1.7]){
  for(const s of [-1,1]){
   put(5.65,0,zc+s*.66,2.6,.3,.5,wood);put(5.65,.3,zc+s*.66,2.6,.14,.5,'#c9b79a');
-  put(5.65,.3,zc+s*.96,2.6,.85,.14,'#c4b192');put(5.65,1.15,zc+s*.96,2.64,.05,.18,wood);
+  // The back is 1mm short of the seat at each end, so their ends do not share a plane (#36).
+  put(5.65,.3,zc+s*.96,2.598,.85,.14,'#c4b192');put(5.65,1.15,zc+s*.96,2.64,.05,.18,wood);
  }
  put(5.75,.72,zc,1.5,.06,.74,table);put(5.4,0,zc,.08,.72,.08,iron);
  amber(5.6,zc);
@@ -374,7 +458,7 @@ for(let z=-2.75;z<2.66;z+=1.35)put(-7.95,0,z,.07,.95,.07,'#8a4f2c');
 for(const z of [1.9,.6,-.7,-2]){squareTable(-7.05,z);chair(-6.42,z,1,0)}
 solid(-7.05,-.1,1.9,5.4);
 put(-7,0,-3.3,2,ceiling,.2,wall);solid(-7,-3.3,2,.2);
-put(-7,1.3,-3.19,1.04,.68,.03,'#5a3d28');put(-7,1.33,-3.175,.98,.62,.01,'#9fb0be');put(-7,1.33,-3.17,.98,.18,.01,'#6b4a30');
+put(-7,1.3,-3.19,1.04,.68,.03,'#5a3d28');put(-7,1.33,-3.175,.98,.62,.01,'#9fb0be');put(-7,1.33,-3.17,.978,.18,.01,'#6b4a30');
 for(const x of [-7.3,-7,-6.7]){
  put(x,1.64,-3.165,.17,.17,.01,'#e8603c');put(x,1.69,-3.16,.07,.07,.01,'#f2c04a');
  for(const [dx,dy] of [[-.1,0],[.1,0],[0,-.1],[0,.1]])put(x+dx,1.69+dy,-3.166,.06,.06,.01,'#c8402a');
@@ -425,14 +509,14 @@ for(const x of [-3.7,-1.8]){
  put(x,1.12,-3.5,.3,.02,.3,'#cfe0ec',{round:true,glow:true});
 }
 plant(-2.7,.32,-3.5,.7,.25,20);
-put(-2.7,.12,booth.z0-.03,3.4,.03,.03,'#b9a3e0',{glow:true});
+put(-2.7,.12,booth.z0-.03,3.398,.03,.03,'#b9a3e0',{glow:true});
 solid(-2.7,-3.5,3.4,.6);
 put(-7.88,0,-4.65,.24,2.6,1.5,'#4a4540');put(-7.75,.45,-4.65,.02,1.95,1.2,'#b9d3d6',{glow:true});
 for(let i=0;i<11;i++)for(let j=0;j<10;j++){
  const z=-5.15+i*.1+Math.sin(j*.55+i*.3)*.06;
  put(-7.735,.5+j*.19,z,.01,.19,.015,'#e8f3f4',{glow:true});
 }
-put(-7.65,0,-4.65,.7,.45,1.5,'#8d8880');put(-7.62,.45,-4.65,.6,.01,1.4,'#6f8290');
+put(-7.65,0,-4.65,.7,.45,1.498,'#8d8880');put(-7.62,.45,-4.65,.6,.01,1.4,'#6f8290');
 solid(-7.65,-4.65,.7,1.5);
 stack(-6.6,-5.4,.32,.32,.9,{tones:['#5a5853','#6c6862','#4f4d49']});
 put(-6.6,.9,-5.4,.05,.55,.05,'#3f6b5c');put(-6.6,1.45,-5.4,.22,.03,.22,'#3f6b5c',{round:true});
@@ -443,8 +527,12 @@ put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#
 
 // --- Build the instanced meshes.
 const place=new T.Object3D();
+const shades={booth:light.boothShade,near:light.boothNear,high:light.boothHigh,table:light.boothTable};
 for(const [key,items] of Object.entries(parts)){
- const [shape,finish]=key.split('@'),mesh=new T.InstancedMesh(shapes[shape],finishes[finish],items.length);
+ const [shape,finish,shaded]=key.split('@');
+ const material=shaded?new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
+ const mesh=new T.InstancedMesh(shapes[shape],material,items.length);
+ mesh.name=key;
  items.forEach(([x,y,z,w,h,d,rx,ry,rz,color],i)=>{
   place.position.set(x,y,z);place.rotation.set(rx,ry,rz);place.scale.set(w,h,d);place.updateMatrix();
   mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
@@ -455,8 +543,13 @@ for(const [key,items] of Object.entries(parts)){
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(2,6,4);scene.add(lamp);
-for(const [x,y,z] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6]]){
- const bulb=new T.PointLight(light.pendant,light.pendantStrength,light.reach,2);bulb.position.set(x,y,z);scene.add(bulb);
+// The aisle, the right-hand seats, the fountain and the drink bar; then the window seats and the
+// booths (#36). The booths' light hangs over the left pair, a metre from the partition and below
+// the beams: closer to them, their faces next to it showed as bright lines. With the booths'
+// blocks shaded (light.boothShade) it is what keeps their tables bright.
+for(const [x,y,z,reach=light.reach] of [[.7,2.2,-.6],[5.6,2.2,1.4],[-2.3,2.3,1.8],[3,2.3,-4.6],
+ [-6.9,2.2,0,light.cornerReach],[-3.6,2.3,-1.5,light.cornerReach]]){
+ const bulb=new T.PointLight(light.pendant,light.pendantStrength,reach,2);bulb.position.set(x,y,z);scene.add(bulb);
 }
 // The same 0.24m clearance as walking outside.
 const margin=.24;

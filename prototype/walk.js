@@ -29,7 +29,10 @@
   const aliases = {arrowup:'w', arrowdown:'s', arrowleft:'a', arrowright:'d'};
   const clamp = THREE.MathUtils.clamp;
   const start = location.hash.slice(1);
-  let [x,z,yaw,pitch] = Object.hasOwn(views,start) ? views[start] : views.bridge;
+  // Not Object.hasOwn: Safari has it only from 15.4, and the page must start on older iPhones too,
+  // where it tells the visitor the tablet cannot open (#36).
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  let [x,z,yaw,pitch] = has(views,start) ? views[start] : views.bridge;
   // The vantage keeps its own small look-around offset; walking state is never touched.
   let glance = {yaw:0, pitch:0};
   // This rig has its own focus, lens and orbit. Walking coordinates stay in metres.
@@ -42,7 +45,29 @@
   // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
   const tabletButton = document.querySelector('#tablet-use'), tabletReach = 1.6, tabletTouch = 3;
-  let shownTablet = false, tapStart = null;
+  // Where the browser has no <dialog> (iOS before 15.4) the panel cannot open, so using the tablet
+  // says so instead of doing nothing (#36). The note is shown for noteFor ms, and goes at once when
+  // the tablet can no longer be used from here: another mode, out of the shop, or farther than a
+  // tap on it reaches. The visible note is not a live region; #status (role="status") reads it out,
+  // so it is announced once.
+  const tabletNote = document.querySelector('#tablet-note'), noteFor = 6000;
+  const noteText = 'このブラウザーではタブレットの画面を開けません。iOS 15.4 以降の Safari や、新しい版の Chrome などでお試しください。';
+  let shownTablet = false, tapStart = null, noteTimer = 0;
+  function hideNote() { clearTimeout(noteTimer); tabletNote.hidden = true }
+  function showNote() {
+    clearTimeout(noteTimer);
+    tabletNote.textContent = noteText;
+    tabletNote.hidden = false;
+    // Cleared first, so pressing again reads it out again.
+    status.textContent = '';
+    setTimeout(() => { status.textContent = noteText });
+    noteTimer = setTimeout(hideNote, noteFor);
+  }
+  // Whether a tap on the tablet would still reach it from here (the note may stay while it does).
+  function tabletInReach() {
+    const tablet = current === 'walk' && room && rooms[room].tablet;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletTouch;
+  }
   const raycaster = new THREE.Raycaster();
   const isOverview = () => current === 'overview';
   const pose = () => vista[camera.aspect < .8 ? 'narrow' : 'wide'];
@@ -76,11 +101,40 @@
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
     keys.clear(); pointers.clear();
   }
+  // Walking keeps a fixed vertical lens (78 degrees on narrow screens, 60 otherwise). On a short
+  // landscape screen (a phone on its side) that is over 100 degrees across, and looking round
+  // stretches whatever passes the edges, which made the iPhone feel seasick (#36). There the lens
+  // is held within walkAcross degrees across, in the shop and in the town: 75, chosen on the iPhone
+  // over 85 (both eased the seasickness about as much; 75 looked better). With ?debug=1 the URL's
+  // hfov (50 to 120) sets another limit, to compare on the phone.
+  const walkAcross = (() => {
+    const q = new URLSearchParams(location.search), asked = Number(q.get('hfov'));
+    return q.get('debug') === '1' && asked >= 50 && asked <= 120 ? asked : 75;
+  })();
+  // A finger dragging to look round while walking moves the scene with the finger, as the bridge
+  // view does: at the middle of the screen the scene moves walkLook px for each px of the finger,
+  // the same across and up and down, whatever the lens and the screen (#36). A fixed turn per px
+  // made the scene run faster on a landscape phone (about 1.39px per px) than upright (about 0.98),
+  // because the lens differs, and turning the phone felt seasick. 1.1, chosen on the iPhone after
+  // look=70 and 35 of the old fixed turn were too fast and too slow upright. With ?debug=1 the URL's
+  // look (50 to 200, in percent; 100 keeps the scene under the finger) sets another, to compare on
+  // the phone. It is worked out from the lens and height at each move, so it holds after the phone
+  // turns. The mouse, the overview and the bridge view keep their speed.
+  const walkLook = (() => {
+    const q = new URLSearchParams(location.search), asked = Number(q.get('look'));
+    return q.get('debug') === '1' && asked >= 50 && asked <= 200 ? asked/100 : 1.1;
+  })();
+  function walkFov() {
+    const fov = innerWidth < 600 ? 78 : 60;
+    if (!(innerHeight <= 430 && innerWidth > innerHeight)) return fov;
+    const fit = 2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(walkAcross)/2)/camera.aspect));
+    return Math.min(fov, fit);
+  }
   function size() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.fov = current === 'vista' ? lens(pose())
-      : isOverview() ? (camera.aspect < .8 ? 67 : 48) : (innerWidth < 600 ? 78 : 60);
+      : isOverview() ? (camera.aspect < .8 ? 67 : 48) : walkFov();
     const shift = current === 'vista' ? pose().shift : 0;
     if (shift) camera.setViewOffset(innerWidth, innerHeight, 0, shift*innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
@@ -99,6 +153,7 @@
       return;
     }
     clearInput();
+    hideNote();
     current = next;
     glance = {yaw:0, pitch:0};
     document.body.classList.toggle('overview', next === 'overview');
@@ -139,6 +194,7 @@
     return nearDoor()?.[3] ? 'enter' : null;
   }
   function leaveRoom() {
+    hideNote();
     status.textContent = `${rooms[room].shop}を出ました`;
     room = null;
   }
@@ -163,7 +219,7 @@
   onTap(doorButton, useDoor);
   function tabletOffer() {
     const tablet = current === 'walk' && room && rooms[room].tablet;
-    return !!tablet && omachido.available && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
+    return !!tablet && Math.hypot(x-tablet.x,z-tablet.z) < tabletReach;
   }
   // Opens the demo over the scene. Walking state (x, z, yaw, pitch) is left as it is, so closing
   // returns to the same place, heading and tilt. The same half-second lock as the door keeps a
@@ -171,6 +227,8 @@
   function openTablet() {
     if (omachido.isOpen() || performance.now() < lockedUntil) return false;
     clearInput();
+    // The same lock keeps a touch's click after its pointerup from reading the note out twice.
+    if (!omachido.available) { showNote(); lockedUntil = performance.now() + 500; return true }
     return omachido.open(() => {
       clearInput();
       lockedUntil = performance.now() + 500;
@@ -282,6 +340,7 @@
   canvas.onpointermove = e => {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    if (p.moved) { p.x=e.clientX; p.y=e.clientY; p.moved=false; return }
     // A press that wanders 10px or more is a drag to look around, not a tap on the tablet.
     if (tapStart?.id === e.pointerId && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y) >= 10) tapStart = null;
     const two = pointers.size === 2 && isOverview();
@@ -303,8 +362,9 @@
       orbit.bearing -= dx*.006;
       orbit.elevation = clamp(orbit.elevation+dy*.004,.30,1.24);
     } else if (pointers.size === 1) {
-      yaw -= dx*.005;
-      pitch = clamp(pitch-dy*.004,-.85,.86);
+      const touch = e.pointerType === 'touch', k = walkLook*2*Math.tan(camera.fov*Math.PI/360)/innerHeight;
+      yaw -= dx*(touch ? k : .005);
+      pitch = clamp(pitch-dy*(touch ? k : .004),-.85,.86);
     }
     dirty=true;
   };
@@ -351,6 +411,7 @@
     }
     const tablet = tabletOffer();
     if (tablet !== shownTablet) tabletButton.hidden = !(shownTablet = tablet);
+    if (!tabletNote.hidden && !tabletInReach()) hideNote();
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
@@ -384,6 +445,9 @@
   }
   // #vista-b is kept for links made while two vistas were compared; #vista-a opens on the bridge.
   const openings = {vista:'vista', 'vista-b':'vista', overview:'overview'};
-  if (Object.hasOwn(openings,start)) mode(openings[start]);
-  onresize=size; size(); requestAnimationFrame(frame);
+  if (has(openings,start)) mode(openings[start]);
+  // Turning the phone with a finger down moves where that finger sits on the page, so its next
+  // move only takes the new place, rather than turning the view by the jump (#36).
+  onresize = () => { for (const p of pointers.values()) p.moved = true; size() };
+  size(); requestAnimationFrame(frame);
 })();
