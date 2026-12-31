@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PISOLAの店内の再現（#24・#26・#30・#33・#36） ｜ 川辺の制作街</title>
+<title>PISOLAの店内の再現（#24・#26・#30・#33・#36・#39） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
@@ -27,7 +27,29 @@
   [hidden] { display: none }
   @media(max-width:620px){body{padding:12px}.pair,.mobile .pair,.triple,.mobile .triple{grid-template-columns:1fr}}
 </style>
-<header><h1>PISOLAの店内の再現（#24・#26・#30・#33・#36）</h1><a href="walk.html">街を開く →</a></header>
+<header><h1>PISOLAの店内の再現（#24・#26・#30・#33・#36・#39）</h1><a href="walk.html">街を開く →</a></header>
+<p class="note"><strong>#39 全席にお客さんを座らせた（最新の実装）</strong>　16卓・52席のすべてに、顔のない箱のお客さんを座らせた（半個室16・右側16・中央4・窓際8・手前のブース8）。ユーザーは下の候補から<strong>案A（顔なし）と食器あり</strong>を選び、姿勢・髪・体つき・食器の直しを指示した。直したあとの全員分が、下の最初の節の「変更後」。姿勢は6種（食べる・グラスを持つ・話す・もたれる・腕を組む・ほおづえ）で、同じ卓に同じ姿勢はない。髪は5種（短い・生え際の後ろに下がった短髪・肩まで・後ろで丸めた・結んで下げた）と6色（白髪を含む）。大人の大きさは0.95〜1.05倍、子どもは2人（0.84倍）。食器は、料理の皿とグラス31人、食べ終わった皿とグラス12人、飲み物だけ9人。半個室の16人は体のすべての箱が席と同じ0.18倍で、手に持つグラスも体と同じ0.18倍。</p>
+<div class="wide"><table>
+  <tr><th>窓</th><th>版</th><th>箱（まとめ描き）</th><th>描画の回数：入った直後／1周</th><th>三角形：入った直後／1周</th><th>フレーム間隔の中央値（FPS 換算）</th><th>95パーセンタイル</th><th>初めて入ったときの1フレーム</th></tr>
+  <tr><td>1280×800</td><td>変更前 f7dc569</td><td>2,893</td><td>9／4〜9</td><td>36,762／34,420〜36,762</td><td>16.7／16.7ms（59.9）</td><td>16.8／16.8ms</td><td>100・117・50ms</td></tr>
+  <tr><td>1280×800</td><td>#39</td><td>3,939（+1,046）</td><td>9／4〜9</td><td>49,314／43,132〜49,314（+34%）</td><td>16.7／16.7ms（59.9）</td><td>16.8／16.8ms</td><td>50・150・50ms</td></tr>
+  <tr><td>375×812（模擬）</td><td>変更前 f7dc569</td><td>2,893</td><td>9／4〜9</td><td>36,762／34,420〜36,762</td><td>16.7／16.7ms（59.9）</td><td>16.8／16.8ms</td><td>50・167・33ms</td></tr>
+  <tr><td>375×812（模擬）</td><td>#39</td><td>3,939（+1,046）</td><td>9／4〜9</td><td>49,314／43,132〜49,314（+34%）</td><td>16.7／16.7ms（59.9）</td><td>16.9／16.8ms</td><td>83・84・50ms</td></tr>
+</table></div>
+<p class="note">1人の箱は食器込みで18〜21個、平均20.1個。測り方はこれまでと同じ（入った位置で Q を押し続けて旋回し、91フレームのうち最初の11フレームを除いた80の間隔を2回）。初めて入ったときの1フレームは、Chrome を毎回起動し直し、描き方の保存を切って3回測った（これまでの「毎回新しいプロファイル」とは条件が違うので、上の表の中だけで比べる）。回ごとの揺れが大きく、変更による差は読み取れない。PC は60FPSに張り付くので、iPhone の FPS はユーザーが確かめる。</p>
+<p class="note">座標で確かめたこと：今ある2,893個の箱の行列と色は変更前と同じ。通れる場所は0.2m 格子で1,877点のまま、すべて入った位置とつながる。お客さんの箱が家具・壁・ほかのお客さんに4mm 以上めり込む所は0、同じ平面で重なって縞になる面は0、靴の底は全員が床から1mm。皿と料理は、手・前腕・ほかの人の皿・グラスと重ならず、皿とグラスはテーブルの端からはみ出さない（レビューのあと、皿を6cm 奥へ動かした）。体と首のあいだの隙間は0。入った直後のタブレットの枠の中は、1280×800・375×812・393×635・852×393 のどれも変更前と画素まで同じ（画面全体では 2.8%・0.1%・0.7%・3.4% が、奥の席のお客さんで変わる）。縦長の画面では、入った直後にはお客さんがほとんど見えず、少し右を向くと見える（下の「少し右を向く」）。半個室でお客さんが入って変わった画素の明るさ（輝度 0〜255）は平均 34〜35・明るい方から5%の所で 69〜72 で、入る前の同じ画素（47〜51・81〜82）より暗く、浮いて見えない。</p>
+<p class="note">視点（目の高さ1.6m、(x, z)・向き・見下ろし。どれも歩いて行ける場所）：入った直後 (-0.75, 4.3)・0・0.44、少し右を向く (-0.75, 4.3)・-0.6・0.1、通路 (1.4, 2.6)・-0.1・0.12、半個室 (1.1, -0.65)・1.5708・0.15、窓際 (-5.3, 2.6)・0.25・0.1、右側の席 (2.95, 2.5) から (5.6, 2.5) を見る、手前のブース (-5.2, 3.4) から (-5.6, 5.2) を見る。変更前は f7dc569 の店内を同じ視点で撮った。</p>
+<p class="note"><strong>#39 段階1の候補（案A と食器ありを採用。比べた資料）</strong>　PISOLA を満席にする前に、お客さんの見た目を3案で比べた。画像は下の2番目の節。<strong>候補の時点では店内のファイルを変えていない</strong>（リポジトリの外に写した <code>prototype/</code>（f7dc569）に、右側の1卓4人と半個室の1室4人だけを置いて撮った）。3案とも、座る場所・服と髪と肌の色・姿勢は同じ。<strong>案A</strong>：顔なし。大きめの箱だけ。<strong>案B</strong>：案A に、目・鼻・前髪・横や後ろの髪・襟・袖口を足す。目は黒い四角にせず、肌を少し濃くした色（肌の0.66倍）の、伏せたまぶたのような細い横の線にした。<strong>案C</strong>：頭と胴を噴水の像と同じ5cm のボクセルで丸みを付け、腕と脚も段を付ける。顔は描かない。半個室の4人は体の全部の箱を席と同じ 0.18倍で描いた。食器は案A の同じ卓で、1人に皿とグラスを1つずつ。</p>
+<div class="wide"><table>
+  <tr><th>案</th><th>1人の箱（8人の実数の平均）</th><th>52人で増える箱</th><th>52人で増える三角形</th><th>入った直後の三角形（今は 36,762）</th><th>描画の回数（入った直後。8人で実測）</th></tr>
+  <tr><td>A 顔なし</td><td>15.5（124箱／8人）</td><td>806</td><td>9,672</td><td>46,434（+26%）</td><td>9（今と同じ）</td></tr>
+  <tr><td>B 控えめな目</td><td>23.75（190箱／8人）</td><td>1,235</td><td>14,820</td><td>51,582（+40%）</td><td>9（同）</td></tr>
+  <tr><td>C 細かいボクセル</td><td>89.5（716箱／8人）</td><td>4,654</td><td>55,848</td><td>92,610（+152%）</td><td>9（同）</td></tr>
+  <tr><td>食器（どの案にも足せる）</td><td>2</td><td>104</td><td>1,248</td><td>上の値に足す（案A なら 47,682、+30%）</td><td>9（同）</td></tr>
+</table></div>
+<p class="note">箱の数は8人で実際に数え、52人分は1人の平均×52で見積もった（1箱は12三角形。直したあとの実際の数は上の表）。見て分かったこと：離れると案A と案B の差は小さく、案B の目は近くで見分けられる程度。案C は丸みが出るが、肌や服に段の陰が多く、大きな箱でできた椅子やテーブルより細かく見える。半個室では、お客さんのいる画素の明るさ（輝度 0〜255、近くから）の平均は 35〜37、明るい方から5%の所で 60 で、同じ画素の人を置く前（ベンチ・テーブル・仕切り。53前後と82）より暗く、浮いて見えない。形と服の色は分かる。</p>
+<p class="note">撮影：Windows 版 Chrome（窓あり）。1280×800 は画素比1（画角 縦60°）、375×812 は画素比3の模擬（描く解像度は上限の1.6倍で 600×1299、画角 縦78°）。UI を除いた canvas だけ。目の高さ1.6m、(x, z) → 見る先：右側の席の近く＝隣の通路 (2.95, 2.5) → (5.6, 2.5)、離れた所＝入口側の花台の横 (1.4, 2.7) → (5.4, 2.5)。半個室の近く＝隣の通路 (0.6, -0.65) → (-1.7, -0.65)、離れた所＝入口側の斜め (1.9, 0.6) → (-1.5, -0.6)。離れた所からの半個室は、手前の柱とカーテンで奥側の2人だけが見える。どの位置も歩いて行ける場所。</p>
+<p class="note">ここから下の #36 までの節で「最新の実装」「#36 最新」と書いてあるのは、<strong>f7dc569（PR #38 のマージ）時点</strong>の版のこと。#39 のお客さんはまだいない。</p>
 <p class="note"><strong>B5（#36）：ユーザーが選んだ案</strong>　明るさは<strong>1-B（点光源を2つ足して6つ）を採用</strong>、植木は<strong>2-A（今のまま）を採用</strong>。1-A・1-C・2-B・2-C は不採用で、比べた資料として残している。採用した 1-B は、候補の画像で半個室の仕切りの縁に出た細い明るい線と、パーゴラの格子の上の明るさを抑えるため、半個室の灯りを (-2.6, 2.5, -1.5) から (-3.6, 2.3, -1.5)（仕切りから約1m、梁より下）へ移した。<strong>「採用（最新の実装）」の画像は、この PR の実装から撮った</strong>。縦長で植木を動かしても噴水の像が見えないのは、像が画面の左の端（横の画角の外側ぎりぎり）にあるため。<code>&lt;dialog&gt;</code> がない環境（iOS 15.4 より前）では、タブレットを使おうとすると開けないことを案内するようにした（下の画像）。</p>
 <p class="note"><strong>B5（#36）の追加：iPhone での確認のあと</strong>　ユーザーが iPhone で 1d81e9b を確かめ、横向きで見回すと画面が伸び縮みして酔うことと、半個室を店内より少し暗くしたいことの2点が出た。<strong>半個室は 3-B に決まった</strong>（ただし暗くするのは半個室の内側だけ。下の表と画像は、その版から撮った）。そのあと fc1367f を iPhone で見て、<strong>横向きの画角の上限は 75° に決まった</strong>（85° と酔いにくさはほぼ同じで、見え方が好み）。半個室は、0.55倍でも iPhone ではまだ明るいので、0.40倍と0.25倍を作った。6da23d7 を iPhone で見ると0.25倍でもまだ明るかったので、暗くする場所を広げ、a4c7ea7 で数字を変えながら比べた。<strong>半個室の暗さは 0.18倍に決まった</strong>（15が良く、ほんの少しだけ明るくしたいため）。URL で暗さを変える切り替え（<code>&amp;booth=</code>）は外した。0.55倍〜0.10倍の画像は、比べた資料として残している。<strong>4acdcf5 を iPhone の Safari と LINE で確かめ、見回す速さは 50%、半個室は 0.18倍で確定した</strong>。縦向きの見え方と動き、タブレットの3つのタブ（お客様の受付・スタッフ画面・開発の過程）は問題なし。FPS は Safari 60／42。</p>
 <p class="note"><strong>B5（#36）の追加：横向きで見回す速さ（50% に決まった）</strong>　a4c7ea7 を iPhone で見て、横向きで見回すと、まだ少し酔った（FPS は Safari 60／45）。歩くモードの見回しは、ドラッグ1px につき左右 0.005・上下 0.004 rad で決まっていて、横向きの画面では指の動きより速く景色が動く。そこで、<strong>高さ430px以下の横画面で、指でドラッグしたときだけ</strong>、左右と上下を同じ割合で遅くした。4acdcf5 で 100・60・40 などを iPhone で比べ、<strong>元の速さの 50% に決まった</strong>。<code>debug=1</code> のときだけ、<code>review/walk.html?debug=1&amp;look=20</code>〜<code>100</code> で比べる切り替えを残している（100が元の速さ）。縦向き、PC のマウス、横向きの画面でのマウス、「街を眺める」「橋の眺め」の速さは変えていない。指を離したあとに動き続けたり、遅れて動いたりしない（見回しは指の動きをそのまま角度にしていて、慣性や追いかけはない）。（ここまでは 4acdcf5〜6bb5340 の話）</p>
@@ -164,7 +186,73 @@
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
-  <h2>B5（#36）：半個室の暗さ 0.18倍を採用（最新の実装から撮影）</h2>
+  <h2>#39 全席にお客さんを座らせた（左：変更前 f7dc569、右：変更後）</h2>
+  <h3>入った直後</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-first-1280x800.jpg"><img src="pisola39-before-first-1280x800.jpg" alt="PC・入った直後・変更前"></a></figure>
+    <figure><figcaption>変更後（タブレットは同じ。奥の席に人が見える）</figcaption><a href="pisola39-after-first-1280x800.jpg"><img src="pisola39-after-first-1280x800.jpg" alt="PC・入った直後・変更後。タブレットの右奥の席にお客さんが見える"></a></figure>
+  </div>
+  <h3>少し右を向く（入った位置のまま）</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-turn-right-1280x800.jpg"><img src="pisola39-before-turn-right-1280x800.jpg" alt="PC・入った位置から右・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-turn-right-1280x800.jpg"><img src="pisola39-after-turn-right-1280x800.jpg" alt="PC・入った位置から右・変更後"></a></figure>
+  </div>
+  <h3>通路</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-aisle-1280x800.jpg"><img src="pisola39-before-aisle-1280x800.jpg" alt="PC・通路・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-aisle-1280x800.jpg"><img src="pisola39-after-aisle-1280x800.jpg" alt="PC・通路・変更後"></a></figure>
+  </div>
+  <h3>半個室（0.18倍）</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-booth-1280x800.jpg"><img src="pisola39-before-booth-1280x800.jpg" alt="PC・半個室・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-booth-1280x800.jpg"><img src="pisola39-after-booth-1280x800.jpg" alt="PC・半個室・変更後。席と同じ暗さの4人"></a></figure>
+  </div>
+  <h3>窓際</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-window-1280x800.jpg"><img src="pisola39-before-window-1280x800.jpg" alt="PC・窓際・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-window-1280x800.jpg"><img src="pisola39-after-window-1280x800.jpg" alt="PC・窓際・変更後"></a></figure>
+  </div>
+  <h3>右側の席</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-table-near-1280x800.jpg"><img src="pisola39-before-table-near-1280x800.jpg" alt="PC・右側の席・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-table-near-1280x800.jpg"><img src="pisola39-after-table-near-1280x800.jpg" alt="PC・右側の席・変更後。4人が違う姿勢で座る"></a></figure>
+  </div>
+  <h3>手前のブース</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-front-side-1280x800.jpg"><img src="pisola39-before-front-side-1280x800.jpg" alt="PC・手前のブース・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-front-side-1280x800.jpg"><img src="pisola39-after-front-side-1280x800.jpg" alt="PC・手前のブース・変更後"></a></figure>
+  </div>
+  <h2>#39 段階1の候補（案A と食器ありを採用。姿勢・髪・食器を直す前）</h2>
+  <h3>右側の席：近く（隣の通路から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-table-near-1280x800.jpg"><img src="pisola39-a-table-near-1280x800.jpg" alt="PC・右側の席の近く・案A。顔のない箱の4人が向かい合って座る"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-table-near-1280x800.jpg"><img src="pisola39-b-table-near-1280x800.jpg" alt="PC・右側の席の近く・案B。肌を濃くした細い線の目と、前髪・襟がある"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-table-near-1280x800.jpg"><img src="pisola39-c-table-near-1280x800.jpg" alt="PC・右側の席の近く・案C。5cmのボクセルで丸みを付けた4人"></a></figure>
+  </div>
+  <h3>右側の席：少し離れた所（入口側から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-table-far-1280x800.jpg"><img src="pisola39-a-table-far-1280x800.jpg" alt="PC・右側の席を入口側から・案A"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-table-far-1280x800.jpg"><img src="pisola39-b-table-far-1280x800.jpg" alt="PC・右側の席を入口側から・案B"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-table-far-1280x800.jpg"><img src="pisola39-c-table-far-1280x800.jpg" alt="PC・右側の席を入口側から・案C"></a></figure>
+  </div>
+  <h3>半個室（0.18倍）：近く（隣の通路から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-booth-near-1280x800.jpg"><img src="pisola39-a-booth-near-1280x800.jpg" alt="PC・半個室の近く・案A。席と同じ暗さの4人"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-booth-near-1280x800.jpg"><img src="pisola39-b-booth-near-1280x800.jpg" alt="PC・半個室の近く・案B。席と同じ暗さの4人"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-booth-near-1280x800.jpg"><img src="pisola39-c-booth-near-1280x800.jpg" alt="PC・半個室の近く・案C。席と同じ暗さの4人"></a></figure>
+  </div>
+  <h3>半個室（0.18倍）：少し離れた所（入口側から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-booth-far-1280x800.jpg"><img src="pisola39-a-booth-far-1280x800.jpg" alt="PC・半個室を入口側から・案A"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-booth-far-1280x800.jpg"><img src="pisola39-b-booth-far-1280x800.jpg" alt="PC・半個室を入口側から・案B"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-booth-far-1280x800.jpg"><img src="pisola39-c-booth-far-1280x800.jpg" alt="PC・半個室を入口側から・案C"></a></figure>
+  </div>
+  <h3>食器なしと、あり（同じ卓、案A）</h3>
+  <div class="pair">
+    <figure><figcaption>食器なし</figcaption><a href="pisola39-a-table-near-1280x800.jpg"><img src="pisola39-a-table-near-1280x800.jpg" alt="PC・右側の席・食器なし"></a></figure>
+    <figure><figcaption>食器あり（1人に皿とグラスを1つずつ）</figcaption><a href="pisola39-ware-table-near-1280x800.jpg"><img src="pisola39-ware-table-near-1280x800.jpg" alt="PC・右側の席・皿とグラスあり"></a></figure>
+  </div>
+  <h2>B5（#36）：半個室の暗さ 0.18倍を採用（f7dc569 時点の実装。#39 のお客さんが入る前）</h2>
   <div class="triple">
     <figure><figcaption>通路から（0.18倍）</figcaption><a href="pisola36-booth-18-aisle-1280x800.jpg"><img src="pisola36-booth-18-aisle-1280x800.jpg" alt="PC・通路・0.18倍"></a></figure>
     <figure><figcaption>通路から半個室を覗く（0.18倍）</figcaption><a href="pisola36-booth-18-front-1280x800.jpg"><img src="pisola36-booth-18-front-1280x800.jpg" alt="PC・通路から半個室・0.18倍。ベンチとテーブルの形は分かる"></a></figure>
@@ -346,7 +434,73 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
-  <h2>B5（#36）：半個室の暗さ 0.18倍を採用（最新の実装から撮影）</h2>
+  <h2>#39 全席にお客さんを座らせた（左：変更前 f7dc569、右：変更後）</h2>
+  <h3>入った直後</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-first-375x812.jpg"><img src="pisola39-before-first-375x812.jpg" alt="スマホ・入った直後・変更前"></a></figure>
+    <figure><figcaption>変更後（タブレットは同じ）</figcaption><a href="pisola39-after-first-375x812.jpg"><img src="pisola39-after-first-375x812.jpg" alt="スマホ・入った直後・変更後。お客さんはほとんど見えない"></a></figure>
+  </div>
+  <h3>少し右を向く（入った位置のまま）</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-turn-right-375x812.jpg"><img src="pisola39-before-turn-right-375x812.jpg" alt="スマホ・入った位置から右・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-turn-right-375x812.jpg"><img src="pisola39-after-turn-right-375x812.jpg" alt="スマホ・入った位置から右・変更後。奥の席のお客さんが見える"></a></figure>
+  </div>
+  <h3>通路</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-aisle-375x812.jpg"><img src="pisola39-before-aisle-375x812.jpg" alt="スマホ・通路・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-aisle-375x812.jpg"><img src="pisola39-after-aisle-375x812.jpg" alt="スマホ・通路・変更後"></a></figure>
+  </div>
+  <h3>半個室（0.18倍）</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-booth-375x812.jpg"><img src="pisola39-before-booth-375x812.jpg" alt="スマホ・半個室・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-booth-375x812.jpg"><img src="pisola39-after-booth-375x812.jpg" alt="スマホ・半個室・変更後。席と同じ暗さの4人"></a></figure>
+  </div>
+  <h3>窓際</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-window-375x812.jpg"><img src="pisola39-before-window-375x812.jpg" alt="スマホ・窓際・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-window-375x812.jpg"><img src="pisola39-after-window-375x812.jpg" alt="スマホ・窓際・変更後"></a></figure>
+  </div>
+  <h3>右側の席</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-table-near-375x812.jpg"><img src="pisola39-before-table-near-375x812.jpg" alt="スマホ・右側の席・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-table-near-375x812.jpg"><img src="pisola39-after-table-near-375x812.jpg" alt="スマホ・右側の席・変更後。4人が違う姿勢で座る"></a></figure>
+  </div>
+  <h3>手前のブース</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola39-before-front-side-375x812.jpg"><img src="pisola39-before-front-side-375x812.jpg" alt="スマホ・手前のブース・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola39-after-front-side-375x812.jpg"><img src="pisola39-after-front-side-375x812.jpg" alt="スマホ・手前のブース・変更後"></a></figure>
+  </div>
+  <h2>#39 段階1の候補（案A と食器ありを採用。姿勢・髪・食器を直す前）</h2>
+  <h3>右側の席：近く（隣の通路から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-table-near-375x812.jpg"><img src="pisola39-a-table-near-375x812.jpg" alt="スマホ・右側の席の近く・案A。顔のない箱の4人が向かい合って座る"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-table-near-375x812.jpg"><img src="pisola39-b-table-near-375x812.jpg" alt="スマホ・右側の席の近く・案B。肌を濃くした細い線の目と、前髪・襟がある"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-table-near-375x812.jpg"><img src="pisola39-c-table-near-375x812.jpg" alt="スマホ・右側の席の近く・案C。5cmのボクセルで丸みを付けた4人"></a></figure>
+  </div>
+  <h3>右側の席：少し離れた所（入口側から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-table-far-375x812.jpg"><img src="pisola39-a-table-far-375x812.jpg" alt="スマホ・右側の席を入口側から・案A"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-table-far-375x812.jpg"><img src="pisola39-b-table-far-375x812.jpg" alt="スマホ・右側の席を入口側から・案B"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-table-far-375x812.jpg"><img src="pisola39-c-table-far-375x812.jpg" alt="スマホ・右側の席を入口側から・案C"></a></figure>
+  </div>
+  <h3>半個室（0.18倍）：近く（隣の通路から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-booth-near-375x812.jpg"><img src="pisola39-a-booth-near-375x812.jpg" alt="スマホ・半個室の近く・案A。席と同じ暗さの4人"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-booth-near-375x812.jpg"><img src="pisola39-b-booth-near-375x812.jpg" alt="スマホ・半個室の近く・案B。席と同じ暗さの4人"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-booth-near-375x812.jpg"><img src="pisola39-c-booth-near-375x812.jpg" alt="スマホ・半個室の近く・案C。席と同じ暗さの4人"></a></figure>
+  </div>
+  <h3>半個室（0.18倍）：少し離れた所（入口側から）</h3>
+  <div class="triple">
+    <figure><figcaption>案A 顔なし</figcaption><a href="pisola39-a-booth-far-375x812.jpg"><img src="pisola39-a-booth-far-375x812.jpg" alt="スマホ・半個室を入口側から・案A"></a></figure>
+    <figure><figcaption>案B 控えめな目</figcaption><a href="pisola39-b-booth-far-375x812.jpg"><img src="pisola39-b-booth-far-375x812.jpg" alt="スマホ・半個室を入口側から・案B"></a></figure>
+    <figure><figcaption>案C 細かいボクセル</figcaption><a href="pisola39-c-booth-far-375x812.jpg"><img src="pisola39-c-booth-far-375x812.jpg" alt="スマホ・半個室を入口側から・案C"></a></figure>
+  </div>
+  <h3>食器なしと、あり（同じ卓、案A）</h3>
+  <div class="pair">
+    <figure><figcaption>食器なし</figcaption><a href="pisola39-a-table-near-375x812.jpg"><img src="pisola39-a-table-near-375x812.jpg" alt="スマホ・右側の席・食器なし"></a></figure>
+    <figure><figcaption>食器あり（1人に皿とグラスを1つずつ）</figcaption><a href="pisola39-ware-table-near-375x812.jpg"><img src="pisola39-ware-table-near-375x812.jpg" alt="スマホ・右側の席・皿とグラスあり"></a></figure>
+  </div>
+  <h2>B5（#36）：半個室の暗さ 0.18倍を採用（f7dc569 時点の実装。#39 のお客さんが入る前）</h2>
   <div class="triple">
     <figure><figcaption>通路から（0.18倍）</figcaption><a href="pisola36-booth-18-aisle-375x812.jpg"><img src="pisola36-booth-18-aisle-375x812.jpg" alt="スマホ幅・通路・0.18倍"></a></figure>
     <figure><figcaption>通路から半個室を覗く（0.18倍）</figcaption><a href="pisola36-booth-18-front-375x812.jpg"><img src="pisola36-booth-18-front-375x812.jpg" alt="スマホ幅・通路から半個室・0.18倍。ベンチとテーブルの形は分かる"></a></figure>

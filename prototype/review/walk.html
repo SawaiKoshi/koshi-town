@@ -2142,6 +2142,160 @@ solid(-6.6,-5.4,.4,.4);
 // A sconce on the corridor wall.
 put(-4.5,2.1,back+.08,.3,.32,.14,'#a0532c');put(-4.5,2.06,back+.08,.24,.04,.1,'#ffd9a0',{glow:true});
 
+// --- 11. The guests (#39): every seat is taken, which is why there is a wait at the reception. They
+// are plain blocks without faces, like the furniture, and nobody in particular. They only use put(),
+// so they join the batches above and add no draw calls; those in the curtained booths take the
+// benches' shade. They come last and leave the room's random numbers alone, so every block before
+// them stays as it was, and they sit inside the furniture's own solids, so walking does not change.
+const cloth={navy:'#4d5f78',slate:'#64788a',teal:'#4f7c7a',moss:'#5f7558',olive:'#7c7d52',ochre:'#b98f4a',rust:'#a35f3f',
+ brick:'#8f4c40',plum:'#77546a',sand:'#bfa67e',cream:'#d8cbb2',grey:'#8d8a84',sage:'#a3b08c',sky:'#9db4c0',rose:'#c08f80'};
+const trousers={ink:'#3f4650',coal:'#4a4745',denim:'#54606b',earth:'#6b5648',stone:'#80735f'};
+const hairs={black:'#2b211d',dark:'#3d2b22',brown:'#5a3c28',tea:'#7a5334',grey:'#8c8781',white:'#c9c3b8'};
+const skins=['#e3bb97','#dcae88','#cf9d76','#b98560'];
+const foods={pasta:'#d9a441',tomato:'#b8482f',salad:'#6f8f45',pizza:'#cf7f36'};
+// How the arms are held, and how far the upper body leans (forward is positive) and the head nods.
+// Each hand is [across, up, forward] from the middle of the back at the seat's top: t is the table's
+// top and e its edge seen from there, k the guest's size. An elbow is worked out unless it is given.
+const poses={
+ // Bringing a bite up from the plate, the other hand beside it.
+ eat:(t,e)=>({lean:.16,nod:.24,right:{hand:[.05,t+.18,e+.02]},left:{hand:[.14,t+.05,e+.05],out:true}}),
+ // Holding the glass before the chin.
+ drink:(t,e,k)=>({lean:.03,nod:-.04,right:{hand:[.05,.53*k,.31]},left:{hand:[.12,t+.045,e+.04],out:true}}),
+ // Turned to somebody at the table, one hand raised, the other in the lap.
+ talk:(t,e)=>({lean:.06,nod:0,right:{hand:[.22,t+.14,e-.01]},left:{hand:[.07,.18,Math.min(.31,e-.06)]}}),
+ // Leaning back, hands in the lap, short of the table.
+ back:(t,e)=>({lean:-.13,hip:.07,nod:.03,right:{hand:[.05,.185,Math.min(.34,e-.05)]},left:{hand:[.08,.185,Math.min(.29,e-.08)]}}),
+ // Both forearms folded on the table's edge.
+ fold:(t,e)=>({lean:.12,nod:.05,right:{hand:[-.03,t+.045,e+.09],elbow:[.27,t+.05,e+.03]},left:{hand:[.03,t+.115,e+.06],elbow:[.27,t+.05,e+.0]}}),
+ // Chin on one hand, that elbow on the table.
+ chin:(t,e,k)=>({lean:.17,nod:.06,right:{hand:[.05,.57*k,.33],elbow:[.15,t+.05,e+.05]},left:{hand:[.1,t+.045,e+.04],out:true}})
+};
+const up=new T.Vector3(0,1,0),spin=new T.Euler(),turnOf=new T.Quaternion(),spot=new T.Vector3(),unit=new T.Vector3();
+// A block given by its middle and size in a frame of its own (a matrix without scale).
+function block(frame,u,y,v,w,h,d,color,turned){
+ spot.set(u,y,v).applyMatrix4(frame);turnOf.setFromRotationMatrix(frame);
+ if(turned)turnOf.multiply(turned);
+ spin.setFromQuaternion(turnOf);
+ put(spot.x,spot.y-h/2,spot.z,w,h,d,color,{rx:spin.x,ry:spin.y,rz:spin.z});
+}
+// A block of width w and thickness h from one point to another. Steep ones stand on their end, so the
+// lighter upper edge stays on top.
+function limb(frame,a,b,w,h,color){
+ const along=b.clone().sub(a),length=along.length(),mid=a.clone().addScaledVector(along,.5);
+ along.divideScalar(length);
+ if(Math.abs(along.y)>.7)block(frame,mid.x,mid.y,mid.z,w,length,h,color,new T.Quaternion().setFromUnitVectors(up,along.multiplyScalar(Math.sign(along.y))));
+ else block(frame,mid.x,mid.y,mid.z,w,h,length,color,new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(b,a,up)));
+}
+// Hair follows the head: a layer 3mm outside it, a thin rounding on the crown (a tall one looked like
+// a cap), and the back of the cut.
+function hair(head,cut,color){
+ const bare=cut==='crop'?.05:0;
+ block(head,0,.219,.01-bare/2,.206,.044,.216-bare,color);
+ block(head,0,.247,.004-bare/2,.178,.014,.186-bare,color);
+ if(cut==='shoulder')block(head,0,.065,-.045,.222,.28,.12,color);
+ else block(head,0,cut==='crop'?.14:.125,-.05,.208,cut==='crop'?.13:.16,.1,color);
+ if(cut==='bun')block(head,0,.17,-.135,.09,.085,.075,color);
+ if(cut==='pony')block(head,0,.07,-.125,.06,.2,.05,color);
+}
+// One guest. The seat: x, z is the middle of the back, turn its heading (0 looks along +Z), S the
+// seat's top, F the floor, knee and ankle, edge and top of the table. to is the seat they look at.
+function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},words,mirror,to){
+ const [pose,cut,tone,skin,shirt,legs,size,dish,sleeve]=words.split(' '),k=+size,t=top-S;
+ const {lean,nod,hip=0,...arms}=poses[pose](t,edge,k),side=mirror?-1:1;
+ const wear=cloth[shirt],bare=skins[skin],low=trousers[legs],small=(1+k)/2;
+ const body=new T.Matrix4().makeRotationY(turn).setPosition(x,S,z);
+ // The seat and thighs are the trousers' blocks, flat on the seat; the shirt leans from just above.
+ const trunk=new T.Matrix4().makeRotationX(lean).setPosition(0,.03,.1+hip);
+ const at=(u,y,v)=>new T.Vector3(u,y,v).applyMatrix4(trunk),inBody=body.clone().multiply(trunk);
+ shade=seatShade;
+ for(const s of [-1,1]){
+  block(body,s*.084,.064,(.012+hip+knee+.045)/2,.168,.124,knee+.045-.012-hip,low);
+  limb(body,new T.Vector3(s*.09,.03,knee),new T.Vector3(s*.09,F-S+.05,ankle),.11,.088,low);
+  block(body,s*.09,F-S+.029,ankle+.04,.096,.058,.2,'#3a302a');
+ }
+ block(inBody,0,(.06+.53*k)/2,0,.36*k,.53*k-.06,.2*small,wear);
+ block(inBody,0,.58*k,.004,.092,.1*k,.092,bare);
+ // The head stays level however the body leans, and turns at most .75 towards the one looked at.
+ let yaw=0;
+ if(to){yaw=Math.atan2(to.x-x,to.z-z)-turn;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));yaw=Math.max(-.75,Math.min(.75,yaw))}
+ const head=body.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(nod,yaw,0,'YXZ')).setPosition(at(0,.605*k,.012)));
+ block(head,0,.1175*small,.01,.2,.235*small,.21,bare);
+ hair(head.clone().multiply(new T.Matrix4().setPosition(0,.235*(small-1),0)),cut,hairs[tone]);
+ for(const [name,s] of [['right',side],['left',-side]]){
+  const {hand,elbow,out}=arms[name],from=at(s*.212*k,.5*k,0),grip=new T.Vector3(s*hand[0],hand[1],hand[2]);
+  let bend;
+  if(elbow)bend=new T.Vector3(s*elbow[0],elbow[1],elbow[2]);
+  else{
+   // Both halves are 26cm for a full-sized guest; the elbow drops, or points out over the table.
+   const reach=grip.clone().sub(from),half=reach.length()/2;
+   const pole=out?new T.Vector3(s,-.12,-.1):new T.Vector3(s*.45,-1,-.25);
+   pole.addScaledVector(reach,-pole.dot(reach)/reach.lengthSq()).normalize();
+   bend=from.clone().addScaledVector(reach,.5).addScaledVector(pole,Math.sqrt(Math.max(.002,(.26*k)**2-half*half)));
+  }
+  const tip=grip.clone().addScaledVector(unit.copy(grip).sub(bend).normalize(),.07);
+  limb(body,from,bend,.092,.1,wear);
+  if(sleeve)limb(body,bend,tip,.066,.066,bare);
+  else{limb(body,bend,grip,.078,.078,wear);limb(body,grip,tip,.064,.05,bare)}
+ }
+ // What stands before them: a dish of food and a glass, an emptied plate, or only a drink.
+ if(pose==='drink')block(body,side*.05,.53*k+.075,.375,.056,.1,.056,'#a9bfc2');
+ shade=tableShade;
+ // The booths' tables take almost full light, so what stands on them is darker there, to sit with the
+ // guests rather than shine.
+ const far=pose==='fold'?.1:0,tint=color=>tableShade?'#'+new T.Color(color).multiplyScalar(.5).getHexString():color;
+ if(dish!=='drink'){
+  // Far enough in to clear the hands and forearms.
+  block(body,0,t+.013,edge+.205+far,.17,.022,.17,tint('#cfc2aa'));
+  if(foods[dish])block(body,0,t+.043,edge+.205+far,.105,.038,.1,tint(foods[dish]));
+ }
+ if(pose!=='drink')block(body,side*.17,t+.052,edge+.2,.054,.1,.054,tint(dish==='drink'?'#8a5a3a':'#a9bfc2'));
+ shade='';
+}
+// Seats at one table, then its guests in the same order. For each: pose, hair (cut, colour), skin,
+// shirt, trousers, size, what is on the table, and "short" for short sleeves.
+function company(seats,...guests){
+ guests.forEach((words,i)=>{
+  // Those talking or leaning back turn to the one beside them (or across a table for two); the rest
+  // look across.
+  const near=seats[i^1],facing=seats.length>2?seats[i^2]:near;
+  guest(seats[i],words,i%2===1,words.startsWith('talk')||words.startsWith('back')?near:facing);
+ });
+}
+// Two benches facing over a table: two seats on each, d from the table's middle.
+const benches=(x0,x1,z,d0,d1,rest)=>[[x0,z-d0,0],[x1,z-d0,0],[x0,z+d1,Math.PI],[x1,z+d1,Math.PI]].map(([x,z,turn])=>({x,z,turn,...rest}));
+// The high-backed seats along the right-hand window (7), from the entrance inwards.
+const highBack={S:.442,F:.001,knee:.44,ankle:.46,edge:.42,top:.781};
+const rightSeats=z=>benches(5.306,6.156,z,.79,.79,highBack);
+company(rightSeats(4.6),'drink short brown 1 slate coal 1.02 salad','eat pony tea 0 rust ink .95 pizza short','back crop grey 2 cream earth 1.05 done','talk bun dark 1 teal stone .97 tomato short');
+company(rightSeats(2.5),'eat short dark 1 navy earth 1.03 pasta','talk shoulder brown 0 cream denim .96 salad','chin bun black 0 ochre ink .97 done','drink crop white 1 moss coal 1 tomato');
+company(rightSeats(.4),'fold pony brown 1 plum denim .98 drink','drink short tea 0 olive earth .84 pasta short','talk short black 2 brick coal 1.04 pizza','eat shoulder grey 1 sand ink .96 salad');
+company(rightSeats(-1.7),'back short dark 2 grey ink 1.05 done','eat bun white 0 teal stone .95 tomato short','chin short brown 1 rust denim 1.01 drink','talk shoulder black 1 slate earth .97 pasta');
+// The curtained booths (5), the pair by the window seats and the pair by the aisle. Lighter shirts,
+// because their backs are against an almost black partition.
+const boothBench={S:.452,F:.125,knee:.38,ankle:.4,edge:.35,top:.761,seatShade:'booth',tableShade:'table'};
+const boothSeats=(x,z)=>benches(x-.42,x+.42,z,.65,.65,boothBench);
+company(boothSeats(-3.52,-2.35),'talk short black 1 cream stone 1.04 pasta','eat shoulder brown 0 sky denim .95 pizza','back short grey 2 sand denim 1.02 done','fold bun tea 0 ochre stone .96 drink');
+company(boothSeats(-3.52,-.65),'chin shoulder black 0 rose denim .96 done','fold crop white 1 sage stone 1.03 drink','drink short brown 1 sky denim 1 pizza','back pony dark 1 ochre stone .97 salad short');
+company(boothSeats(-1.68,-2.35),'eat short brown 1 sage stone 1.01 salad','drink bun grey 0 cream denim .95 tomato short','talk shoulder tea 1 grey stone .97 drink','chin short dark 2 rose denim 1.05 done short');
+company(boothSeats(-1.68,-.65),'back pony tea 0 sky stone .98 done','talk short black 1 sand denim 1.04 pizza','fold short grey 2 cream stone 1.02 drink','eat shoulder dark 0 rose stone .96 pasta short');
+// The two tables in the middle (7): their feet stay short of the table's iron base.
+const middleChair={S:.491,F:.001,knee:.52,ankle:.3,edge:.3,top:.771};
+const middleSeats=z=>[{x:1.45,z,turn:Math.PI/2,...middleChair},{x:2.75,z,turn:-Math.PI/2,...middleChair}];
+company(middleSeats(-.2),'talk short dark 1 slate earth 1.03 tomato','eat shoulder tea 0 ochre ink .95 salad');
+company(middleSeats(-1.8),'back crop grey 1 moss coal 1.01 done','drink pony black 2 rust denim .97 pizza short');
+// The window seats (8): one on the bench, one on the chair, feet short of the iron base here too.
+const gardenSeats=z=>[{x:-7.82,z,turn:Math.PI/2,S:.481,F:.001,knee:.42,ankle:.42,edge:.42,top:.771},
+ {x:-6.27,z,turn:-Math.PI/2,S:.491,F:.001,knee:.47,ankle:.42,edge:.43,top:.771}];
+company(gardenSeats(1.9),'eat bun brown 0 brick ink .96 pasta short','talk short black 1 sand denim 1.04 done');
+company(gardenSeats(.6),'drink short grey 2 navy stone 1.02 drink','fold shoulder dark 1 cream earth .95 salad');
+company(gardenSeats(-.7),'talk pony tea 1 teal coal .98 pizza short','chin short brown 0 plum ink 1 drink');
+company(gardenSeats(-2),'back crop white 1 grey earth 1.03 done','eat short dark 2 olive denim 1.05 tomato short');
+// The tufted brown booths along the front wall (8).
+const tufted={S:.451,F:.001,knee:.4,ankle:.42,edge:.43,top:.781};
+const tuftedSeats=x=>benches(x-.45,x+.45,4.95,.8,.81,tufted);
+company(tuftedSeats(-6.7),'talk shoulder dark 0 ochre ink .97 salad','back short black 1 navy coal 1.05 done','eat short tea 1 brick denim .84 pasta','drink pony brown 1 sage earth .98 pizza short');
+company(tuftedSeats(-4.4),'fold short grey 1 moss denim 1.03 drink','eat bun black 2 cream coal .95 tomato short','chin shoulder tea 0 slate ink .96 done','talk short dark 1 rust stone 1.04 salad short');
+
 // --- Build the instanced meshes.
 const place=new T.Object3D();
 const shades={booth:light.boothShade,near:light.boothNear,high:light.boothHigh,table:light.boothTable};
