@@ -2214,7 +2214,7 @@ function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},wor
   block(body,s*.09,F-S+.029,ankle+.04,.096,.058,.2,'#3a302a');
  }
  block(inBody,0,(.06+.53*k)/2,0,.36*k,.53*k-.06,.2*small,wear);
- block(inBody,0,.58*k,.004,.092,.1,.092,bare);
+ block(inBody,0,.58*k,.004,.092,.1*k,.092,bare);
  // The head stays level however the body leans, and turns at most .75 towards the one looked at.
  let yaw=0;
  if(to){yaw=Math.atan2(to.x-x,to.z-z)-turn;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));yaw=Math.max(-.75,Math.min(.75,yaw))}
@@ -2244,8 +2244,9 @@ function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},wor
  // guests rather than shine.
  const far=pose==='fold'?.1:0,tint=color=>tableShade?'#'+new T.Color(color).multiplyScalar(.5).getHexString():color;
  if(dish!=='drink'){
-  block(body,0,t+.013,edge+.145+far,.17,.022,.17,tint('#cfc2aa'));
-  if(foods[dish])block(body,0,t+.043,edge+.145+far,.105,.038,.1,tint(foods[dish]));
+  // Far enough in to clear the hands and forearms.
+  block(body,0,t+.013,edge+.205+far,.17,.022,.17,tint('#cfc2aa'));
+  if(foods[dish])block(body,0,t+.043,edge+.205+far,.105,.038,.1,tint(foods[dish]));
  }
  if(pose!=='drink')block(body,side*.17,t+.052,edge+.2,.054,.1,.054,tint(dish==='drink'?'#8a5a3a':'#a9bfc2'));
  shade='';
@@ -2254,7 +2255,8 @@ function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},wor
 // shirt, trousers, size, what is on the table, and "short" for short sleeves.
 function company(seats,...guests){
  guests.forEach((words,i)=>{
-  // Those talking turn to the one beside them (or across a table for two); the rest look across.
+  // Those talking or leaning back turn to the one beside them (or across a table for two); the rest
+  // look across.
   const near=seats[i^1],facing=seats.length>2?seats[i^2]:near;
   guest(seats[i],words,i%2===1,words.startsWith('talk')||words.startsWith('back')?near:facing);
  });
