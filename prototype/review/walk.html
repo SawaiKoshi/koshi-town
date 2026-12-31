@@ -2186,13 +2186,14 @@ function limb(frame,a,b,w,h,color){
  if(Math.abs(along.y)>.7)block(frame,mid.x,mid.y,mid.z,w,length,h,color,new T.Quaternion().setFromUnitVectors(up,along.multiplyScalar(Math.sign(along.y))));
  else block(frame,mid.x,mid.y,mid.z,w,h,length,color,new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(b,a,up)));
 }
-// Hair follows the head: a layer 3mm outside it, a smaller one on the crown, and the back of the cut.
+// Hair follows the head: a layer 3mm outside it, a thin rounding on the crown (a tall one looked like
+// a cap), and the back of the cut.
 function hair(head,cut,color){
  const bare=cut==='crop'?.05:0;
- block(head,0,.216,.01-bare/2,.206,.054,.216-bare,color);
- block(head,0,.255,-.004-bare/2,.16,.03,.165-bare,color);
- if(cut==='shoulder')block(head,0,.06,-.045,.222,.27,.12,color);
- else block(head,0,cut==='crop'?.135:.12,-.05,.208,cut==='crop'?.115:.15,.1,color);
+ block(head,0,.219,.01-bare/2,.206,.044,.216-bare,color);
+ block(head,0,.247,.004-bare/2,.178,.014,.186-bare,color);
+ if(cut==='shoulder')block(head,0,.065,-.045,.222,.28,.12,color);
+ else block(head,0,cut==='crop'?.14:.125,-.05,.208,cut==='crop'?.13:.16,.1,color);
  if(cut==='bun')block(head,0,.17,-.135,.09,.085,.075,color);
  if(cut==='pony')block(head,0,.07,-.125,.06,.2,.05,color);
 }
