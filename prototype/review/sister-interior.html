@@ -13,6 +13,8 @@
   .note { font-size: .92rem; max-width: 70rem }
   .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
   .phone { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 12px }
+  .tall { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px }
+  @media(max-width:900px){.tall{grid-template-columns:repeat(2,minmax(0,1fr))}}
   figure { margin: 0 } figcaption { margin-bottom: .35rem; font-size: .86rem }
   img { width: 100%; height: auto; display: block; border-radius: 5px }
   table { border-collapse: collapse; font-size: .9rem; display: block; overflow-x: auto }
@@ -21,10 +23,56 @@
   @media(max-width:620px){body{padding:12px}.pair{grid-template-columns:1fr}}
 </style>
 <header><h1>SISTERの店内を写真から再現する（S2・#45）</h1><a href="walk.html#sister">街を開く（SISTERの店先から）→</a></header>
-<p class="note"><strong>いまは配置の確認の段階</strong>。鏡、右奥の扉と段を直し、S2で作る物を無地の箱で置いた。細かい内装と明るさの2案は、この配置が決まってから作る。実寸を測っていないので寸法はすべて仮の値。数字は <code>prototype/sister-room.js</code> の <code>layout</code> に1か所でまとめてある。</p>
+<p class="note"><strong>内装ができ、明るさの2案から選ぶ段階</strong>。左が<strong>案A 昼の写真どおり</strong>（窓の白い光が中心で、灯りは控えめ）、右が<strong>案B 夕方の灯り</strong>（街の夕方に合わせて部屋を少し暗くし、壁の灯りを琥珀色に）。カメラの位置・向き・形は同じで、違うのは光と窓の色だけ。街から入ると今は案Aで開く。<a href="walk.html?debug=1&amp;sister=evening#sister">案Bで歩く（確認用。診断表示が出る）→</a></p>
+
+<h2>PC（1280×800）</h2>
+<div class="pair">
+  <figure><figcaption>案A 昼：入った直後</figcaption><img src="sister45-day-inside-1280x800.jpg" alt="昼の明るさで入った直後の店内"></figure>
+  <figure><figcaption>案B 夕方：入った直後</figcaption><img src="sister45-evening-inside-1280x800.jpg" alt="夕方の明るさで入った直後の店内"></figure>
+  <figure><figcaption>案A 昼：施術台2の前（椅子の後ろに立って鏡を見る）</figcaption><img src="sister45-day-chair2-1280x800.jpg" alt="昼の明るさで見た施術台2と鏡"></figure>
+  <figure><figcaption>案B 夕方：施術台2の前</figcaption><img src="sister45-evening-chair2-1280x800.jpg" alt="夕方の明るさで見た施術台2と鏡"></figure>
+  <figure><figcaption>案A 昼：待合</figcaption><img src="sister45-day-waiting-1280x800.jpg" alt="昼の明るさで見た待合のソファと出窓"></figure>
+  <figure><figcaption>案B 夕方：待合</figcaption><img src="sister45-evening-waiting-1280x800.jpg" alt="夕方の明るさで見た待合のソファと出窓"></figure>
+  <figure><figcaption>案A 昼：奥から入口を見る</figcaption><img src="sister45-day-entrance-1280x800.jpg" alt="昼の明るさで奥から見た入口と道路側の壁"></figure>
+  <figure><figcaption>案B 夕方：奥から入口を見る</figcaption><img src="sister45-evening-entrance-1280x800.jpg" alt="夕方の明るさで奥から見た入口と道路側の壁"></figure>
+</div>
+
+<h2>スマホ縦（375×812）</h2>
+<div class="tall">
+  <figure><figcaption>案A 昼：入った直後</figcaption><img src="sister45-day-inside-375x812.jpg" alt="縦向き・昼の入った直後"></figure>
+  <figure><figcaption>案B 夕方：入った直後</figcaption><img src="sister45-evening-inside-375x812.jpg" alt="縦向き・夕方の入った直後"></figure>
+  <figure><figcaption>案A 昼：施術台2の前</figcaption><img src="sister45-day-chair2-375x812.jpg" alt="縦向き・昼の施術台2と鏡"></figure>
+  <figure><figcaption>案B 夕方：施術台2の前</figcaption><img src="sister45-evening-chair2-375x812.jpg" alt="縦向き・夕方の施術台2と鏡"></figure>
+  <figure><figcaption>案A 昼：待合</figcaption><img src="sister45-day-waiting-375x812.jpg" alt="縦向き・昼の待合"></figure>
+  <figure><figcaption>案B 夕方：待合</figcaption><img src="sister45-evening-waiting-375x812.jpg" alt="縦向き・夕方の待合"></figure>
+  <figure><figcaption>案A 昼：奥から入口を見る</figcaption><img src="sister45-day-entrance-375x812.jpg" alt="縦向き・昼の入口と道路側の壁"></figure>
+  <figure><figcaption>案B 夕方：奥から入口を見る</figcaption><img src="sister45-evening-entrance-375x812.jpg" alt="縦向き・夕方の入口と道路側の壁"></figure>
+</div>
+
+<h2>スマホ横（852×393）</h2>
+<div class="pair">
+  <figure><figcaption>案A 昼：入った直後</figcaption><img src="sister45-day-inside-852x393.jpg" alt="横向き・昼の入った直後"></figure>
+  <figure><figcaption>案B 夕方：入った直後</figcaption><img src="sister45-evening-inside-852x393.jpg" alt="横向き・夕方の入った直後"></figure>
+  <figure><figcaption>案A 昼：施術台2の前</figcaption><img src="sister45-day-chair2-852x393.jpg" alt="横向き・昼の施術台2と鏡"></figure>
+  <figure><figcaption>案B 夕方：施術台2の前</figcaption><img src="sister45-evening-chair2-852x393.jpg" alt="横向き・夕方の施術台2と鏡"></figure>
+  <figure><figcaption>案A 昼：待合</figcaption><img src="sister45-day-waiting-852x393.jpg" alt="横向き・昼の待合"></figure>
+  <figure><figcaption>案B 夕方：待合</figcaption><img src="sister45-evening-waiting-852x393.jpg" alt="横向き・夕方の待合"></figure>
+  <figure><figcaption>案A 昼：奥から入口を見る</figcaption><img src="sister45-day-entrance-852x393.jpg" alt="横向き・昼の入口と道路側の壁"></figure>
+  <figure><figcaption>案B 夕方：奥から入口を見る</figcaption><img src="sister45-evening-entrance-852x393.jpg" alt="横向き・夕方の入口と道路側の壁"></figure>
+</div>
+
+<h2>ほかの場所（案A 昼）</h2>
+<div class="pair">
+  <figure><figcaption>右奥の扉と段、時計の下の小棚</figcaption><img src="sister45-day-corner-1280x800.jpg" alt="斜め格子のガラス扉と、角に沿って曲がる段"></figure>
+  <figure><figcaption>道路側の壁（棚・窓・戸棚の位置は推定）</figcaption><img src="sister45-day-street-1280x800.jpg" alt="道路側の高い戸棚、ブラインドの窓、低い道具の棚"></figure>
+</div>
+<div class="phone">
+  <figure><figcaption>右奥の扉と段（375×812）</figcaption><img src="sister45-day-corner-375x812.jpg" alt="縦向きで見た右奥の扉と段"></figure>
+  <figure><figcaption>道路側の壁（375×812）</figcaption><img src="sister45-day-street-375x812.jpg" alt="縦向きで見た道路側の壁"></figure>
+</div>
 
 <h2>配置図（寸法入り）</h2>
-<p class="note">画像を押すと元の大きさで開く。赤枠が今回直した所。鏡は幅0.75×高さ1.10m・床から0.80〜1.90mで、洗面台の横の小さい鏡も同じ大きさ。鏡2と3の間（0.55m）と、鏡3と小さい鏡の間（0.35m）に壁の灯りが入る。右奥の扉は右の壁の奥寄りに移し、手前の段は2段と扉の前の踏み面。段には上がれない。待合の奥の壁に格子窓を足した。</p>
+<p class="note">画像を押すと元の大きさで開く。実寸を測っていないので寸法はすべて仮の値。数字は <code>prototype/sister-room.js</code> の <code>layout</code> に1か所でまとめてある。赤枠がS1から直した所。鏡は幅0.75×高さ1.10m・床から0.80〜1.90mで、洗面台の横の小さい鏡も同じ大きさ。鏡2と3の間（0.55m）と、鏡3と小さい鏡の間（0.35m）に壁の灯りが入る。右奥の扉は右の壁の奥寄りに移し、手前の段は2段と扉の前の踏み面。段には上がれない。待合の奥の壁に格子窓を足した。</p>
 <a href="sister45-plan.png"><img src="sister45-plan.png" alt="SISTERの店内を上から見た配置図と、鏡の壁を正面から見た図、右奥の段の拡大図。奥の壁に幅0.75mの鏡が4枚、右の壁の奥寄りに閉じた扉と角に沿って曲がる段がある"></a>
 
 <h2>施術台2に座って見た鏡2の大きさ</h2>
@@ -36,29 +84,14 @@
 <tr><td>スマホ縦 393×635（iPhoneのSafariの窓）</td><td>207×304px</td><td>52.7%</td><td>47.8%</td><td>25.2%</td><td>8.5px</td></tr>
 <tr><td>スマホ横 852×393</td><td>293×430px（見えるのは高さ353px）</td><td>34.4%</td><td>109.4%（上が77px切れる）</td><td>30.9%（見える分）</td><td>12.0px</td></tr>
 </table>
-<p class="note">スマホ縦では本文の文字が小さい。S3で座ったときに、鏡へ寄るか画角を狭めるかを決める必要がある。</p>
+<p class="note">スマホでは本文の文字が小さい。S3では「座ったら鏡に近づいて、スマホの縦でも横でもサイトの文字が読める大きさにする」ことを条件にする。その動きはまだ作っていない。鏡の下の棚の小物は、鏡の下の端に少し重なって見える。</p>
 <div class="pair">
-  <figure><figcaption>PC（1280×800）</figcaption><img src="sister45-plan-seat2-1280x800.jpg" alt="施術台2に座った高さから見た鏡2"></figure>
-  <figure><figcaption>スマホ横（852×393）</figcaption><img src="sister45-plan-seat2-852x393.jpg" alt="横向きのスマホで施術台2から見た鏡2。上が切れる"></figure>
+  <figure><figcaption>PC（1280×800）</figcaption><img src="sister45-seat2-1280x800.jpg" alt="施術台2に座った高さから見た鏡2"></figure>
+  <figure><figcaption>スマホ横（852×393）</figcaption><img src="sister45-seat2-852x393.jpg" alt="横向きのスマホで施術台2から見た鏡2。上が切れる"></figure>
 </div>
 <div class="phone">
-  <figure><figcaption>スマホ縦（375×812）</figcaption><img src="sister45-plan-seat2-375x812.jpg" alt="縦向きのスマホで施術台2から見た鏡2"></figure>
-  <figure><figcaption>スマホ縦（393×635）</figcaption><img src="sister45-plan-seat2-393x635.jpg" alt="iPhoneのSafariの窓で施術台2から見た鏡2"></figure>
-</div>
-
-<h2>配置を直した店内（内装はこれから）</h2>
-<div class="pair">
-  <figure><figcaption>入った直後</figcaption><img src="sister45-plan-inside-1280x800.jpg" alt="入った直後の店内"></figure>
-  <figure><figcaption>施術台2の後ろから</figcaption><img src="sister45-plan-mirrors-1280x800.jpg" alt="施術台2の後ろから見た鏡"></figure>
-  <figure><figcaption>右奥の扉と段</figcaption><img src="sister45-plan-stairs-1280x800.jpg" alt="斜め格子のガラス扉と、角に沿って曲がる段"></figure>
-  <figure><figcaption>右の壁ぎわから待合を見る</figcaption><img src="sister45-plan-corner-1280x800.jpg" alt="右の壁ぎわから見た鏡の壁と待合"></figure>
-  <figure><figcaption>スマホ横：入った直後（852×393）</figcaption><img src="sister45-plan-inside-852x393.jpg" alt="横向きで入った直後の店内"></figure>
-</div>
-<div class="phone">
-  <figure><figcaption>入った直後（375×812）</figcaption><img src="sister45-plan-inside-375x812.jpg" alt="縦向きで入った直後の店内"></figure>
-  <figure><figcaption>施術台2の後ろから</figcaption><img src="sister45-plan-mirrors-375x812.jpg" alt="縦向きで施術台2の後ろから見た鏡"></figure>
-  <figure><figcaption>右奥の扉と段</figcaption><img src="sister45-plan-stairs-375x812.jpg" alt="縦向きで見た右奥の扉と段"></figure>
-  <figure><figcaption>右の壁ぎわから待合を見る</figcaption><img src="sister45-plan-corner-375x812.jpg" alt="縦向きで見た鏡の壁と待合"></figure>
+  <figure><figcaption>スマホ縦（375×812）</figcaption><img src="sister45-seat2-375x812.jpg" alt="縦向きのスマホで施術台2から見た鏡2"></figure>
+  <figure><figcaption>スマホ縦（393×635）</figcaption><img src="sister45-seat2-393x635.jpg" alt="iPhoneのSafariの窓で施術台2から見た鏡2"></figure>
 </div>
 
 <h1 style="margin-top:3rem">以前の段階：SISTERに入る・出ると仮の店内（S1・#40）</h1>
