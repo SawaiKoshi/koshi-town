@@ -25,6 +25,16 @@
 <header><h1>SISTERの店内を写真から再現する（S2・#45）</h1><a href="walk.html#sister">街を開く（SISTERの店先から）→</a></header>
 <p class="note"><strong>最終版</strong>。明るさは<strong>案A（昼の写真どおり）</strong>に決まり、次の2点を直した。① 部屋の明るさと色は案Aのまま、窓の外に見える空（出窓、格子窓、ブラインドの窓、入口のガラス）だけを街の夕方の色に少し寄せた。② ソファの柄を、縦の帯の間に小さな花と葉が並ぶ形にした。案Bとの比較は下に記録として残す。</p>
 
+<h2>描画の重さ</h2>
+<p class="note">PCで測った値：Windows 11、Chrome 159（headless）、Intel Iris Xe（D3D11）、<code>walk.html</code> を file:// で開き、店内で Q を押して回り続けた90フレーム。スマホの大きさは画面の大きさだけをまねたもので、<strong>iPhone の実機では、内装を作ってからはまだ測っていない</strong>。</p>
+<table>
+<tr><th>画面</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>FPS（中央値から）</th><th>描画回数</th><th>三角形</th></tr>
+<tr><td>PC 1280×800</td><td>16.7ms</td><td>16.8ms</td><td>約60</td><td>4〜5</td><td>23,716〜23,996</td></tr>
+<tr><td>スマホ縦 375×812</td><td>16.7ms</td><td>17.1ms</td><td>約60</td><td>4〜5</td><td>23,716〜23,996</td></tr>
+<tr><td>スマホ横 852×393</td><td>16.7ms</td><td>17.0ms</td><td>約60</td><td>4〜5</td><td>23,716〜23,996</td></tr>
+</table>
+<p class="note">描画回数と三角形は見る向きで変わる。箱は1,820個。光は、点光源3（出窓1・壁の灯り2）、平行光1、半球光1で、影は使わない。上限は三角形45,000・描画6回・点光源4。</p>
+
 <h2>最終版：PC（1280×800）</h2>
 <div class="pair">
   <figure><figcaption>入った直後</figcaption><img src="sister45-final-inside-1280x800.jpg" alt="入った直後の店内"></figure>
@@ -35,6 +45,7 @@
   <figure><figcaption>格子窓と石積み</figcaption><img src="sister45-final-gridwindow-1280x800.jpg" alt="夕方の色の空が見える格子窓と石積みの棚"></figure>
   <figure><figcaption>右奥の扉と段、時計の下の小棚</figcaption><img src="sister45-final-corner-1280x800.jpg" alt="斜め格子のガラス扉と、角に沿って曲がる段"></figure>
   <figure><figcaption>道路側の壁（棚・窓・戸棚の位置は推定）</figcaption><img src="sister45-final-street-1280x800.jpg" alt="道路側の高い戸棚、ブラインドの窓、低い道具の棚"></figure>
+  <figure><figcaption>施術台4と鏡4（右の壁まで0.70m）</figcaption><img src="sister45-final-chair4-1280x800.jpg" alt="施術台4、鏡4、高い戸棚"></figure>
 </div>
 
 <h2>最終版：スマホ縦（375×812）</h2>
@@ -47,6 +58,7 @@
   <figure><figcaption>格子窓と石積み</figcaption><img src="sister45-final-gridwindow-375x812.jpg" alt="縦向きの格子窓と石積み"></figure>
   <figure><figcaption>右奥の扉と段</figcaption><img src="sister45-final-corner-375x812.jpg" alt="縦向きの右奥の扉と段"></figure>
   <figure><figcaption>道路側の壁</figcaption><img src="sister45-final-street-375x812.jpg" alt="縦向きの道路側の壁"></figure>
+  <figure><figcaption>施術台4と鏡4</figcaption><img src="sister45-final-chair4-375x812.jpg" alt="縦向きの施術台4と鏡4"></figure>
 </div>
 
 <h2>最終版：スマホ横（852×393）</h2>
@@ -59,6 +71,7 @@
   <figure><figcaption>格子窓と石積み</figcaption><img src="sister45-final-gridwindow-852x393.jpg" alt="横向きの格子窓と石積み"></figure>
   <figure><figcaption>右奥の扉と段</figcaption><img src="sister45-final-corner-852x393.jpg" alt="横向きの右奥の扉と段"></figure>
   <figure><figcaption>道路側の壁</figcaption><img src="sister45-final-street-852x393.jpg" alt="横向きの道路側の壁"></figure>
+  <figure><figcaption>施術台4と鏡4</figcaption><img src="sister45-final-chair4-852x393.jpg" alt="横向きの施術台4と鏡4"></figure>
 </div>
 
 <h2>記録：明るさの2案の比較（d2ee641。案Aを採用）</h2>

@@ -2390,7 +2390,7 @@ const layout={
   {id:'mirror2',wall:'back',x:.45,y:1.35,w:.75,h:1.1,chair:1},
   {id:'mirror3',wall:'back',x:1.75,y:1.35,w:.75,h:1.1,chair:2},
   {id:'small',wall:'back',x:2.85,y:1.35,w:.75,h:1.1,chair:null},
-  {id:'mirror4',wall:'front',x:3.45,y:1.35,w:.8,h:1.1,chair:'chair4'}
+  {id:'mirror4',wall:'front',x:3.25,y:1.35,w:.8,h:1.1,chair:'chair4'}
  ],
  // How far the faces stand from the wall.
  mirrorDepth:.03,
@@ -2417,8 +2417,9 @@ const layout={
   rack:{x:4.125,z:-1.2,w:.35,d:.6,h:.8}, // Under the clock.
   register:{x:-1.75,z:2.4,w:.6,d:.6,h:.9}, // Not in the photographs.
   tools:{x:.25,z:2.475,w:1.4,d:.45,h:.85}, // This and the next are seen only in the mirrors.
-  cupboard:{x:2.25,z:2.475,w:1.3,d:.45,h:2.5},
-  chair4:{x:3.45,z:1.5,w:.7,d:1.1,h:1.05}, // Its direction is not certain from the photographs.
+  cupboard:{x:2.15,z:2.475,w:1.1,d:.45,h:2.5},
+  // Its direction is not certain from the photographs. 0.7m is left on its right, to walk past.
+  chair4:{x:3.25,z:1.5,w:.7,d:1.1,h:1.05},
   cabinet:{x:-4.075,z:.875,w:.45,d:.55,h:1.9},
   table:{x:-3.55,z:.85,w:.4,d:.4,h:.5},
   coat:{x:-4.05,z:-2.45,w:.4,d:.4,h:1.8}
@@ -2502,7 +2503,7 @@ const leaves=['#3f6b3a','#55804a','#2f5733','#6c8f58'];
 // --- Floor: terracotta tiles in close tones, with darker joints.
 {
  const across=Math.round(room.width/.36),deep=Math.round(room.depth/.36),w=room.width/across,d=room.depth/deep;
- put(0,-.1,0,room.width,.085,room.depth,'#8f6b4c');
+ put(0,-.1,0,room.width+.2,.085,room.depth+.2,'#8f6b4c');
  for(let i=0;i<across;i++)for(let j=0;j<deep;j++)
   put(left+(i+.5)*w,-.05,back+(j+.5)*d,w-.012,.05,d-.012,pick(['#bb8d62','#b28358','#c29669','#ad7c52','#b88960']));
  // The metal rim of the hatch in the floor, behind chair 3.
@@ -2535,7 +2536,7 @@ if(partition.w>0){
  const p={x:left+partition.w/2,z:partition.z,w:partition.w,d:partition.d};
  put(p.x,0,p.z,p.w,partition.h,p.d,wall,{even:true});solid(p);
 }
-// Skirting boards, thin because the way past chair 4 on the right is only just wide enough.
+// Skirting boards.
 mount('left',0,0,0,room.depth,.085,.006,skirting);
 mount('right',(steps.z1+front)/2,0,0,front-steps.z1,.085,.006,skirting);
 for(const [x0,x1] of [[left+.006,door.x-door.width/2],[door.x+door.width/2,right-.006]])mount('front',(x0+x1)/2,0,0,x1-x0,.085,.006,skirting);
@@ -2594,7 +2595,7 @@ mount('front',door.x,.9,.03,door.width-.5,1.2,.01,light.glass,{glow:true});
   put(right-(side>0?.06:.063),mid+v-.006,z+u,.006,.012,length,lead,{rx:-side*Math.atan(slope)});
  }
  // The darker diamond in the middle of the glass, behind the lattice.
- for(const [dw,dh] of [[.05,.3],[.1,.2],[.15,.1]])mount('right',z,mid-dh/2,.056+dw*.005,dw,dh,.001,'#7f8f98');
+ for(const [dw,dh] of [[.05,.3],[.1,.2],[.15,.1]])mount('right',z,mid-dh/2,.056,dw,dh,.001+dw*.02,'#7f8f98');
  mount('right',z-w/2+.06,y0+.84,.05,.05,.2,.012,'#b9b2a4');
  mount('right',z-w/2+.11,y0+.96,.07,.13,.02,.02,'#d8d3c8');
  // Beyond the steps: the upright hand rail, the dark coat on it and the switches.
@@ -2683,26 +2684,43 @@ for(const {x,y} of layout.wallLamps){
  solid({x,z:back+.065,w:.2,d:.13});
 }
 
-// --- The cutting chairs: black leather on a round foot. `away` is where the back is: 1 toward +z.
-function cuttingChair(x,z,away){
- const at=(dx,y0,dz,w,h,d,color,more)=>put(x+dx,y0,z+away*dz,w,h,d,color,more),soft='#2a2c31',seat=chair.seat;
+// The chairs are drawn below at one size and fitted to the size in layout. across, ys and zs are
+// pairs [as drawn, in layout] of the matching places along each axis; between two places the parts
+// stretch evenly. Round parts stay round.
+function fitted(x,z,across,ys,zs){
+ const map=(v,[from,to])=>{
+  let i=1;while(i<from.length-1&&v>from[i])i++;
+  return to[i-1]+(v-from[i-1])*(to[i]-to[i-1])/(from[i]-from[i-1]);
+ };
+ return (dx,y0,dz,w,h,d,color,more={})=>{
+  const k=across[1]/across[0],low=map(y0,ys),high=map(y0+h,ys),rear=map(dz-d/2,zs),fore=map(dz+d/2,zs);
+  let wide=w*k,deep=fore-rear;
+  if(more.round)wide=deep=Math.min(wide,deep);
+  put(x+dx*k,low,z+(rear+fore)/2,wide,high-low,deep,color,more);
+ };
+}
+// --- The cutting chairs: black leather on a round foot, the back toward +z. Drawn 0.70 x 1.10 x 1.08m
+// with the seat at 0.5 and the footrest in the first 0.4 of the depth.
+function cuttingChair(x,z){
+ const {w,d,h,seat,foot}=chair,soft='#2a2c31';
+ const at=fitted(x,z,[.7,w],[[0,.5,1.08],[0,seat,h]],[[-.55,-.15,.55],[-d/2,foot-d/2,d/2]]);
  at(0,0,.16,.58,.045,.58,'#15161a',{round:true});at(0,.045,.16,.44,.02,.44,'#4b4e54',{round:true});
- at(0,.065,.16,.2,seat-.28,.2,'#26272b',{round:true});
- at(0,seat-.22,.14,.48,.12,.56,black);at(0,seat-.1,.12,.44,.1,.58,'#33363a');
+ at(0,.065,.16,.2,.22,.2,'#26272b',{round:true});
+ at(0,.28,.14,.48,.12,.56,black);at(0,.4,.12,.44,.1,.58,'#33363a');
  for(const s of [-1,1]){
-  at(s*.285,seat-.16,.15,.1,.26,.58,black);
-  at(s*.285,seat+.1,.13,.12,.055,.62,soft,{rx:away*.07});
-  at(s*.34,seat-.08,.2,.006,.1,.26,'#5b5140');
+  at(s*.285,.34,.155,.1,.26,.58,black);
+  at(s*.285,.6,.13,.12,.055,.62,soft,{rx:.07});
+  at(s*.34,.42,.2,.006,.1,.26,'#5b5140');
  }
- at(0,seat+.02,.42,.54,.43,.13,'#24262c',{rx:away*.13});at(0,seat+.05,.36,.44,.36,.05,soft,{rx:away*.13});
- at(0,seat+.45,.45,.34,.12,.12,soft,{rx:away*.13});
- at(-.17,seat+.1,.505,.07,.17,.012,'#4a4d54',{rx:away*.13});
+ at(0,.52,.42,.54,.43,.13,'#24262c',{rx:.13});at(0,.55,.36,.44,.36,.05,soft,{rx:.13});
+ at(0,.95,.45,.34,.12,.12,soft,{rx:.13});
+ at(-.17,.6,.505,.07,.17,.012,'#4a4d54',{rx:.13});
  at(0,.16,-.4,.34,.05,.26,'#2b2c31');at(0,.2,-.22,.12,.07,.2,'#3a3c41');
 }
-for(const {x,z} of layout.chairs){cuttingChair(x,z,1);solid({x,z,w:chair.w,d:chair.d})}
-// The older chair 4, blue-black with thin arms, its back to the room.
+for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair.d})}
+// The older chair 4, blue-black with thin arms, its back to the room. Drawn 0.70 x 1.10 x 1.05m.
 {
- const {x,z}=pieces.chair4,at=(dx,y0,dz,w,h,d,color,more)=>put(x+dx,y0,z+dz,w,h,d,color,more),hide='#3c4653',arm='#1b1c20';
+ const {x,z,w,d,h}=pieces.chair4,at=fitted(x,z,[.7,w],[[0,1.05],[0,h]],[[-.55,.55],[-d/2,d/2]]),hide='#3c4653',arm='#1b1c20';
  at(0,0,-.08,.52,.04,.52,'#8b8e92',{round:true});at(0,.04,-.08,.1,.3,.1,'#9a9da1',{round:true});
  at(0,.34,-.04,.54,.12,.54,hide);at(0,.46,-.02,.48,.03,.48,'#465160');
  at(0,.52,-.33,.5,.26,.12,hide,{rx:-.14});at(0,.78,-.37,.48,.24,.11,'#465160',{rx:-.14});at(0,.86,-.31,.24,.1,.05,hide,{rx:-.14});
@@ -2716,7 +2734,8 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z,1);solid({x,z,w:chair.w,d:cha
  put(x,.5,z,.34,.07,.34,black,{round:true});put(x,.14,z,.045,.36,.045,'#b9bcc0',{round:true});
  for(let i=0;i<5;i++){
   const a=i*Math.PI*2/5;
-  put(x+Math.cos(a)*.09,.08,z+Math.sin(a)*.09,.18,.03,.03,'#a9acb0',{ry:-a});put(x+Math.cos(a)*.165,0,z+Math.sin(a)*.165,.045,.08,.045,black,{ry:-a});
+  // The legs cross in the middle, each 1mm above the last.
+  put(x+Math.cos(a)*.09,.08+i*.001,z+Math.sin(a)*.09,.18,.03,.03,'#a9acb0',{ry:-a});put(x+Math.cos(a)*.165,0,z+Math.sin(a)*.165,.045,.08,.045,black,{ry:-a});
  }
  solid(pieces.stool);
 }
@@ -2758,7 +2777,8 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z,1);solid({x,z,w:chair.w,d:cha
 // --- The small wooden rack under the clock: plain files, towels and a few plain bottles.
 {
  const p=pieces.rack,timber='#a06a3c',face=p.x-p.w/2;
- for(const sx of [-1,1])for(const sz of [-1,1])put(p.x+sx*(p.w/2-.015),0,p.z+sz*(p.d/2-.015),.03,p.h-.02,.03,timber);
+ // The boards stand 4mm out past the posts, so that they share no face.
+ for(const sx of [-1,1])for(const sz of [-1,1])put(p.x+sx*(p.w/2-.019),0,p.z+sz*(p.d/2-.019),.03,p.h-.02,.03,timber);
  for(const y of [.06,.42,p.h-.02])put(p.x,y,p.z,p.w,.02,p.d,timber);
  ['#cfd3d6','#8fa6c4','#e7e4da','#b9bfc4','#4d6a9a','#e0d67e','#2b2c30'].forEach((c,i)=>put(p.x,.44,p.z-.24+i*.036,p.w-.08,.25+(i%3)*.02,.028,c));
  for(let i=0;i<4;i++)put(p.x,.44+i*.04,p.z+.15,p.w-.08,.036,.22,i===3?'#e9d27c':'#ece6d6');
@@ -2793,7 +2813,7 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z,1);solid({x,z,w:chair.w,d:cha
  mount('front',art,y,0,.56,.74,.015,'#b9a78d');mount('front',art,y+.03,.015,.5,.68,.003,'#e9ece8');
  for(const [du,dy,n] of [[-.13,.42,4],[.12,.42,5],[-.13,.1,3],[.12,.1,3]]){
   mount('front',art+du,y+dy,.018,.012,.2,.002,'#4e6c86');
-  for(let i=0;i<n;i++)for(const s of [-1,1])mount('front',art+du+s*.035,y+dy+.05+i*.15/n,.018,.055,.03,.002,i%2?'#5d7f9c':'#46657f',{turn:-s*.5});
+  for(let i=0;i<n;i++)for(const s of [-1,1])mount('front',art+du+s*.035,y+dy+.05+i*.15/n,.018,.055,.03,.003+i%2*.001,i%2?'#5d7f9c':'#46657f',{turn:-s*.5});
  }
  mount('front',p.x+.44,1.4,0,.3,.44,.015,'#2c2f3a');
  for(const [du,dy,w,h,c] of [[-.06,.32,.16,.08,'#d9e3e6'],[.02,.17,.17,.11,'#5d9fbd'],[-.09,.04,.07,.09,'#9c3a3a'],[.07,.04,.08,.09,'#9c3a3a'],[.1,.33,.06,.07,'#c9c2b2']])mount('front',p.x+.44+du,1.4+dy,.015,w,h,.003,c);
@@ -2803,7 +2823,7 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z,1);solid({x,z,w:chair.w,d:cha
  const p=pieces.cupboard,face=p.z-p.d/2,l=p.x-p.w/2,cut=l+p.w*.62,tone='#d39550',door1='#dba15b';
  const body=(y0,h)=>put(p.x,y0,p.z+.006,p.w,h,p.d-.012,tone);
  body(0,1.1);body(1.9,p.h-1.9);
- put(p.x,1.1,front-.02,p.w,.8,.04,'#a8713a');
+ put(p.x,1.1,p.z+p.d/2-.02,p.w,.8,.04,'#a8713a');
  for(const x of [l+.015,cut,l+p.w-.015])put(x,1.1,p.z-.014,.03,.8,p.d-.052,tone);
  const shelves=[1.1,1.37,1.64];
  for(const y of shelves.slice(1))for(const [a,b] of [[l+.03,cut-.015],[cut+.015,l+p.w-.03]])put((a+b)/2,y-.02,p.z-.01,b-a,.02,p.d-.06,tone);
@@ -2854,7 +2874,7 @@ for(const key of ['blind1','blind2']){
   for(const row of rows.slice(1,-1))mount('left',mid,bottom+row*h-.006,g+.016,sw-.04,.012,.004,black);
  }
  for(const u of [at-w/2+.04,at,at+w/2-.04])mount('left',u,bottom,g+.01,.045,h,.03,frame);
- mount('left',at,bottom,g+.01,w-.13,.04,.025,frame);mount('left',at,top-.04,g+.01,w-.13,.04,.025,frame);
+ mount('left',at,bottom,g+.012,w-.13,.04,.023,frame);mount('left',at,top-.04,g+.012,w-.13,.04,.023,frame);
  // The thin trim on the wall around the opening.
  for(const s of [-1,1])mount('left',at+s*(w/2+.02),y0,0,.04,y1-y0+.04,.012,'#cda17c');
  mount('left',at,y1,0,w,.04,.012,'#cda17c');
@@ -2876,7 +2896,14 @@ for(const key of ['blind1','blind2']){
 // The grid window beside the stone wall: sky, a pale street and green close to the glass.
 {
  const {at,w,y0,y1,out}=windows.grid,h=y1-y0,[sky,street,green]=light.view;
- for(const [a,b,color] of [[y0-.4,y0+.45,green],[y0+.45,y0+.8,street],[y0+.8,y1+.4,sky]])mount('back',at,a,-out-.5,w+1.2,b-a,.02,color,{glow:true});
+ // The view is a closed box behind the opening, its sides in the same bands, so that from any side
+ // no dark background shows past its edge.
+ const reach=.5,side=w/2+.6;
+ for(const [a,b,color] of [[y0-.4,y0+.45,green],[y0+.45,y0+.8,street],[y0+.8,y1+.4,sky]]){
+  mount('back',at,a,-out-reach,side*2,b-a,.02,color,{glow:true});
+  for(const s of [-1,1])mount('back',at+s*(side+.01),a,-out-reach,.02,b-a,reach,color,{glow:true});
+ }
+ mount('back',at,y0-.42,-out-reach,side*2,.02,reach,green,{glow:true});mount('back',at,y1+.4,-out-reach,side*2,.02,reach,sky,{glow:true});
  // A shrub outside: thin stems, the leaves thicker toward the bottom.
  for(const [du,lean,tall] of [[-.25,.15,.75],[-.05,-.1,.9],[.2,.12,.6]])put(at+du,y0,back-out-.2,.014,tall,.014,'#7d7a5c',{rz:lean});
  for(let i=0;i<34;i++){const v=rand();put(at+(rand()-.5)*w,y0+.02+v*v*.9,back-out-.08-rand()*.2,.11,.06,.016,pick(['#7f9f4f','#a3ba62','#5f8048','#8fab7a']),{rz:rand()*3,ry:(rand()-.5)})}
@@ -2962,7 +2989,7 @@ for(const key of ['blind1','blind2']){
    const v=(j+.5)*step;
    // On the green band a pale round patch with an orange bud over two leaves.
    print(v,0,1,.112,.112,gold,0,true);print(v+.016,0,2,.04,.026,rust);
-   for(const s of [-1,1])print(v-.016,s*.017,3,.042,.016,green,s*.75);
+   for(const s of [-1,1])print(v-.016,s*.021,3,.042,.016,green,s*.75);
    // On each stem a flower of four petals, two crossed pieces, with a yellow middle, and a leaf
    // below it, left and right in turn.
    for(const s of [-1,1]){
