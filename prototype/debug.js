@@ -114,7 +114,9 @@
 
   // FPS counts only frames that drew: walk.js renders while something moves and idles otherwise.
   let previous = null, stalls = 0, lastUpdate = -1e9;
-  const ticks = [], samples = [], minutes = [];
+  // draws: when something was drawn in the last second. People moving in a room (#43) are drawn a few
+  // times a second, which FPS does not show (it is the time each drawn frame took).
+  const ticks = [], draws = [], samples = [], minutes = [];
   let minute = {index: 0, count: 0, total: 0, longest: 0};
   document.addEventListener('visibilitychange', () => { previous = null });
   function closeMinute(index) {
@@ -140,6 +142,7 @@
         else {
           ticks.push(time);
           if (rendered) {
+            draws.push(time);
             samples.push([time, dt]);
             closeMinute(Math.floor(at / 60000));
             minute.count++; minute.total += dt; minute.longest = Math.max(minute.longest, dt);
@@ -149,6 +152,7 @@
       if (rendered && firstShown === null) firstShown = at;
       previous = time; rendered = false;
       while (ticks.length && ticks[0] < time - 1000) ticks.shift();
+      while (draws.length && draws[0] <= time - 1000) draws.shift();
       while (samples.length && samples[0][0] < time - 5000) samples.shift();
       if (at - lastUpdate >= 500) { lastUpdate = at; update() }
     } catch (e) {
@@ -179,6 +183,7 @@
     toggle.textContent = summary();
     if (text.hidden) return;
     const lines = [fpsLine(), '画面の更新 ' + ticks.length + '回/秒　1秒を超える停止 ' + stalls + '回',
+      '描いた回数 ' + draws.length + '回/秒',
       '1分ごと（平均/最低） ' + (minutes.length ? minutes.join(' ') : 'まだなし'),
       '経過 ' + Math.floor(now() / 60000) + '分' + String(Math.floor(now() / 1000) % 60).padStart(2, '0') + '秒'];
     // Errors come before the values that never change, so a narrow screen shows them without scrolling.

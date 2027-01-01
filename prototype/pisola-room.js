@@ -64,10 +64,14 @@ const parts={};
 // The shade the lit blocks being placed take: '' (full light), 'booth', 'near', 'high' or 'table'
 // (light.boothShade, boothNear, boothHigh, boothTable). Glowing blocks are never shaded.
 let shade='';
+// Blocks that move (#43) go into instanced meshes of their own, so the still ones are never sent to
+// the GPU again. While mover is a list, put() notes there where each block went.
+let mover=null;
 // A block standing on y0 (its bottom), centred on x and z: w across, h high, d deep.
 function put(x,y0,z,w,h,d,color,{round=false,glow=false,rx=0,ry=0,rz=0}={}){
- const key=(round?'round':'box')+'@'+(glow?'glow':'lit')+(shade&&!glow?'@'+shade:'');
- (parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
+ const key=(round?'round':'box')+'@'+(glow?'glow':'lit')+(mover?'@'+shade+'@moving':shade&&!glow?'@'+shade:'');
+ const length=(parts[key]??=[]).push([x,y0+h/2,z,w,h,d,rx,ry,rz,color]);
+ mover?.push({key,index:length-1});
 }
 // Places the walker goes around: centre x, z and size w (across), d (deep).
 const solids=[];
@@ -553,6 +557,8 @@ const poses={
  // Chin on one hand, that elbow on the table.
  chin:(t,e,k)=>({lean:.17,nod:.06,right:{hand:[.05,.57*k,.33],elbow:[.15,t+.05,e+.05]},left:{hand:[.1,t+.045,e+.04],out:true}})
 };
+// The poses whose right arm moves (#43); the others join in with the head only.
+const inHand={eat:true,drink:true,talk:true};
 const up=new T.Vector3(0,1,0),spin=new T.Euler(),turnOf=new T.Quaternion(),spot=new T.Vector3(),unit=new T.Vector3();
 // A block given by its middle and size in a frame of its own (a matrix without scale).
 function block(frame,u,y,v,w,h,d,color,turned){
@@ -566,8 +572,30 @@ function block(frame,u,y,v,w,h,d,color,turned){
 function limb(frame,a,b,w,h,color){
  const along=b.clone().sub(a),length=along.length(),mid=a.clone().addScaledVector(along,.5);
  along.divideScalar(length);
- if(Math.abs(along.y)>.7)block(frame,mid.x,mid.y,mid.z,w,length,h,color,new T.Quaternion().setFromUnitVectors(up,along.multiplyScalar(Math.sign(along.y))));
- else block(frame,mid.x,mid.y,mid.z,w,h,length,color,new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(b,a,up)));
+ const stands=Math.abs(along.y)>.7;
+ const turned=stands?new T.Quaternion().setFromUnitVectors(up,along.clone().multiplyScalar(Math.sign(along.y)))
+  :new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(b,a,up));
+ block(frame,mid.x,mid.y,mid.z,w,stands?length:h,stands?h:length,color,turned);
+ // How it lies now: a moving arm turns on from here (#43) rather than choosing again, or its blocks
+ // would flip over where the slope passes .7.
+ return {along,turned,stands,w,h};
+}
+// The elbow of an arm from the shoulder to the hand, both halves 26cm for a full-sized guest: bent to
+// the side the pole points to. The pole is used up.
+const reach=new T.Vector3();
+function elbowOf(from,grip,pole,k,bend){
+ reach.copy(grip).sub(from);
+ const half=reach.length()/2;
+ pole.addScaledVector(reach,-pole.dot(reach)/reach.lengthSq()).normalize();
+ return bend.copy(from).addScaledVector(reach,.5).addScaledVector(pole,Math.sqrt(Math.max(.002,(.26*k)**2-half*half)));
+}
+// The elbow drops, or points out over the table.
+const dropped=s=>new T.Vector3(s*.45,-1,-.25),outward=s=>new T.Vector3(s,-.12,-.1);
+// How far a guest in one seat turns the head towards another seat: at most .75.
+function yawTo(seat,to){
+ let yaw=Math.atan2(to.x-seat.x,to.z-seat.z)-seat.turn;
+ yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+ return Math.max(-.75,Math.min(.75,yaw));
 }
 // Hair follows the head: a layer 3mm outside it, a thin rounding on the crown (a tall one looked like
 // a cap), and the back of the cut.
@@ -582,8 +610,12 @@ function hair(head,cut,color){
 }
 // One guest. The seat: x, z is the middle of the back, turn its heading (0 looks along +Z), S the
 // seat's top, F the floor, knee and ankle, edge and top of the table. to is the seat they look at.
-function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},words,mirror,to){
+// A guest at a table that moves (#43) is returned with what the movement below needs: the head, and for
+// those eating, drinking or talking the arm in use and the glass in the hand. The rest stays still.
+function guest(seat,words,mirror,to,moves){
+ const {x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''}=seat;
  const [pose,cut,tone,skin,shirt,legs,size,dish,sleeve]=words.split(' '),k=+size,t=top-S;
+ const mine=moves?{seat,pose,k,head:[],arm:[],glass:[],limbs:[]}:null;
  const {lean,nod,hip=0,...arms}=poses[pose](t,edge,k),side=mirror?-1:1;
  const wear=cloth[shirt],bare=skins[skin],low=trousers[legs],small=(1+k)/2;
  const body=new T.Matrix4().makeRotationY(turn).setPosition(x,S,z);
@@ -599,29 +631,29 @@ function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},wor
  block(inBody,0,(.06+.53*k)/2,0,.36*k,.53*k-.06,.2*small,wear);
  block(inBody,0,.58*k,.004,.092,.1*k,.092,bare);
  // The head stays level however the body leans, and turns at most .75 towards the one looked at.
- let yaw=0;
- if(to){yaw=Math.atan2(to.x-x,to.z-z)-turn;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));yaw=Math.max(-.75,Math.min(.75,yaw))}
- const head=body.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(nod,yaw,0,'YXZ')).setPosition(at(0,.605*k,.012)));
+ const yaw=to?yawTo(seat,to):0,neck=at(0,.605*k,.012);
+ const head=body.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(nod,yaw,0,'YXZ')).setPosition(neck));
+ mover=mine&&mine.head;
  block(head,0,.1175*small,.01,.2,.235*small,.21,bare);
  hair(head.clone().multiply(new T.Matrix4().setPosition(0,.235*(small-1),0)),cut,hairs[tone]);
+ mover=null;
  for(const [name,s] of [['right',side],['left',-side]]){
   const {hand,elbow,out}=arms[name],from=at(s*.212*k,.5*k,0),grip=new T.Vector3(s*hand[0],hand[1],hand[2]);
-  let bend;
-  if(elbow)bend=new T.Vector3(s*elbow[0],elbow[1],elbow[2]);
-  else{
-   // Both halves are 26cm for a full-sized guest; the elbow drops, or points out over the table.
-   const reach=grip.clone().sub(from),half=reach.length()/2;
-   const pole=out?new T.Vector3(s,-.12,-.1):new T.Vector3(s*.45,-1,-.25);
-   pole.addScaledVector(reach,-pole.dot(reach)/reach.lengthSq()).normalize();
-   bend=from.clone().addScaledVector(reach,.5).addScaledVector(pole,Math.sqrt(Math.max(.002,(.26*k)**2-half*half)));
-  }
+  const bend=elbow?new T.Vector3(s*elbow[0],elbow[1],elbow[2]):elbowOf(from,grip,out?outward(s):dropped(s),k,new T.Vector3());
   const tip=grip.clone().addScaledVector(unit.copy(grip).sub(bend).normalize(),.07);
-  limb(body,from,bend,.092,.1,wear);
-  if(sleeve)limb(body,bend,tip,.066,.066,bare);
-  else{limb(body,bend,grip,.078,.078,wear);limb(body,grip,tip,.064,.05,bare)}
+  const used=mine&&name==='right'&&inHand[pose];
+  mover=used?mine.arm:null;
+  const limbs=[['from','bend',limb(body,from,bend,.092,.1,wear)]];
+  if(sleeve)limbs.push(['bend','tip',limb(body,bend,tip,.066,.066,bare)]);
+  else limbs.push(['bend','grip',limb(body,bend,grip,.078,.078,wear)],['grip','tip',limb(body,grip,tip,.064,.05,bare)]);
+  mover=null;
+  if(used)Object.assign(mine,{from,limbs,s,hand});
  }
  // What stands before them: a dish of food and a glass, an emptied plate, or only a drink.
+ mover=mine&&mine.glass;
  if(pose==='drink')block(body,side*.05,.53*k+.075,.375,.056,.1,.056,'#a9bfc2');
+ mover=null;
+ if(mine)Object.assign(mine,{body,neck,small,headFrame:head,yaw,nod,t,edge});
  shade=tableShade;
  // The booths' tables take almost full light, so what stands on them is darker there, to sit with the
  // guests rather than shine.
@@ -633,16 +665,22 @@ function guest({x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''},wor
  }
  if(pose!=='drink')block(body,side*.17,t+.052,edge+.2,.054,.1,.054,tint(dish==='drink'?'#8a5a3a':'#a9bfc2'));
  shade='';
+ return mine;
 }
+// The tables whose guests move (#43), each {guests, speech, quiet}. Until the user has chosen the rate
+// on the iPhone, only two tables do: moving is true while they are placed.
+const tables=[];
+let moving=false;
 // Seats at one table, then its guests in the same order. For each: pose, hair (cut, colour), skin,
 // shirt, trousers, size, what is on the table, and "short" for short sleeves.
 function company(seats,...guests){
- guests.forEach((words,i)=>{
+ const placed=guests.map((words,i)=>{
   // Those talking or leaning back turn to the one beside them (or across a table for two); the rest
   // look across.
   const near=seats[i^1],facing=seats.length>2?seats[i^2]:near;
-  guest(seats[i],words,i%2===1,words.startsWith('talk')||words.startsWith('back')?near:facing);
+  return guest(seats[i],words,i%2===1,words.startsWith('talk')||words.startsWith('back')?near:facing,moving);
  });
+ if(moving)tables.push({guests:placed});
 }
 // Two benches facing over a table: two seats on each, d from the table's middle.
 const benches=(x0,x1,z,d0,d1,rest)=>[[x0,z-d0,0],[x1,z-d0,0],[x0,z+d1,Math.PI],[x1,z+d1,Math.PI]].map(([x,z,turn])=>({x,z,turn,...rest}));
@@ -650,7 +688,9 @@ const benches=(x0,x1,z,d0,d1,rest)=>[[x0,z-d0,0],[x1,z-d0,0],[x0,z+d1,Math.PI],[
 const highBack={S:.442,F:.001,knee:.44,ankle:.46,edge:.42,top:.781};
 const rightSeats=z=>benches(5.306,6.156,z,.79,.79,highBack);
 company(rightSeats(4.6),'drink short brown 1 slate coal 1.02 salad','eat pony tea 0 rust ink .95 pizza short','back crop grey 2 cream earth 1.05 done','talk bun dark 1 teal stone .97 tomato short');
+moving=true;
 company(rightSeats(2.5),'eat short dark 1 navy earth 1.03 pasta','talk shoulder brown 0 cream denim .96 salad','chin bun black 0 ochre ink .97 done','drink crop white 1 moss coal 1 tomato');
+moving=false;
 company(rightSeats(.4),'fold pony brown 1 plum denim .98 drink','drink short tea 0 olive earth .84 pasta short','talk short black 2 brick coal 1.04 pizza','eat shoulder grey 1 sand ink .96 salad');
 company(rightSeats(-1.7),'back short dark 2 grey ink 1.05 done','eat bun white 0 teal stone .95 tomato short','chin short brown 1 rust denim 1.01 drink','talk shoulder black 1 slate earth .97 pasta');
 // The curtained booths (5), the pair by the window seats and the pair by the aisle. Lighter shirts,
@@ -659,7 +699,9 @@ const boothBench={S:.452,F:.125,knee:.38,ankle:.4,edge:.35,top:.761,seatShade:'b
 const boothSeats=(x,z)=>benches(x-.42,x+.42,z,.65,.65,boothBench);
 company(boothSeats(-3.52,-2.35),'talk short black 1 cream stone 1.04 pasta','eat shoulder brown 0 sky denim .95 pizza','back short grey 2 sand denim 1.02 done','fold bun tea 0 ochre stone .96 drink');
 company(boothSeats(-3.52,-.65),'chin shoulder black 0 rose denim .96 done','fold crop white 1 sage stone 1.03 drink','drink short brown 1 sky denim 1 pizza','back pony dark 1 ochre stone .97 salad short');
+moving=true;
 company(boothSeats(-1.68,-2.35),'eat short brown 1 sage stone 1.01 salad','drink bun grey 0 cream denim .95 tomato short','talk shoulder tea 1 grey stone .97 drink','chin short dark 2 rose denim 1.05 done short');
+moving=false;
 company(boothSeats(-1.68,-.65),'back pony tea 0 sky stone .98 done','talk short black 1 sand denim 1.04 pizza','fold short grey 2 cream stone 1.02 drink','eat shoulder dark 0 rose stone .96 pasta short');
 // The two tables in the middle (7): their feet stay short of the table's iron base.
 const middleChair={S:.491,F:.001,knee:.52,ankle:.3,edge:.3,top:.771};
@@ -682,17 +724,184 @@ company(tuftedSeats(-4.4),'fold short grey 1 moss denim 1.03 drink','eat bun bla
 // --- Build the instanced meshes.
 const place=new T.Object3D();
 const shades={booth:light.boothShade,near:light.boothNear,high:light.boothHigh,table:light.boothTable};
+// One material for each shade, so what moves in the booths is as dark as what stands still there.
+const shadedFinish={},movingMeshes={};
 for(const [key,items] of Object.entries(parts)){
- const [shape,finish,shaded]=key.split('@');
- const material=shaded?new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
+ const [shape,finish,shaded,moves]=key.split('@');
+ const material=shaded?shadedFinish[shaded]??=new T.MeshLambertMaterial({vertexColors:true,color:new T.Color().setScalar(shades[shaded])}):finishes[finish];
  const mesh=new T.InstancedMesh(shapes[shape],material,items.length);
  mesh.name=key;
  items.forEach(([x,y,z,w,h,d,rx,ry,rz,color],i)=>{
   place.position.set(x,y,z);place.rotation.set(rx,ry,rz);place.scale.set(w,h,d);place.updateMatrix();
   mesh.setMatrixAt(i,place.matrix);mesh.setColorAt(i,new T.Color(color));
  });
+ if(moves){
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  // Three.js works the bounds out once, from where the blocks start; a hand reaches less than .6m.
+  mesh.computeBoundingSphere();mesh.boundingSphere.radius+=.6;
+  movingMeshes[key]={mesh,still:mesh.instanceMatrix.array.slice()};
+ }
  scene.add(mesh);
 }
+
+// --- 12. How the guests move (#43). update(seconds) puts them where they are after so many seconds of
+// moving; 0 is the still arrangement above. walk.js calls it a few times a second and only while
+// somebody can see it. What happens is worked out from a seed of its own, so it is the same each visit.
+//
+// Nobody repeats one movement like a machine: after each bite, sip or remark the arm rests for at
+// least 4 to 13 seconds, drawn anew each time, and only the head turns now and then. One person at a
+// table speaks at a time, and the others turn to the speaker and nod. About a third of the guests at
+// most move at once, small turns included, so that looking round does not make one dizzy; whoever
+// would be one too many waits a moment.
+const motion=(()=>{
+ const crowd=tables.flatMap(table=>table.guests.map(g=>Object.assign(g,{table})));
+ const most=Math.max(1,Math.round(crowd.length/3));
+ // What changes in a guest: the hand (from the middle of the back, as in poses; out is 1 when the
+ // elbow points out), the tilt of the glass, and the head.
+ const fields=['across','up','ahead','out','tilt','yaw','nod'];
+ const point=new T.Vector3(),turned=new T.Quaternion(),scale=new T.Vector3(),matrix=new T.Matrix4(),angles=new T.Euler();
+ const joints={from:null,bend:new T.Vector3(),grip:new T.Vector3(),tip:new T.Vector3()},pole=new T.Vector3();
+ for(const g of crowd){
+  const [across,high,ahead]=g.hand??[0,0,0];
+  g.still={across,up:high,ahead,out:0,tilt:0,yaw:g.yaw,nod:g.nod};
+  // A chin resting on a hand turns less, and nods by lifting off the hand rather than into it.
+  g.sway=g.pose==='chin'?.35:1.5;
+  const back=g.headFrame.clone().invert();
+  for(const part of g.head)part.local=back.clone().multiply(new T.Matrix4().fromArray(movingMeshes[part.key].still,part.index*16));
+  if(g.hand){
+   const {t,edge:e}=g;
+   g.drop=dropped(g.s);g.wide=outward(g.s);
+   // The mouth, 1cm before the face, with the head as the guest holds it over the table.
+   const mouth=new T.Vector3(0,.075*g.small,.125).applyEuler(angles.set(g.nod+.05,g.yaw,0,'YXZ')).add(g.neck);
+   // The elbow stays low beside the neighbour's, but out over the table for eating: passing between
+   // the two near the table, the forearm would go through its edge.
+   g.rest={eat:{across:.1,up:t+.08,ahead:e-.02,out:.95},drink:{across:.1,up:t+.08,ahead:e-.01,out:.3,tilt:0},
+    talk:{across:.14,up:t+.07,ahead:e-.02,out:.3}}[g.pose];
+   g.plate={across:.06,up:t+.15,ahead:e+.04,out:.95};
+   g.bite={across:.06,up:mouth.y-.1,ahead:mouth.z+.075,out:.95};
+   g.sip={across:.05,up:mouth.y-.15,ahead:mouth.z+.085,out:.2};
+  }
+ }
+ // Each step of a movement starts and ends at rest, without a jerk.
+ const ease=u=>u*u*u*(u*(u*6-15)+10);
+ let dice=0,last=0;
+ const chance=()=>{dice=(Math.imul(dice,1664525)+1013904223)>>>0;return dice/4294967296};
+ const between=(a,b)=>a+chance()*(b-a);
+ // Steps are [seconds, what it changes]; each begins where the one before ended.
+ function act(g,time,...steps){
+  g.keys=[{...g.now,at:time}];
+  for(const [seconds,change] of steps){const from=g.keys[g.keys.length-1];g.keys.push({...from,...change,at:from.at+seconds})}
+  g.until=g.keys[g.keys.length-1].at;
+ }
+ const held=(g,yaw)=>Math.max(-.75,Math.min(.75,Math.max(g.yaw-g.sway,Math.min(g.yaw+g.sway,yaw))));
+ // The farther the head turns, the longer it takes.
+ const turnTime=(g,yaw)=>1.2+Math.abs(yaw-g.now.yaw)*1.8;
+ const nod=(g,by)=>g.nod+(g.pose==='chin'?-.6*Math.abs(by):by);
+ // What somebody does when their turn comes (g.due).
+ function decide(g,time){
+  if(crowd.reduce((n,other)=>n+(other.keys&&other.until>time?1:0),0)>=most){g.due=time+between(.4,1.2);return}
+  const {table}=g,speech=table.speech,rested=time>=g.rested,dines=g.pose==='eat'||g.pose==='drink';
+  if(speech&&speech.by!==g&&time<speech.until-1.5&&!(dines&&rested&&(chance()<.3||time>g.rested+10))){
+   const yaw=held(g,yawTo(g.seat,speech.by.seat));
+   if(Math.abs(yaw-g.now.yaw)>.04)act(g,time,[turnTime(g,yaw),{yaw,nod:nod(g,.02)}]);
+   else{
+    const deep=between(.09,.15),once=[between(.7,.9),{nod:nod(g,deep)}],over=[between(.8,1.1),{nod:nod(g,.01)}];
+    if(chance()<.4)act(g,time,once,over,[.8,{nod:nod(g,deep*.6)}],[1,{nod:nod(g,0)}]);
+    else act(g,time,once,over);
+   }
+   g.due=g.until+between(.8,3);
+   return;
+  }
+  if(rested&&dines){
+   const first=Math.max(g.pose==='eat'?1.8:2.2,turnTime(g,g.yaw)),low=g.nod+.05;
+   // The elbow starts low in the still arrangement. The first time the hand draws back from the table,
+   // and the elbow comes out while the forearm is clear of its edge.
+   if(g.pose==='eat')act(g,time,...(g.now.out?[]:[[1.8,{across:.1,up:g.t+.1,ahead:g.edge-.06}],[1.6,{out:g.rest.out}]]),
+    [first,{...g.plate,yaw:g.yaw,nod:low+.03}],[between(.3,.7),{}],[between(2,2.5),{...g.bite,nod:low}],[between(.5,1),{}],[between(2.1,2.7),{...g.rest,nod:g.nod}]);
+   else act(g,time,[first,{...g.sip,yaw:g.yaw,nod:g.nod}],[between(.9,1.2),{tilt:-.6}],[between(.5,1.1),{}],
+    [between(.9,1.2),{tilt:0}],[between(2.2,2.8),{...g.rest}]);
+  }else if(rested&&!(speech&&time<speech.until)&&time>=table.quiet&&chance()<(g.pose==='talk'?1:.25)){
+   const others=table.guests.filter(other=>other!==g),to=others[Math.floor(chance()*others.length)],yaw=held(g,yawTo(g.seat,to.seat));
+   const steps=[[Math.max(1.8,turnTime(g,yaw)),g.hand?{...g.still,yaw}:{yaw}]];
+   for(let n=3+Math.floor(chance()*3);n>0;n--){
+    const change={nod:nod(g,between(-.01,.1)),yaw:held(g,yaw+between(-.07,.07))};
+    if(g.hand)Object.assign(change,{across:g.still.across+between(-.03,.03),up:g.still.up+between(-.03,.06),ahead:g.still.ahead+between(-.01,.03)});
+    steps.push([between(1.1,1.8),change]);
+   }
+   steps.push([between(1.9,2.4),{nod:g.nod,...(g.hand?g.rest:{})}]);
+   act(g,time,...steps);
+   table.speech={by:g,until:g.until};table.quiet=g.until+between(2,8);
+   // The others notice one after another.
+   others.forEach((other,i)=>{const soon=time+.6+i*.7+between(0,.6);other.due=Math.min(other.due,Math.max(other.until,soon))});
+  }else{
+   const yaw=held(g,g.yaw+between(-.28,.28));
+   act(g,time,[turnTime(g,yaw)+.3,{yaw,nod:nod(g,between(-.01,.05))}]);
+   g.due=g.until+between(4,9);
+   return;
+  }
+  g.rested=g.until+between(4,13);g.due=g.until+between(2.5,7);
+ }
+ function lay(part){matrix.toArray(movingMeshes[part.key].mesh.instanceMatrix.array,part.index*16);movingMeshes[part.key].mesh.instanceMatrix.needsUpdate=true}
+ function draw(g){
+  const now=g.now,{bend,grip,tip}=joints;
+  for(const part of g.head){
+   matrix.makeRotationFromEuler(angles.set(now.nod,now.yaw,0,'YXZ')).setPosition(g.neck).premultiply(g.body).multiply(part.local);
+   lay(part);
+  }
+  if(!g.hand)return;
+  joints.from=g.from;grip.set(g.s*now.across,now.up,now.ahead);
+  elbowOf(g.from,grip,pole.copy(g.drop).lerp(g.wide,now.out),g.k,bend);
+  tip.copy(grip).addScaledVector(unit.copy(grip).sub(bend).normalize(),.07);
+  g.limbs.forEach(([a,b,{along,turned:first,stands,w,h}],i)=>{
+   unit.copy(joints[b]).sub(joints[a]);
+   const length=unit.length();
+   turned.setFromUnitVectors(along,unit.divideScalar(length)).multiply(first);
+   matrix.compose(point.copy(joints[a]).add(joints[b]).multiplyScalar(.5),turned,scale.set(w,stands?length:h,stands?h:length)).premultiply(g.body);
+   lay(g.arm[i]);
+  });
+  for(const part of g.glass){
+   turned.setFromEuler(angles.set(now.tilt,0,0,'YXZ'));
+   matrix.compose(point.set(0,.075,.065).applyQuaternion(turned).add(grip),turned,scale.set(.056,.1,.056)).premultiply(g.body);
+   lay(part);
+  }
+ }
+ function reset(){
+  dice=4303;last=0;
+  for(const table of tables){table.speech=null;table.quiet=0}
+  for(const g of crowd){g.now={...g.still};g.keys=null;g.until=0;g.due=between(.8,9);g.rested=g.due}
+  for(const {mesh,still} of Object.values(movingMeshes)){mesh.instanceMatrix.array.set(still);mesh.instanceMatrix.needsUpdate=true}
+ }
+ reset();
+ // Returns whether anybody moved, so that the room is drawn again only then.
+ function update(seconds){
+  if(seconds===last)return false;
+  if(seconds<last)reset();
+  if(!(seconds>0))return true;
+  const moved=new Set();
+  function settle(g,time){
+   if(!g.keys)return;
+   moved.add(g);
+   const keys=g.keys;
+   if(time>=g.until){for(const f of fields)g.now[f]=keys[keys.length-1][f];g.keys=null;return}
+   let i=1;
+   while(keys[i].at<=time)i++;
+   const a=keys[i-1],b=keys[i],u=ease((time-a.at)/(b.at-a.at));
+   for(const f of fields)g.now[f]=a[f]+(b[f]-a[f])*u;
+  }
+  // In the order things happen, so the outcome does not depend on how often this is called.
+  for(;;){
+   let next=null;
+   for(const g of crowd)if(!next||g.due<next.due)next=g;
+   if(!next||next.due>seconds)break;
+   settle(next,next.due);decide(next,next.due);
+  }
+  for(const g of crowd)settle(g,seconds);
+  for(const g of moved)draw(g);
+  last=seconds;
+  return moved.size>0;
+ }
+ return {update};
+})();
 // Warm room light. Nothing here casts a shadow: town.js draws the sun's shadow map once and turns
 // automatic updates off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
@@ -724,6 +933,8 @@ return {
  spawn:[tablet.x,4.3,0,-.44],
  // The reception tablet (#30): its place on the floor and the test for a tap or click on it.
  tablet:{x:tablet.x,z:tablet.z,touch:touchTablet},
+ // What walk.js moves while the visitor is inside (#43).
+ motion,
  // "出る" is offered within 1.4m of this point just inside the door.
  exit:[door.x,front-.5]
 };

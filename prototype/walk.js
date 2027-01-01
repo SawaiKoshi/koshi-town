@@ -43,7 +43,7 @@
   let current = 'walk', dirty = true, last = performance.now();
   // The room the walker is in (null outside). Inside, x and z are the room's own coordinates. The
   // other modes leave it as it is, so "歩く" returns into the room like any other walking state.
-  let room = null, shownDoor = null, lockedUntil = 0;
+  let room = null, shownDoor = null, shownPlace = null, lockedUntil = 0;
   const doorButton = document.querySelector('#door'), status = document.querySelector('#status');
   // The reception tablet's wait-time demo (#30): offered within tabletReach metres of a room's
   // tablet, and a tap or click on the tablet itself opens it from up to tabletTouch metres away.
@@ -405,7 +405,8 @@
       const alley=quarter.onPath(x,z) && (z< -33.15 || !road(x,z));
       place=door?.[0] || (alley?'住宅の路地':z>9?'石橋':z<-27?'丘の前庭':z<-9?'丘へ続く坂道':'川沿いの路地');
     }
-    document.querySelector('#place').textContent=place;
+    // Written only when it changes: a room whose people move is drawn many times a second.
+    if (place !== shownPlace) document.querySelector('#place').textContent = shownPlace = place;
     const offer = doorway();
     if (offer !== shownDoor) {
       shownDoor = offer;
@@ -418,8 +419,38 @@
     // Inside a room only the room is drawn.
     renderer.render(current === 'walk' && room ? rooms[room].scene : scene,camera); dirty=false;
   }
+  // People moving in a room (#43). A room takes part by having motion: {update(seconds)}, where
+  // seconds is how long it has been moving so far and 0 is its still arrangement; update returns
+  // whether anything moved, and only then is the room drawn again. A room without it is drawn only
+  // when the visitor does something, as before. Time passes only while the room is on the screen:
+  // walking inside it, the tablet closed, the page showing. Where the device asks for less motion
+  // nothing moves, and turning that on puts everybody back to the still arrangement.
+  // The people take motionRate steps a second, also while the visitor moves and every frame is drawn:
+  // that saves battery and heat. With ?debug=1 the URL's motion (1 to 60; 0 for nobody moving) sets
+  // another rate, to compare on the phone.
+  const motionRate = (() => {
+    const q = new URLSearchParams(location.search), asked = q.get('motion');
+    return q.get('debug') === '1' && /^\d+$/.test(asked || '') && Number(asked) <= 60 ? Number(asked) : 15;
+  })();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), moved = {};
+  let motionWait = 0;
+  function animate(dt) {
+    if (calm.matches || !motionRate) {
+      for (const name of Object.keys(moved)) { rooms[name].motion.update(0); delete moved[name]; dirty = true }
+      return;
+    }
+    const motion = current === 'walk' && room && rooms[room].motion;
+    if (!motion || omachido.isOpen() || document.hidden) return;
+    moved[room] = (moved[room] || 0) + dt;
+    motionWait += dt;
+    // A little early rather than a whole screen frame late.
+    if (motionWait < 1/motionRate - .004) return;
+    motionWait = 0;
+    if (motion.update(moved[room])) dirty = true;
+  }
   function frame(now) {
     const dt=Math.min(.06,(now-last)/1000); last=now;
+    animate(dt);
     const down = k => {
       if (keys.has(k)) return true;
       for (const b of padKeys.values()) if (b.dataset.key === k) return true;
