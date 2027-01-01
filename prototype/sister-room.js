@@ -90,27 +90,17 @@ const layout={
   blind2:{wall:'front',at:1.27,w:.5,y0:.85,y1:2.2,out:.1}
  }
 };
-// The room's light: two proposals to choose from on the review page. `day` follows the photographs:
-// white daylight from the windows, the lamps faint. `evening` is the town's hour: the room a little
-// lower and the lamps amber. sky, ground and fill light the whole room; window is the light from the
-// bay, bulb the lamps' light; view, bay and glass are what the windows show.
-const lights={
- day:{
-  sky:0xfffcf8,ground:0xe9dccd,hemisphere:2.5,fill:0xfff6ea,fillStrength:.7,
-  window:0xf1f5ff,windowStrength:1.5,bulb:0xffd59a,bulbStrength:.1,roomStrength:0,
-  lampFace:'#fff1cf',lampEdge:'#eccb8e',doorGlass:'#b4c3ce',view:['#dcebf7','#e6e4da','#a9b995'],glass:'#f3f8fb',
-  bay:['#d5d3db','#c3c8d0','#e4e8ec','#aeb2bb','#cfc2cc']
- },
- evening:{
-  sky:0xffdfba,ground:0xa37c5c,hemisphere:1.7,fill:0xffc58c,fillStrength:.35,
-  window:0xffb27a,windowStrength:.9,bulb:0xffa653,bulbStrength:.7,roomStrength:1.3,
-  lampFace:'#ffe0a0',lampEdge:'#f2a552',doorGlass:'#a8988c',view:['#e59a6c','#8d6a63','#4d5a4a'],glass:'#e9a878',
-  bay:['#c98f7d','#a97f86','#e0ad84','#7f6f83','#b98a86']
- }
+// The room's light follows the photographs: white daylight from the windows, the lamps faint. sky,
+// ground and fill light the whole room; window is the light from the bay, bulb the lamps' light.
+// Only what the windows show (view: sky, street and green; bay; glass: the blinds and the entrance)
+// leans toward the town's evening sky outside. It glows by itself and does not tint the room.
+const light={
+ sky:0xfffcf8,ground:0xe9dccd,hemisphere:2.5,fill:0xfff6ea,fillStrength:.7,
+ window:0xf1f5ff,windowStrength:1.5,bulb:0xffd59a,bulbStrength:.1,
+ lampFace:'#fff1cf',lampEdge:'#eccb8e',doorGlass:'#b4c3ce',
+ view:['#f6d3bd','#e3cfc8','#a9b18d'],glass:'#fbdcc4',
+ bay:['#e6cdcb','#c9b9c9','#f5d9c4','#b3a7bb','#dfbdbf']
 };
-// While the two are compared, ?debug=1&sister=evening opens the second one, to see it on a phone.
-const query=new URLSearchParams(typeof location==='undefined'?'':location.search);
-const light=lights[query.get('debug')==='1'&&query.get('sister')==='evening'?'evening':'day'];
 
 const {room,door,counter,tv,sofa,chair,ledge,panelling,steps,backDoor,clock,pieces,partition,stone,windows}=layout;
 const right=room.width/2,left=-right,front=room.depth/2,back=-front;
@@ -601,8 +591,8 @@ for(const key of ['blind1','blind2']){
  solid(counter);
 }
 
-// --- Waiting place: the three-seat sofa in a wooden frame. Its cloth is cream with a green band of
-// yellow diamonds, orange lines and green leaves, in a few blocks for each cushion.
+// --- Waiting place: the three-seat sofa in a wooden frame. Its cloth is cream with a green band and
+// orange lines, and small flowers and leaves in a row between them.
 {
  const {x,z,w,d,h,seat}=sofa,frame='#b5692f',cream='#ece0bd',green='#4f8266',gold='#e0bd62',rust='#d1814b',rear=x-w/2,nose=x+w/2;
  for(const s of [-1,1]){
@@ -611,36 +601,46 @@ for(const key of ['blind1','blind2']){
  }
  put(x,.22,z,w-.14,.07,d-.16,frame);
  const wide=(d-.16)/3;
+ // The cloth's pattern for one cushion of the given length. print(v,du,level,l,w,color,turn,round)
+ // lays one thin piece: v is its middle along the stripes, du across them, l its length along them,
+ // and a higher level lies on top.
+ const pattern=(length,print)=>{
+  const count=3,step=length/count;
+  print(length/2,0,0,length,.14,green);
+  for(const s of [-1,1]){
+   print(length/2,s*.1,0,length,.022,rust);print(length/2,s*.315,0,length,.016,rust);
+   print(length/2,s*.208,0,length,.008,green);
+  }
+  for(let j=0;j<count;j++){
+   const v=(j+.5)*step;
+   // On the green band a pale round patch with an orange bud over two leaves.
+   print(v,0,1,.112,.112,gold,0,true);print(v+.016,0,2,.04,.026,rust);
+   for(const s of [-1,1])print(v-.016,s*.017,3,.042,.016,green,s*.75);
+   // On each stem a flower of four petals, two crossed pieces, with a yellow middle, and a leaf
+   // below it, left and right in turn.
+   for(const s of [-1,1]){
+    const side=s*(j%2?-1:1);
+    print(v+.02,s*.208,1,.078,.028,green);print(v+.02,s*.208,2,.028,.078,green);print(v+.02,s*.208,3,.026,.026,gold);
+    print(v-.052,s*.208+side*.034,1,.062,.028,green,side*.75);
+   }
+  }
+ };
  for(let i=0;i<3;i++){
   const u=z+(i-1)*wide,cw=wide-.015,bx=rear+.2,sx=(rear+.28+nose-.04)/2,sd=nose-.04-rear-.28;
   // Back cushion, rounded at the top; the cloth's pattern stands a few millimetres proud.
   put(bx,seat-.06,u,.16,h-seat,cw,cream);put(bx,h-.06,u,.15,.03,cw-.06,cream);put(bx,h-.03,u,.14,.02,cw-.16,cream);put(bx,h-.01,u,.13,.01,cw-.3,cream);
   const face=bx+.08,bh=h-seat-.09;
-  put(face+.002,seat+.02,u,.004,bh+.02,.15,green);
-  for(let j=0;j<4;j++)put(face+.005,seat+.05+j*bh/4,u,.004,.075,.075,gold,{rx:Math.PI/4});
-  for(const s of [-1,1]){
-   put(face+.002,seat+.02,u+s*.105,.004,bh+.02,.022,rust);
-   // A winding stem, with a leaf at each turn.
-   for(let j=0;j<4;j++){
-    const rise=(bh-.02)/4,lean=j%2?1:-1;
-    put(face+.002,seat+.03+j*rise,u+s*.21,.004,Math.hypot(rise,.08)+.006,.014,green,{rx:lean*Math.atan(.08/rise)});
-    put(face+.005,seat+.03+j*rise-.012,u+s*.21-lean*.018,.004,.05,.03,green,{rx:-lean*.5});
-   }
-   put(face+.002,seat+.02,u+s*.315,.004,bh-.02,.016,rust);
-  }
+  pattern(bh,(v,du,level,l,w,color,turn=0,round=false)=>{
+   const out=face+.0015+level*.0015,y=seat+.02+v;
+   if(round)put(out,y-.0015,u+du,l,.003,w,color,{round,rz:Math.PI/2});
+   else put(out,y-l/2,u+du,.003,l,w,color,{rx:turn});
+  });
   // Seat cushion, the same stripes running to the front.
   put(sx,.29,u,sd,seat-.29,cw,cream);
-  put(sx,seat,u,sd-.02,.003,.15,green);put(nose-.039,.3,u,.003,seat-.31,.15,green);
-  for(let j=0;j<3;j++)put(sx+(j-1)*sd/3.2,seat+.002,u,.075,.003,.075,gold,{ry:Math.PI/4});
-  for(const s of [-1,1]){
-   put(sx,seat,u+s*.105,sd-.02,.003,.022,rust);put(nose-.039,.3,u+s*.105,.003,seat-.31,.022,rust);
-   for(let j=0;j<4;j++){
-    const run=(sd-.04)/4,lean=j%2?1:-1;
-    put(sx+(j-1.5)*run,seat,u+s*.21,Math.hypot(run,.08)+.006,.003,.014,green,{ry:lean*Math.atan(.08/run)});
-    put(sx+(j-1.9)*run,seat+.002,u+s*.21+lean*.018,.05,.003,.03,green,{ry:-lean*.5});
-   }
-   put(sx,seat,u+s*.315,sd-.02,.003,.016,rust);
-  }
+  pattern(sd-.02,(v,du,level,l,w,color,turn=0,round=false)=>
+   put(sx+sd/2-.01-v,seat+level*.0015,u+du,l,.003,w,color,{round,ry:turn}));
+  put(nose-.039,.3,u,.003,seat-.31,.14,green);
+  for(const s of [-1,1])put(nose-.039,.3,u+s*.1,.003,seat-.31,.022,rust);
  }
  solid(sofa);
 }
@@ -700,13 +700,11 @@ for(const [key,items] of Object.entries(parts)){
 // off, so a shadow-casting light here would never get its map drawn.
 scene.add(new T.HemisphereLight(light.sky,light.ground,light.hemisphere));
 const lamp=new T.DirectionalLight(light.fill,light.fillStrength);lamp.position.set(-3,6,4);scene.add(lamp);
-// Four point lights at most: the bay window, the two wall lamps, and the street side of the room.
+// Three point lights at most: the bay window and two wall lamps.
 for(const [color,strength,x,y,z,reach] of [
  [light.window,light.windowStrength,left+.9,1.7,windows.bay.at,4.5],
- ...layout.wallLamps.slice(0,2).map(l=>[light.bulb,light.bulbStrength,l.x,l.y,back+.45,4]),
- // Well below the plain ceiling, so that no bright ring shows on it where there is no lamp.
- [light.bulb,light.roomStrength,.6,1.2,1,6]
-])if(strength>0){const bulb=new T.PointLight(color,strength,reach,2);bulb.position.set(x,y,z);scene.add(bulb)}
+ ...layout.wallLamps.slice(0,2).map(l=>[light.bulb,light.bulbStrength,l.x,l.y,back+.45,4])
+]){const bulb=new T.PointLight(color,strength,reach,2);bulb.position.set(x,y,z);scene.add(bulb)}
 // The same 0.24m clearance as walking outside.
 const margin=.24;
 function canWalk(x,z){
