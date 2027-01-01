@@ -100,8 +100,8 @@ html = html.replace('<script src="omachido.js"></script>',
                     f'<script>window.omachidoStaffPages = {staff_pages()};</script><script src="omachido.js"></script>')
 css = (root / "town.css").read_text(encoding="utf-8")
 html = html.replace('<link rel="stylesheet" href="town.css">', f"<style>{css}</style>")
-for name in ("debug.js", "vendor/three.min.js", "neighborhood.js", "town.js", "pisola-room.js", "omachido-store.js",
-             "omachido-history.js", "omachido.js", "walk.js"):
+for name in ("debug.js", "vendor/three.min.js", "neighborhood.js", "town.js", "pisola-room.js", "sister-room.js",
+             "omachido-store.js", "omachido-history.js", "omachido.js", "walk.js"):
     script = (root / name).read_text(encoding="utf-8")
     html = html.replace(f'<script src="{name}"></script>', f"<script>{script}</script>")
 license_text = (root / "vendor/three-LICENSE.txt").read_text(encoding="utf-8")

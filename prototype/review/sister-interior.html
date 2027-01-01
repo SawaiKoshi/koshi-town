@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SISTERに入る・出ると仮の店内（#40） ｜ 川辺の制作街</title>
+<style>
+  * { box-sizing: border-box }
+  body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
+  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: .8rem }
+  h1, h2 { font-family: Georgia,serif; line-height: 1.3 }
+  h1 { margin: 0; font-size: 1.55rem }
+  h2 { margin: 1.6rem 0 .35rem; font-size: 1.18rem }
+  a { color: #325642 }
+  .note { font-size: .92rem; max-width: 70rem }
+  .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+  .phone { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 12px }
+  figure { margin: 0 } figcaption { margin-bottom: .35rem; font-size: .86rem }
+  img { width: 100%; height: auto; display: block; border-radius: 5px }
+  @media(max-width:620px){body{padding:12px}.pair{grid-template-columns:1fr}}
+</style>
+<header><h1>SISTERに入る・出ると仮の店内（S1・#40）</h1><a href="walk.html#sister">街を開く（SISTERの店先から）→</a></header>
+<p class="note">S1は、部屋の広さと、入口・カウンター・施術台1〜3と鏡・ソファの位置と向きを決める段階。細かい内装はS2、施術台に座る体験はS3で作る。<strong>実寸を測っていないので、寸法はすべて仮の値</strong>。数字は <code>prototype/sister-room.js</code> の <code>layout</code> に1か所でまとめてあり、変えると箱・通れる範囲・印がいっしょに変わる（下の図と画像は撮り直しが要る）。</p>
+
+<h2>上から見た配置図（寸法入り）</h2>
+<p class="note">画像を押すと、元の大きさで開いて拡大できる。部屋の内法は8.60×5.40m（外観の幅8.00mとは別場面）。黄色の点線はS2で置く物のために空けた場所。テレビの印はカウンターの奥の壁側の端に、窓の印は左の壁に、小さい鏡の印は施術台3と右奥の階段の間の奥の壁に付けた。ほかの印は床にあり、S1では上を歩ける。右奥の木の階段3段（昇れない）の先に閉じた扉がある。床の予約場所をすべてふさいでも、入口から施術台1〜3の後ろと左右まで歩いて行けることを計算で確かめた。</p>
+<a href="sister40-plan.png"><img src="sister40-plan.png" alt="SISTERの店内を上から見た配置図。左にソファ（0.90×2.30m）、その右にカウンターとテレビの印。奥の壁に同じ大きさの鏡1〜3と施術台1〜3、その右に小さい鏡と洗面台の予約、右奥に木の階段3段と閉じた扉、左手前に入口"></a>
+
+<h2>PC（1280×800）</h2>
+<div class="pair">
+  <figure><figcaption>変更前：入口の前（main f7dc569。ボタンは出ない）</figcaption><img src="sister40-before-door-1280x800.jpg" alt="変更前の入口の前"></figure>
+  <figure><figcaption>変更後：入口の前（「入る」が出る）</figcaption><img src="sister40-door-1280x800.jpg" alt="変更後の入口の前"></figure>
+  <figure><figcaption>入った直後</figcaption><img src="sister40-inside-1280x800.jpg" alt="入った直後の店内"></figure>
+  <figure><figcaption>施術台2の後ろから（鏡1〜3は同じ大きさ）</figcaption><img src="sister40-chair2-1280x800.jpg" alt="施術台2の後ろから見た鏡1〜3"></figure>
+  <figure><figcaption>施術台3と右奥の階段（小さい鏡・洗面台の予約、昇れない木の階段3段と閉じた扉）</figcaption><img src="sister40-stairs-1280x800.jpg" alt="施術台3の右側の小さい鏡と洗面台の予約、右奥の木階段3段と閉じた扉"></figure>
+  <figure><figcaption>右手前の角から（左の壁の薄い四角は窓の予約、ソファは0.90×2.30m）</figcaption><img src="sister40-corner-1280x800.jpg" alt="右手前の角から見た店内"></figure>
+  <figure><figcaption>出た直後（店を背にして立つ）</figcaption><img src="sister40-exit-1280x800.jpg" alt="出た直後の街"></figure>
+</div>
+
+<h2>スマホ縦（375×812）</h2>
+<div class="phone">
+  <figure><figcaption>変更前：入口の前</figcaption><img src="sister40-before-door-375x812.jpg" alt="変更前の入口の前"></figure>
+  <figure><figcaption>変更後：入口の前</figcaption><img src="sister40-door-375x812.jpg" alt="変更後の入口の前"></figure>
+  <figure><figcaption>入った直後</figcaption><img src="sister40-inside-375x812.jpg" alt="入った直後の店内"></figure>
+  <figure><figcaption>施術台2の後ろから</figcaption><img src="sister40-chair2-375x812.jpg" alt="施術台2の後ろから見た鏡1〜3"></figure>
+  <figure><figcaption>施術台3と右奥の階段</figcaption><img src="sister40-stairs-375x812.jpg" alt="右奥の階段と小さい鏡・洗面台の予約"></figure>
+  <figure><figcaption>右手前の角から</figcaption><img src="sister40-corner-375x812.jpg" alt="右手前の角から見た店内"></figure>
+  <figure><figcaption>出た直後</figcaption><img src="sister40-exit-375x812.jpg" alt="出た直後の街"></figure>
+</div>
+
+<h2>スマホ横（852×393、横の画角75°）</h2>
+<div class="pair">
+  <figure><figcaption>入った直後</figcaption><img src="sister40-inside-852x393.jpg" alt="横向きで入った直後の店内"></figure>
+  <figure><figcaption>施術台2の後ろから</figcaption><img src="sister40-chair2-852x393.jpg" alt="横向きで施術台2の後ろから見た鏡"></figure>
+</div>
+</html>

@@ -5,14 +5,17 @@
     bridge: [-.65,22,.015,.012], sister: [-.1,8.3,-.79,.15],
     pisola: [-4.3,-2.5,.95,.14], hill: [-.95,-20.9,-.28,.10]
   };
-  // An entrance with a fourth entry, a room id, offers "入る". SISTER and the gallery only show a name.
+  // An entrance with a fourth entry, a room id, offers "入る". The gallery only shows a name.
   const doors = [
-    ['SISTERの入口',...town.salonDoor], ['PISOLAの入口',-8.05,-4.1,'pisola'], ['ゲーム展示館の入口',2.15,-32.55]
+    ['SISTERの入口',...town.salonDoor,'sister'], ['PISOLAの入口',-8.05,-4.1,'pisola'], ['ゲーム展示館の入口',2.15,-32.55]
   ];
-  const rooms = {pisola: pisolaRoom};
+  const rooms = {pisola: pisolaRoom, sister: sisterRoom};
   // Leaving puts the walker back on the entrance step with the shop behind: the site's angle turned
   // half round, looking level.
-  const exits = {pisola: [-8.05,-4.1,town.pisola.angle+Math.PI,0]};
+  const exits = {
+    pisola: [-8.05,-4.1,town.pisola.angle+Math.PI,0],
+    sister: [...town.salonDoor,town.salon.angle+Math.PI,0]
+  };
   const reach = 1.4;
   // A fixed vantage on the east bank: the bridge and river in front, PISOLA left, SISTER right,
   // the curving lane and the whole gallery front behind. Portrait screens get their own framing,
