@@ -2359,8 +2359,8 @@ const T=THREE;
 // and y1 its bottom and top. The shop has not been measured, so all of them are provisional.
 // "Not in the photographs" marks what was settled without one, to correct here once it is known.
 const layout={
- // Inside measurements: wider than the 8m facade (the room is its own scene) to hold three full
- // cutting bays, the small mirror and basin, and the back steps. The ceiling is not in the
+ // Inside measurements: wider than the 8m facade (the room is its own scene) to hold two cutting
+ // bays, the washbasin's place at the third mirror, and the back steps. The ceiling is not in the
  // photographs: it is flat and plain, and a lamp on it would be a row {x,z,w,d} in ceilingLamps.
  room:{width:8.6,depth:5.4,ceiling:2.8},
  ceilingLamps:[],
@@ -2376,29 +2376,33 @@ const layout={
  tv:{w:.46,d:.08,h:.3},
  // Its back to the left wall, facing right (0.9m deep across x, 2.3m wide along z).
  sofa:{x:-3.85,z:-.6,w:.9,d:2.3,h:.97,seat:.43},
- // One size for the three chairs, footrest included. They face the back wall; `foot` is how much of
- // d the footrest takes, on the mirror side.
+ // One size for the two cutting chairs, footrest included. They face the back wall; `foot` is how
+ // much of d the footrest takes, on the mirror side. The second is the seat of S3.
  chair:{w:.7,d:1.1,h:1.08,seat:.5,foot:.4},
- chairs:[{x:-.85,z:-1.5},{x:.45,z:-1.5},{x:1.75,z:-1.5}],
+ chairs:[{x:-.75,z:-1.5},{x:.65,z:-1.5}],
  // The reflecting faces, for the shop's site in S3: x, y and z are the centre of the face itself, w
  // and h its size, and ry the turn of a plane that lies on it (a PlaneGeometry faces +z at 0). So a
  // picture 1mm in front of mirror m goes to x+sin(ry)*.001, y, z+cos(ry)*.001. `wall` sets z and ry
- // below, and chair is the seat in front (an index in chairs, or 'chair4'). The first four are one
- // size, as in the photographs; mirror 4 is not in them.
+ // below, and chair is the seat in front (an index in chairs, or 'chair4'; null at mirror 3, which
+ // has the washbasin before it). The first three are one size, as in the photographs; mirror 4 is
+ // not in them.
  mirrors:[
-  {id:'mirror1',wall:'back',x:-.85,y:1.35,w:.75,h:1.1,chair:0},
-  {id:'mirror2',wall:'back',x:.45,y:1.35,w:.75,h:1.1,chair:1},
-  {id:'mirror3',wall:'back',x:1.75,y:1.35,w:.75,h:1.1,chair:2},
-  {id:'small',wall:'back',x:2.85,y:1.35,w:.75,h:1.1,chair:null},
-  {id:'mirror4',wall:'front',x:3.25,y:1.35,w:.8,h:1.1,chair:'chair4'}
+  {id:'mirror1',wall:'back',x:-.75,y:1.35,w:.75,h:1.1,chair:0},
+  {id:'mirror2',wall:'back',x:.65,y:1.35,w:.75,h:1.1,chair:1},
+  {id:'mirror3',wall:'back',x:2.05,y:1.35,w:.75,h:1.1,chair:null},
+  {id:'mirror4',wall:'front',x:2.8,y:1.35,w:.8,h:1.1,chair:'chair4'}
  ],
  // How far the faces stand from the wall.
  mirrorDepth:.03,
- // The old-timber shelf under mirrors 1 to 3: w across, d deep, its top at y1.
+ // The old-timber shelf under mirrors 1 and 2: w across, d deep, its top at y1.
  ledge:{w:.82,d:.2,h:.04,y1:.78},
- // The oval lamps on the back wall: x and the height of the middle. Between mirrors 1 and 2 is not in
- // the photographs, so there is none.
- wallLamps:[{x:1.1,y:1.6},{x:2.3,y:1.6}],
+ // The oval lamps on the back wall, one in each gap between the mirrors: x and the height of the middle.
+ wallLamps:[{x:-.05,y:1.6},{x:1.35,y:1.6}],
+ // The dark beam over the mirrors, from the counter's end to 3cm short of the right wall, where the
+ // door's frame is. Small lamps are spread evenly under it. The photographs show only its stretch
+ // right of mirror 3: the rest of it, and the lamps' shape, number and places, are provisional. The
+ // lamps only look lit; no light comes from them.
+ beam:{x0:-2.3,x1:4.27,y0:2.3,h:.18,d:.14,lamps:8},
  // The orange panelling under the mirrors, from the counter to the steps.
  panelling:{x0:-1.8,x1:3.25,h:.74},
  // Two wooden steps and the board in front of the door, turning round the back-right corner. They
@@ -2411,15 +2415,19 @@ const layout={
  clock:{z:-1.02,y:1.95,size:.32},
  // What stands on the floor and is walked round.
  pieces:{
-  basin:{x:2.8,z:-2.4,w:.8,d:.6,h:.9}, // The white bowl, its stand and the white unit beside it.
-  bamboo:{x:1.1,z:-2.525,w:.46,d:.3,h:.8},
-  stool:{x:-1.52,z:-2.45,w:.4,d:.4,h:.6},
+  basin:{x:2.1,z:-2.4,w:.8,d:.6,h:.9}, // The white bowl, its stand and the white unit beside it.
+  bamboo:{x:-.05,z:-2.525,w:.46,d:.3,h:.8},
+  stool:{x:-1.5,z:-2.45,w:.4,d:.4,h:.6},
   rack:{x:4.125,z:-1.2,w:.35,d:.6,h:.8}, // Under the clock.
-  register:{x:-1.75,z:2.4,w:.6,d:.6,h:.9}, // Not in the photographs.
-  tools:{x:.25,z:2.475,w:1.4,d:.45,h:.85}, // This and the next are seen only in the mirrors.
-  cupboard:{x:2.15,z:2.475,w:1.1,d:.45,h:2.5},
-  // Its direction is not certain from the photographs. 0.7m is left on its right, to walk past.
-  chair4:{x:3.25,z:1.5,w:.7,d:1.1,h:1.05},
+  // The rest of the street side is seen only in the mirrors. The till is the black box on the tools.
+  tools:{x:0,z:2.475,w:1.4,d:.45,h:.85},
+  // The large shelf of dyes and papers on the right wall, its front to the room (so w is its depth
+  // and d its length). Its length and its end toward the back wall are provisional.
+  cupboard:{x:4.075,z:.05,w:.45,d:1.6,h:2.5},
+  // The washing chair faces mirror 4. In the photographs it looks turned to the room, but it swivels.
+  chair4:{x:2.8,z:1.35,w:.7,d:1.1,h:1.05},
+  // The white bowl on a low wooden stand between it and mirror 4, kept below the mirror.
+  bowl4:{x:2.8,z:2.5,w:.8,d:.4,h:.74},
   cabinet:{x:-4.075,z:.875,w:.45,d:.55,h:1.9},
   table:{x:-3.55,z:.85,w:.4,d:.4,h:.5},
   coat:{x:-4.05,z:-2.45,w:.4,d:.4,h:1.8}
@@ -2434,8 +2442,8 @@ const layout={
  windows:{
   bay:{wall:'left',at:-.6,w:2,y0:.9,y1:2,out:.35},
   grid:{wall:'back',at:-3.8,w:.9,y0:.9,y1:2.3,out:.18},
-  blind1:{wall:'front',at:-.85,w:.6,y0:.85,y1:2.2,out:.1},
-  blind2:{wall:'front',at:1.27,w:.5,y0:.85,y1:2.2,out:.1}
+  blind1:{wall:'front',at:-1.1,w:.6,y0:.85,y1:2.2,out:.1},
+  blind2:{wall:'front',at:1.02,w:.5,y0:.85,y1:2.2,out:.1}
  }
 };
 // The room's light follows the photographs: white daylight from the windows, the lamps faint. sky,
@@ -2450,7 +2458,7 @@ const light={
  bay:['#e6cdcb','#c9b9c9','#f5d9c4','#b3a7bb','#dfbdbf']
 };
 
-const {room,door,counter,tv,sofa,chair,ledge,panelling,steps,backDoor,clock,pieces,partition,stone,windows}=layout;
+const {room,door,counter,tv,sofa,chair,ledge,beam,panelling,steps,backDoor,clock,pieces,partition,stone,windows}=layout;
 const right=room.width/2,left=-right,front=room.depth/2,back=-front;
 counter.z=back+counter.d/2;
 Object.assign(tv,{x:counter.x,z:back+.08+tv.d/2,y0:counter.h});
@@ -2506,8 +2514,8 @@ const leaves=['#3f6b3a','#55804a','#2f5733','#6c8f58'];
  put(0,-.1,0,room.width+.2,.085,room.depth+.2,'#8f6b4c');
  for(let i=0;i<across;i++)for(let j=0;j<deep;j++)
   put(left+(i+.5)*w,-.05,back+(j+.5)*d,w-.012,.05,d-.012,pick(['#bb8d62','#b28358','#c29669','#ad7c52','#b88960']));
- // The metal rim of the hatch in the floor, behind chair 3.
- const hatch={x:2.75,z:-.2,w:.75,d:.75};
+ // The metal rim of the hatch in the floor, behind chair 2 and to its right.
+ const hatch={x:1.8,z:-.35,w:.75,d:.75};
  for(const s of [-1,1]){
   put(hatch.x+s*hatch.w/2,0,hatch.z,.02,.004,hatch.d+.02,'#a9a296');
   put(hatch.x,0,hatch.z+s*hatch.d/2,hatch.w-.02,.004,.02,'#a9a296');
@@ -2652,13 +2660,18 @@ function bottle(x,y0,z,size,height,color,cap=white){
  mount('back',mid,h-.02,0,w,.02,.03,'#8a5332');
  mount('back',mid,0,0,w,.08,.022,skirting);
  for(const m of layout.mirrors)if(typeof m.chair==='number')mount('back',m.x+ledge.w/2+.08,.08,.016,.15,h-.1,.003,'#c9bd7c');
- for(const u of [-.95,.35,2.35])mount('back',u,.5,.016,.07,.11,.008,'#ece3c8');
- // The dark beam high on its right end, and the plant hanging from it.
- mount('back',2.68,2.3,.004,1.1,.18,.14,darkWood);
- trail(2.42,2.32,back+.17,.36,18,.07,['#a9b78a','#8fa274','#bcc69d']);
+ for(const u of [-.85,.55,2.65])mount('back',u,.5,.016,.07,.11,.008,'#ece3c8');
+ // The dark beam with its small lamps, and the plant hanging from it at mirror 3.
+ mount('back',(beam.x0+beam.x1)/2,beam.y0,.004,beam.x1-beam.x0,beam.h,beam.d,darkWood);
+ for(let i=0;i<beam.lamps;i++){
+  const u=beam.x0+(i+.5)*(beam.x1-beam.x0)/beam.lamps;
+  mount('back',u,beam.y0-.015,.03,.12,.015,.09,'#3a2a20');
+  mount('back',u,beam.y0-.045,.04,.1,.03,.07,light.lampFace,{glow:true});
+ }
+ trail(1.85,2.32,back+.17,.36,18,.07,['#a9b78a','#8fa274','#bcc69d']);
 }
 // --- The mirrors are frameless: a slightly larger backing, and the plate whose front is the face in
-// layout.mirrors, in three close tones. The shelf under mirrors 1 to 3 touches the wall.
+// layout.mirrors, in three close tones. The shelf under mirrors 1 and 2 touches the wall.
 for(const {x,y,z,w,h,ry,chair:seat} of layout.mirrors){
  const inward=Math.cos(ry),deepest=layout.mirrorDepth,bottom=y-h/2;
  put(x,bottom-.01,z-inward*(deepest+.012)/2,w+.02,h+.02,deepest-.012,'#8d989b');
@@ -2718,7 +2731,7 @@ function cuttingChair(x,z){
  at(0,.16,-.4,.34,.05,.26,'#2b2c31');at(0,.2,-.22,.12,.07,.2,'#3a3c41');
 }
 for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair.d})}
-// The older chair 4, blue-black with thin arms, its back to the room. Drawn 0.70 x 1.10 x 1.05m.
+// The older chair 4, for washing: blue-black with thin arms, its back to the room. Drawn 0.70 x 1.10 x 1.05m.
 {
  const {x,z,w,d,h}=pieces.chair4,at=fitted(x,z,[.7,w],[[0,1.05],[0,h]],[[-.55,.55],[-d/2,d/2]]),hide='#3c4653',arm='#1b1c20';
  at(0,0,-.08,.52,.04,.52,'#8b8e92',{round:true});at(0,.04,-.08,.1,.3,.1,'#9a9da1',{round:true});
@@ -2727,6 +2740,18 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair
  for(const s of [-1,1]){at(s*.31,.68,-.04,.06,.04,.46,arm);at(s*.31,.4,.12,.05,.28,.05,arm);at(s*.31,.4,-.24,.05,.28,.05,arm)}
  at(0,.16,.4,.34,.04,.2,'#8b8e92');at(0,.18,.24,.06,.18,.2,'#8b8e92');
  solid(pieces.chair4);
+}
+// The white bowl before mirror 4, on a low wooden stand with a few towels on its lower board.
+{
+ const p=pieces.bowl4,timber='#a06a3c',bw=p.w*.6,bd=p.d-.06,sides=.17,top=p.h-sides;
+ put(p.x,top-.035,p.z,p.w,.035,p.d,'#b87c45');
+ for(const sx of [-1,1])for(const sz of [-1,1])put(p.x+sx*(p.w/2-.035),0,p.z+sz*(p.d/2-.035),.045,top-.035,.045,timber);
+ put(p.x,.14,p.z,p.w-.02,.025,p.d-.02,timber);put(p.x,top-.1,p.z-p.d/2+.03,p.w-.115,.065,.02,timber);
+ for(let i=0;i<3;i++)put(p.x-.16,.165+i*.045,p.z,.24-i*.008,.04,.24-i*.008,i%2?'#dfe3e2':'#ece6d6');
+ put(p.x,top,p.z,bw-.06,.03,bd-.06,'#dcdedb');
+ for(const s of [-1,1]){put(p.x+s*(bw/2-.015),top,p.z,.03,sides,bd,white);put(p.x,top,p.z+s*(bd/2-.015),bw-.06,sides,.03,white)}
+ put(p.x,top+.03,p.z,.06,.006,.06,'#8d9196',{round:true});
+ solid(p);
 }
 // The stool on castors.
 {
@@ -2739,7 +2764,7 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair
  }
  solid(pieces.stool);
 }
-// --- The bamboo stand between mirrors 2 and 3, with the coloured glass lamp and a green bottle.
+// --- The bamboo stand between mirrors 1 and 2, with the coloured glass lamp and a green bottle.
 {
  const {x,z,w,d,h}=pieces.bamboo,cane='#7a4526',slat='#94643a';
  for(const sx of [-1,1])for(const sz of [-1,1]){
@@ -2760,7 +2785,7 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair
  put(x+.19,top,z+.07,.05,.06,.03,black);
  solid(pieces.bamboo);
 }
-// --- The washbasin: a white bowl on a leaning beige stand, and the white unit beside it.
+// --- The washbasin before mirror 3: a white bowl on a leaning beige stand, and the white unit beside it.
 {
  const p=pieces.basin,x=p.x-.17,z=p.z+.02,w=.44,d=.52,rim=p.h;
  put(x,0,z-.03,.32,.05,.4,'#b9a98c');put(x,.02,z-.01,.28,.71,.3,'#d8c9ad',{rx:.14});
@@ -2787,7 +2812,7 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair
  solid(p);
 }
 
-// --- The street side, as the mirrors in the photographs show it. Fronts face -z.
+// --- The street side, as the mirrors in the photographs show it. Its fronts face -z.
 {
  // The low cupboard: drawers, an open shelf and doors, with a dark stand of bottles on top.
  const p=pieces.tools,face=p.z-p.d/2,body=(x,y0,w,h,inset,color)=>put(x,y0,face+inset+(p.d-inset)/2,w,h,p.d-inset,color);
@@ -2806,6 +2831,7 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair
  ['#dfe3e4','#26303c','#5a3a24','#33261f','#b5562a'].forEach((c,i)=>bottle(l+.12+i*.085,p.h+.36,p.z+.06,.065,.2,c,black));
  put(l+.64,p.h+.36,p.z+.08,.22,.14,.02,black,{rx:.25});
  [['#1f2227',.2],['#cfd2d2',.12],['#b0402c',.18],['#2c2d31',.2],['#7d7f83',.13]].forEach(([c,h],i)=>put(l+.14+i*.13,p.h,p.z-.02,.06,h,.06,c));
+ // The till: a plain black box.
  put(p.x+.42,p.h,p.z+.04,.42,.13,.26,'#232327',{rz:-.06});
  solid(p);
  // Above it: the picture of pressed leaves and the dark board of cards, both without writing.
@@ -2819,38 +2845,33 @@ for(const {x,z} of layout.chairs){cuttingChair(x,z);solid({x,z,w:chair.w,d:chair
  for(const [du,dy,w,h,c] of [[-.06,.32,.16,.08,'#d9e3e6'],[.02,.17,.17,.11,'#5d9fbd'],[-.09,.04,.07,.09,'#9c3a3a'],[.07,.04,.08,.09,'#9c3a3a'],[.1,.33,.06,.07,'#c9c2b2']])mount('front',p.x+.44+du,1.4+dy,.015,w,h,.003,c);
 }
 {
- // The tall cupboard: doors above and below, and three open shelves of plain bottles between.
- const p=pieces.cupboard,face=p.z-p.d/2,l=p.x-p.w/2,cut=l+p.w*.62,tone='#d39550',door1='#dba15b';
- const body=(y0,h)=>put(p.x,y0,p.z+.006,p.w,h,p.d-.012,tone);
- body(0,1.1);body(1.9,p.h-1.9);
- put(p.x,1.1,p.z+p.d/2-.02,p.w,.8,.04,'#a8713a');
- for(const x of [l+.015,cut,l+p.w-.015])put(x,1.1,p.z-.014,.03,.8,p.d-.052,tone);
- const shelves=[1.1,1.37,1.64];
- for(const y of shelves.slice(1))for(const [a,b] of [[l+.03,cut-.015],[cut+.015,l+p.w-.03]])put((a+b)/2,y-.02,p.z-.01,b-a,.02,p.d-.06,tone);
- const tones=[['#d9793a','#e9e4da','#cf5a34','#dca56a','#dfe2e0','#dfe2e0','#5f9b57','#8d7fb5'],['#c8cdc9','#6a6f72','#2a2b2f','#e3cfc9','#8e2f47','#8e2f47'],['#e6e6e1','#e6e6e1','#2f6fae','#2f6fae','#a9c4b6','#2a2b2f']];
+ // The large shelf on the right wall, its front facing -x: doors above and below, and three open
+ // shelves between, with plain bottles on the street side and dark paper trays on the other. a and b
+ // are places along the wall (z), `in0` and `in1` how far behind the front a part starts and ends.
+ const p=pieces.cupboard,face=p.x-p.w/2,a0=p.z-p.d/2,b0=p.z+p.d/2,cut=a0+p.d*.38,tone='#d39550',door1='#dba15b';
+ const part=(a,b,y0,h,in0,in1,color)=>put(face+(in0+in1)/2,y0,(a+b)/2,in1-in0,h,b-a,color);
+ part(a0,b0,0,1.1,.012,p.w,tone);part(a0,b0,1.9,p.h-1.9,.012,p.w,tone);
+ part(a0,b0,1.1,.8,p.w-.04,p.w,'#a8713a');
+ for(const u of [a0+.015,cut,b0-.015])part(u-.015,u+.015,1.1,.8,.012,p.w-.04,tone);
+ const shelves=[1.1,1.37,1.64],half=(cut+b0)/2;
+ for(const y of shelves.slice(1))for(const [a,b] of [[a0+.03,cut-.015],[cut+.015,b0-.03]])part(a,b,y-.02,.02,.02,p.w-.04,tone);
+ const tones=[['#d9793a','#e9e4da','#cf5a34','#dca56a','#dfe2e0','#dfe2e0','#5f9b57','#8d7fb5','#e9e4da','#d9793a','#c8cdc9'],['#c8cdc9','#6a6f72','#2a2b2f','#e3cfc9','#8e2f47','#8e2f47','#dfe2e0','#dfe2e0','#b9a13f'],['#e6e6e1','#e6e6e1','#2f6fae','#2f6fae','#a9c4b6','#2a2b2f','#e6e6e1','#cf5a34','#cf5a34']];
  shelves.forEach((y,r)=>{
-  const list=tones[r],step=(cut-l-.1)/list.length;
-  list.forEach((c,i)=>put(l+.08+(i+.5)*step,y,face+.14,step*.72,.14+((i*7+r)%3)*.025,.08,c));
-  // The narrow side holds stacked dark trays.
-  for(let i=0;i<3;i++)put((cut+l+p.w)/2,y+i*.07,face+.16,p.w*.38-.09,.05,.2,i%2?'#56585c':'#33353a');
+  const list=tones[r],step=(b0-cut-.1)/list.length;
+  list.forEach((c,i)=>{const u=cut+.04+(i+.5)*step;part(u-step*.36,u+step*.36,y,.14+((i*7+r)%3)*.025,.1,.18,c)});
+  const wide=(cut-a0-.085)/2;
+  for(const s of [0,1])for(let i=0;i<3;i++){const u=a0+.04+s*(wide+.01);part(u,u+wide-.01,y+i*.07,.05,.06,.3,(i+s)%2?'#3f4146':'#26272b')}
  });
- const leafDoor=(a,b,y0,h)=>put((a+b)/2,y0+.008,face+.006,b-a-.012,h-.016,.012,door1);
- const half=(l+cut)/2;
- leafDoor(l,half,1.92,p.h-1.94);leafDoor(half,cut,1.92,p.h-1.94);leafDoor(cut,l+p.w,1.92,p.h-1.94);
- leafDoor(l,cut,.78,.3);leafDoor(cut,l+p.w,.78,.3);leafDoor(l,half,.06,.7);leafDoor(half,cut,.06,.7);leafDoor(cut,l+p.w,.06,.7);
+ const leafDoor=(a,b,y0,h)=>part(a+.006,b-.006,y0+.008,h-.016,0,.012,door1);
+ for(const [a,b] of [[a0,cut],[cut,half],[half,b0]]){leafDoor(a,b,1.92,p.h-1.94);leafDoor(a,b,.06,.7)}
+ leafDoor(a0,cut,.78,.3);leafDoor(cut,b0,.78,.3);
  solid(p);
- // Old brick over the second blind, and dried flowers hanging beside the cupboard.
- const b=windows.blind2;
+ // Old brick over the second blind, and dried flowers hanging between mirror 4 and the right wall
+ // (their place is provisional).
+ const b=windows.blind2,dried=3.62;
  for(let r=0;r<4;r++)for(let i=0;i<3;i++)mount('front',b.at-.2+i*.2+(r%2?.03:-.03),b.y1+.09+r*.115,0,.185,.1,.02,pick(['#a58a72','#93785f','#b39a82']));
- mount('front',l+p.w+.07,1.75,.01,.02,.3,.02,'#8a7350');
- for(let i=0;i<8;i++)mount('front',l+p.w+.07+((i%3)-1)*.03,1.42+i*.045,.012+(i%2)*.022,.035,.06,.02,pick(['#8a7458','#a58f74','#6f5b46']),{turn:((i%3)-1)*-.3});
-}
-// The till: a plain wooden stand and a small machine, to correct once it is known.
-{
- const p=pieces.register;
- put(p.x,0,p.z,p.w,p.h-.04,p.d,'#c08a52');put(p.x,p.h-.04,p.z,p.w,.04,p.d,'#9a6a3c');
- put(p.x,p.h,p.z+.04,.32,.09,.3,'#d5d3cc');put(p.x,p.h+.09,p.z-.02,.26,.03,.16,'#4a4c50',{rx:-.2});put(p.x,p.h+.09,p.z+.14,.22,.14,.03,'#3a3c40');
- solid(p);
+ mount('front',dried,1.75,.01,.02,.3,.02,'#8a7350');
+ for(let i=0;i<8;i++)mount('front',dried+((i%3)-1)*.03,1.42+i*.045,.012+(i%2)*.022,.035,.06,.02,pick(['#8a7458','#a58f74','#6f5b46']),{turn:((i%3)-1)*-.3});
 }
 
 // --- Windows. Blinds on the street side: bright glass behind white slats.
@@ -2941,12 +2962,13 @@ for(const key of ['blind1','blind2']){
   mount('back',(u0+u1)/2,y,0,u1-u0,.035,d,board);
   for(const u of [u0+.08,u1-.08])mount('back',u,y-.1,0,.04,.1,d*.6,'#a9662f');
  };
- shelf(s0+.05,s0+.67,1.15,.2);shelf(s0+.22,r-.04,1.5,.2);
+ // 1.155: clear of the courses, whose stones start at up to 1.151 here.
+ shelf(s0+.05,s0+.67,1.155,.2);shelf(s0+.22,r-.04,1.5,.2);
  mount('back',(s0+r)/2+.03,2.12,.012,room1-.066,.04,stone.d-.012,board);mount('back',(s0+r)/2+.03,2.16,.012,room1-.066,.34,stone.d-.032,'#d39550');
  const on=(u,y,w,h,c)=>mount('back',s0+u,y,.06,w,h,.07,c);
  // Lower shelf: a plain dark plate, tubes and a box. Upper: a plain cream plate and plain bottles.
- mount('back',s0+.2,1.185,.07,.28,.025,.09,white);mount('back',s0+.17,1.21,.1,.2,.12,.012,black);
- on(.35,1.185,.045,.2,'#2c2d31');on(.42,1.185,.045,.2,'#2c2d31');on(.53,1.185,.06,.18,'#45474c');
+ mount('back',s0+.2,1.19,.07,.28,.025,.09,white);mount('back',s0+.17,1.215,.1,.2,.12,.012,black);
+ on(.35,1.19,.045,.2,'#2c2d31');on(.42,1.19,.045,.2,'#2c2d31');on(.53,1.19,.06,.18,'#45474c');
  mount('back',s0+.32,1.56,.045,.3,.18,.012,'#d9cfae');mount('back',s0+.41,1.585,.057,.03,.12,.002,'#b5603f');
  for(const [u,h,c] of [[.53,.17,'#9fd0bd'],[.59,.18,'#9fd0bd'],[.65,.19,'#9fd0bd'],[.72,.19,'#5d1f28'],[.8,.2,'#b9b4b6'],[.87,.21,'#b9b4b6']]){on(u,1.535,.045,h*.78,c);mount('back',s0+u,1.535+h*.78,.08,.02,h*.22,.025,'#e4e2dc')}
  trail(s0+.1,2.1,back+.16,.5,10,.025,['#b4bba6','#c6ccb8']);

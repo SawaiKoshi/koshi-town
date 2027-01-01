@@ -24,58 +24,68 @@
 </style>
 <header><h1>SISTERの店内を写真から再現する（S2・#45）</h1><a href="walk.html#sister">街を開く（SISTERの店先から）→</a></header>
 <p class="note"><strong>最終版</strong>。明るさは<strong>案A（昼の写真どおり）</strong>に決まり、次の2点を直した。① 部屋の明るさと色は案Aのまま、窓の外に見える空（出窓、格子窓、ブラインドの窓、入口のガラス）だけを街の夕方の色に少し寄せた。② ソファの柄を、縦の帯の間に小さな花と葉が並ぶ形にした。案Bとの比較は下に記録として残す。</p>
+<p class="note"><strong>iPhone で見たあとの直し</strong>：奥の壁の施術台を2台、鏡を3枚にし、3枚目の鏡の前に白いシャンプー台を移した。竹の小棚は鏡1と2の間。壁の上の木を端から端まで通して小さな照明を8個並べ、楕円のランプは鏡の間の2個にした。染料と書類の大きな棚は右の壁へ移して幅を広げ、レジ台をなくした（レジは道具棚の上の黒い箱）。鏡4の下に白い洗面ボウルと木の低い台を加えた。木の照明は光って見えるだけの箱で、光源と明るさの数字は変えていない。<strong>木の照明の形・数・位置、大きな棚の幅、ボウルと台の大きさは仮</strong>。</p>
 
 <h2>描画の重さ</h2>
-<p class="note">PCで測った値：Windows 11、Chrome 159（headless）、Intel Iris Xe（D3D11）、<code>walk.html</code> を file:// で開き、店内で Q を押して回り続けた90フレーム。スマホの大きさは画面の大きさだけをまねたもので、<strong>iPhone の実機では、内装を作ってからはまだ測っていない</strong>。</p>
+<p class="note">PCで測った値：Windows 11、Chrome 159（headless）、Intel Iris Xe（D3D11）、<code>walk.html</code> を file:// で開き、店内で Q を押して回り続けた90フレーム。スマホの大きさは画面の大きさだけをまねたもので、<strong>iPhone の FPS は、配置を直したこの版ではまだ測っていない</strong>（ユーザーがもう一度測る）。</p>
 <table>
 <tr><th>画面</th><th>フレーム間隔の中央値</th><th>95パーセンタイル</th><th>FPS（中央値から）</th><th>描画回数</th><th>三角形</th></tr>
-<tr><td>PC 1280×800</td><td>16.7ms</td><td>16.8ms</td><td>約60</td><td>4〜5</td><td>23,716〜23,996</td></tr>
-<tr><td>スマホ縦 375×812</td><td>16.7ms</td><td>17.1ms</td><td>約60</td><td>4〜5</td><td>23,716〜23,996</td></tr>
-<tr><td>スマホ横 852×393</td><td>16.7ms</td><td>17.0ms</td><td>約60</td><td>4〜5</td><td>23,716〜23,996</td></tr>
+<tr><td>PC 1280×800</td><td>16.7ms</td><td>16.9ms</td><td>約60</td><td>5</td><td>24,000</td></tr>
+<tr><td>スマホ縦 375×812</td><td>16.7ms</td><td>16.8ms</td><td>約60</td><td>5</td><td>24,000</td></tr>
+<tr><td>スマホ横 852×393</td><td>16.7ms</td><td>16.8ms</td><td>約60</td><td>5</td><td>24,000</td></tr>
 </table>
-<p class="note">描画回数と三角形は見る向きで変わる。箱は1,820個。光は、点光源3（出窓1・壁の灯り2）、平行光1、半球光1で、影は使わない。上限は三角形45,000・描画6回・点光源4。</p>
+<p class="note">箱は1,832個。光は、点光源3（出窓1・壁の灯り2）、平行光1、半球光1で、影は使わない。上限は三角形45,000・描画6回・点光源4。</p>
 
 <h2>最終版：PC（1280×800）</h2>
 <div class="pair">
   <figure><figcaption>入った直後</figcaption><img src="sister45-final-inside-1280x800.jpg" alt="入った直後の店内"></figure>
-  <figure><figcaption>施術台2の前（椅子の後ろに立って鏡を見る）</figcaption><img src="sister45-final-chair2-1280x800.jpg" alt="施術台2と鏡"></figure>
+  <figure><figcaption>奥の壁（木と照明、鏡3枚、楕円のランプ2個、施術台2台、白いシャンプー台）</figcaption><img src="sister45-final-backwall-1280x800.jpg" alt="奥の壁。端から端まで通る木と小さな照明、鏡3枚、竹の小棚、丸椅子、白いシャンプー台"></figure>
+  <figure><figcaption>大きな棚と施術台4（鏡4の下に白いボウルと木の低い台）</figcaption><img src="sister45-final-shelf4-1280x800.jpg" alt="右の壁の幅広い棚、施術台4、鏡4、白いボウルと木の低い台"></figure>
+  <figure><figcaption>道路側の道具棚とレジ（黒い箱）</figcaption><img src="sister45-final-street-1280x800.jpg" alt="道路側の低い道具の棚、その上の黒いレジ、ブラインドの窓2つ"></figure>
+  <figure><figcaption>大きな棚の正面</figcaption><img src="sister45-final-shelf-1280x800.jpg" alt="無地のびんと黒い書類トレーが並ぶ大きな棚"></figure>
+  <figure><figcaption>施術台2の前（椅子の後ろに立って鏡を見る）</figcaption><img src="sister45-final-chair2-1280x800.jpg"alt="施術台2と鏡"></figure>
   <figure><figcaption>待合</figcaption><img src="sister45-final-waiting-1280x800.jpg" alt="花と葉の柄のソファと、夕方の色に寄せた出窓と格子窓"></figure>
   <figure><figcaption>奥から入口を見る</figcaption><img src="sister45-final-entrance-1280x800.jpg" alt="奥から見た入口と道路側の壁"></figure>
   <figure><figcaption>ソファの柄と出窓</figcaption><img src="sister45-final-sofa-1280x800.jpg" alt="正面から見たソファ。縦の帯の間に小さな花と葉が並ぶ"></figure>
   <figure><figcaption>格子窓と石積み</figcaption><img src="sister45-final-gridwindow-1280x800.jpg" alt="夕方の色の空が見える格子窓と石積みの棚"></figure>
   <figure><figcaption>右奥の扉と段、時計の下の小棚</figcaption><img src="sister45-final-corner-1280x800.jpg" alt="斜め格子のガラス扉と、角に沿って曲がる段"></figure>
-  <figure><figcaption>道路側の壁（棚・窓・戸棚の位置は推定）</figcaption><img src="sister45-final-street-1280x800.jpg" alt="道路側の高い戸棚、ブラインドの窓、低い道具の棚"></figure>
-  <figure><figcaption>施術台4と鏡4（右の壁まで0.70m）</figcaption><img src="sister45-final-chair4-1280x800.jpg" alt="施術台4、鏡4、高い戸棚"></figure>
+  <figure><figcaption>施術台4と鏡4</figcaption><img src="sister45-final-chair4-1280x800.jpg" alt="施術台4、鏡4、白いボウルと木の低い台"></figure>
 </div>
 
 <h2>最終版：スマホ縦（375×812）</h2>
 <div class="tall">
   <figure><figcaption>入った直後</figcaption><img src="sister45-final-inside-375x812.jpg" alt="縦向きの入った直後"></figure>
+  <figure><figcaption>奥の壁</figcaption><img src="sister45-final-backwall-375x812.jpg" alt="縦向きの奥の壁"></figure>
+  <figure><figcaption>大きな棚と施術台4（離れて見る）</figcaption><img src="sister45-final-shelf4-375x812.jpg" alt="縦向きの大きな棚と施術台4、白いボウル"></figure>
+  <figure><figcaption>大きな棚の正面</figcaption><img src="sister45-final-shelf-375x812.jpg" alt="縦向きの大きな棚"></figure>
   <figure><figcaption>施術台2の前</figcaption><img src="sister45-final-chair2-375x812.jpg" alt="縦向きの施術台2と鏡"></figure>
   <figure><figcaption>待合</figcaption><img src="sister45-final-waiting-375x812.jpg" alt="縦向きの待合"></figure>
   <figure><figcaption>奥から入口を見る</figcaption><img src="sister45-final-entrance-375x812.jpg" alt="縦向きの入口と道路側の壁"></figure>
   <figure><figcaption>ソファの柄と出窓</figcaption><img src="sister45-final-sofa-375x812.jpg" alt="縦向きのソファと出窓"></figure>
   <figure><figcaption>格子窓と石積み</figcaption><img src="sister45-final-gridwindow-375x812.jpg" alt="縦向きの格子窓と石積み"></figure>
   <figure><figcaption>右奥の扉と段</figcaption><img src="sister45-final-corner-375x812.jpg" alt="縦向きの右奥の扉と段"></figure>
-  <figure><figcaption>道路側の壁</figcaption><img src="sister45-final-street-375x812.jpg" alt="縦向きの道路側の壁"></figure>
+  <figure><figcaption>道路側の道具棚とレジ</figcaption><img src="sister45-final-street-375x812.jpg" alt="縦向きの道路側の道具棚とレジ"></figure>
   <figure><figcaption>施術台4と鏡4</figcaption><img src="sister45-final-chair4-375x812.jpg" alt="縦向きの施術台4と鏡4"></figure>
 </div>
 
 <h2>最終版：スマホ横（852×393）</h2>
 <div class="pair">
   <figure><figcaption>入った直後</figcaption><img src="sister45-final-inside-852x393.jpg" alt="横向きの入った直後"></figure>
+  <figure><figcaption>奥の壁</figcaption><img src="sister45-final-backwall-852x393.jpg" alt="横向きの奥の壁"></figure>
+  <figure><figcaption>大きな棚と施術台4</figcaption><img src="sister45-final-shelf4-852x393.jpg" alt="横向きの大きな棚と施術台4、白いボウル"></figure>
+  <figure><figcaption>大きな棚の正面</figcaption><img src="sister45-final-shelf-852x393.jpg" alt="横向きの大きな棚"></figure>
   <figure><figcaption>施術台2の前</figcaption><img src="sister45-final-chair2-852x393.jpg" alt="横向きの施術台2と鏡"></figure>
   <figure><figcaption>待合</figcaption><img src="sister45-final-waiting-852x393.jpg" alt="横向きの待合"></figure>
   <figure><figcaption>奥から入口を見る</figcaption><img src="sister45-final-entrance-852x393.jpg" alt="横向きの入口と道路側の壁"></figure>
   <figure><figcaption>ソファの柄と出窓</figcaption><img src="sister45-final-sofa-852x393.jpg" alt="横向きのソファと出窓"></figure>
   <figure><figcaption>格子窓と石積み</figcaption><img src="sister45-final-gridwindow-852x393.jpg" alt="横向きの格子窓と石積み"></figure>
   <figure><figcaption>右奥の扉と段</figcaption><img src="sister45-final-corner-852x393.jpg" alt="横向きの右奥の扉と段"></figure>
-  <figure><figcaption>道路側の壁</figcaption><img src="sister45-final-street-852x393.jpg" alt="横向きの道路側の壁"></figure>
+  <figure><figcaption>道路側の道具棚とレジ</figcaption><img src="sister45-final-street-852x393.jpg" alt="横向きの道路側の道具棚とレジ"></figure>
   <figure><figcaption>施術台4と鏡4</figcaption><img src="sister45-final-chair4-852x393.jpg" alt="横向きの施術台4と鏡4"></figure>
 </div>
 
 <h2>記録：明るさの2案の比較（d2ee641。案Aを採用）</h2>
-<p class="note">どちらも2点を直す前の画像。案Bの設定と切り替えは、今のコードにはない。</p>
+<p class="note">どちらも2点を直す前の画像で、家具の配置も iPhone で見たあとに直す前のもの。案Bの設定と切り替えは、今のコードにはない。</p>
 <h2>比較：PC（1280×800）</h2>
 <div class="pair">
   <figure><figcaption>案A 昼：入った直後</figcaption><img src="sister45-day-inside-1280x800.jpg" alt="昼の明るさで入った直後の店内"></figure>
@@ -113,8 +123,8 @@
 </div>
 
 <h2>配置図（寸法入り）</h2>
-<p class="note">画像を押すと元の大きさで開く。実寸を測っていないので寸法はすべて仮の値。数字は <code>prototype/sister-room.js</code> の <code>layout</code> に1か所でまとめてある。赤枠がS1から直した所。鏡は幅0.75×高さ1.10m・床から0.80〜1.90mで、洗面台の横の小さい鏡も同じ大きさ。鏡2と3の間（0.55m）と、鏡3と小さい鏡の間（0.35m）に壁の灯りが入る。右奥の扉は右の壁の奥寄りに移し、手前の段は2段と扉の前の踏み面。段には上がれない。待合の奥の壁に格子窓を足した。</p>
-<a href="sister45-plan.png"><img src="sister45-plan.png" alt="SISTERの店内を上から見た配置図と、鏡の壁を正面から見た図、右奥の段の拡大図。奥の壁に幅0.75mの鏡が4枚、右の壁の奥寄りに閉じた扉と角に沿って曲がる段がある"></a>
+<p class="note">画像を押すと元の大きさで開く。実寸を測っていないので寸法はすべて仮の値。数字は <code>prototype/sister-room.js</code> の <code>layout</code> に1か所でまとめてある。赤枠が iPhone で見たあとに動かした・加えた物。奥の壁の鏡は幅0.75×高さ1.10m・床から0.80〜1.90mの3枚で、鏡1が施術台1、鏡2が施術台2（S3で座る）、鏡3が白いシャンプー台の前。鏡の間（どちらも0.65m）に楕円のランプが1個ずつ入る。施術台4は鏡4を向き、その間に木の低い台と白いボウルがある。ボウルの上は0.74mで、鏡4の下の端（0.80m）より低い。右奥の段には上がれない。</p>
+<a href="sister45-plan.png"><img src="sister45-plan.png" alt="SISTERの店内を上から見た配置図と、奥の壁を正面から見た図、鏡4のまわりの図。奥の壁に鏡が3枚、施術台が2台、白いシャンプー台が1台、右の壁に大きな棚がある"></a>
 
 <h2>施術台2に座って見た鏡2の大きさ</h2>
 <p class="note">目の高さは床から1.20m、鏡までは1.42m（どちらも仮の値）、まっすぐ前を見たとき。画角は今の「歩く」と同じ。右端の列は、幅390pxのスマホ向けの画面を鏡の幅いっぱいに映したとき、16pxの文字が画面で何pxになるか。</p>
