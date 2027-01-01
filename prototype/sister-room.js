@@ -1,49 +1,56 @@
 // SISTER's interior, stage S1 (#40): only the room, the entrance, the counter, the three cutting
-// chairs with their mirrors, the sofa and the closed back door, as plain boxes. S2 rebuilds the
-// details. It is its own scene: while the walker is inside only this is drawn, never the town. Local
-// coordinates are metres with the floor at y=0 and the origin in the middle of the room; as in
-// town.js the front wall, which holds the entrance, faces the positive Z axis, so seen from the
-// street the entrance is on the left (negative x).
+// chairs with their mirrors, the sofa and the back stairs with the closed door, as plain boxes. S2
+// rebuilds the details. It is its own scene: while the walker is inside only this is drawn, never
+// the town. Local coordinates are metres with the floor at y=0 and the origin in the middle of the
+// room; as in town.js the front wall, which holds the entrance, faces the positive Z axis, so seen
+// from the street the entrance is on the left (negative x).
 const sisterRoom=(()=>{
 const T=THREE;
 // Every place and size is here: change a number and the boxes, the walking limits and the marks
 // follow. x and z are a box's centre, w its size across (x), d its size deep (z), h its height. The
 // shop has not been measured, so all of them are provisional.
 const layout={
- // Inside measurements: the 8 x 6m facade less 0.3m of wall on each side.
- room:{width:7.4,depth:5.4,ceiling:2.8},
- // The facade door's place and size (town.js: timber(-2.63,1.19,3.1,1.35,2.38,...)).
- door:{x:-2.63,width:1.35,height:2.38},
- // Where the walker comes in: metres from the front wall, turned a little right to the chairs.
- spawn:{inside:1,yaw:-.6,pitch:-.12},
+ // Inside measurements: wider than the 8m facade (the room is its own scene) to hold three full
+ // cutting bays, the small mirror and basin, and the back stairs.
+ room:{width:8.6,depth:5.4,ceiling:2.8},
+ // The facade door's size and distance from the left wall (1.07m inside the 8m facade).
+ door:{x:-3.23,width:1.35,height:2.38},
+ // Where the walker comes in: metres from the front wall, turned right toward the chairs and stairs.
+ spawn:{inside:1,yaw:-.68,pitch:-.12},
  // Its back end touches the back wall; the way through to the chairs is on the entrance side.
- counter:{x:-1.45,w:.5,d:2,h:1},
- // Its back to the left wall, facing right.
- sofa:{x:-3.275,z:-.75,w:.85,d:1.9,h:.85,seat:.42},
+ counter:{x:-2.05,w:.5,d:2,h:1},
+ // Its back to the left wall, facing right (0.9m deep across x, 2.3m wide along z).
+ sofa:{x:-3.85,z:-.6,w:.9,d:2.3,h:.85,seat:.42},
  // One size for the three chairs, footrest included. They face the back wall; `foot` is how much of
  // d the footrest takes, on the mirror side.
  chair:{w:.7,d:1.1,h:1.05,seat:.5,foot:.4},
- chairs:[{x:-.1,z:-1.5},{x:1.25,z:-1.5},{x:2.6,z:-1.5}],
- // On the back wall, from y0 up to y1. Plain plates: they reflect nothing.
- mirrors:[{x:-.1,w:1.1,y0:.6,y1:2.2},{x:1.25,w:1.1,y0:.6,y1:2.2},{x:2.6,w:.7,y0:.9,y1:1.9}],
- // Always shut. To move it to the back wall, swap w and d and give the new x and z.
- backDoor:{x:3.7,z:-1.9,w:.06,d:.8,h:2},
- // Room kept for what S2 adds: a faint mark on the floor, walked over for now. The window's own mark
- // is on the left wall behind the sofa, from y0 up to y1.
+ chairs:[{x:-.85,z:-1.5},{x:.45,z:-1.5},{x:1.75,z:-1.5}],
+ // On the back wall, from y0 up to y1. All three cutting mirrors share the same size. Plain plates.
+ mirrors:[{x:-.85,w:1.1,y0:.6,y1:2.2},{x:.45,w:1.1,y0:.6,y1:2.2},{x:1.75,w:1.1,y0:.6,y1:2.2}],
+ // Three wooden steps at the back-right corner leading up to the closed door on the back wall.
+ // The walker cannot climb the steps.
+ stairs:{x:3.85,w:.9,d:.9,steps:3,stepH:.16},
+ // Always shut, set on the back wall at the top of the stairs.
+ backDoor:{w:.8,h:2,d:.06},
+ // Room kept for what S2 adds: a faint mark on the floor, walked over for now. The window and the
+ // small mirror marks sit on the walls, and the TV mark sits on the countertop.
  reserved:{
-  register:{x:-1.15,z:2.4,w:.6,d:.6},
-  tools:{x:.6,z:2.475,w:2.6,d:.45},
-  chair4:{x:2.9,z:1.5,w:.7,d:1.1},
-  mirror4:{x:2.9,z:2.66,w:.8,d:.08},
-  basin:{x:2.6,z:-2.45,w:.6,d:.5},
-  stoneShelf:{x:-2.7,z:-2.525,w:2,d:.35},
-  window:{x:-3.7,z:-.75,w:.04,d:1.6,y0:1,y1:2},
+  register:{x:-1.75,z:2.4,w:.6,d:.6},
+  tools:{x:.55,z:2.475,w:3.4,d:.45},
+  chair4:{x:3.45,z:1.5,w:.7,d:1.1},
+  mirror4:{x:3.45,z:2.66,w:.8,d:.08},
+  smallMirror:{x:2.85,z:-2.685,w:.7,d:.03,y0:.9,y1:1.9},
+  basin:{x:2.85,z:-2.4,w:.6,d:.6},
+  stoneShelf:{x:-3.3,z:-2.525,w:2,d:.35},
+  window:{x:-4.3,z:-.6,w:.04,d:2,y0:1,y1:2},
   tv:{w:.4,d:.3} // Footprint on the back end of the countertop.
  }
 };
-const {room,door,counter,sofa,chair,backDoor,reserved}=layout;
+const {room,door,counter,sofa,chair,stairs,backDoor,reserved}=layout;
 const right=room.width/2,left=-right,front=room.depth/2,back=-front;
 counter.z=back+counter.d/2;
+stairs.z=back+stairs.d/2;
+Object.assign(backDoor,{x:stairs.x,z:back,y0:stairs.steps*stairs.stepH});
 Object.assign(reserved.tv,{x:counter.x,z:back+reserved.tv.d/2,y0:counter.h,y1:counter.h+.012});
 const scene=new T.Scene();
 scene.background=new T.Color('#2a2522');
@@ -72,7 +79,15 @@ for(const side of [-1,1]){
 }
 fitting(door.x,0,front,door.width,door.height,.06,wood);
 fitting(door.x,.9,front-.03,door.width-.5,1.2,.02,'#d9dcd2');
-fitting(backDoor.x,0,backDoor.z,backDoor.w,backDoor.h,backDoor.d,wood);
+// --- Back-right wooden stairs (unwalkable) and closed door on the back wall.
+const stepD=stairs.d/stairs.steps;
+for(let i=0;i<stairs.steps;i++){
+ const h=(i+1)*stairs.stepH,sz=back+stairs.d-(i+.5)*stepD;
+ put(stairs.x,0,sz,stairs.w,h-.025,stepD,'#8f613d');
+ put(stairs.x,h-.025,sz,stairs.w,.025,stepD,i%2?'#a87750':'#b28159');
+}
+solid(stairs);
+fitting(backDoor.x,backDoor.y0,backDoor.z,backDoor.w,backDoor.h,backDoor.d,'#764b2e');
 
 // --- Counter and sofa.
 put(counter.x,0,counter.z,counter.w,counter.h,counter.d,'#b9875a');solid(counter);
