@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PISOLAの店内の再現（#24・#26・#30・#33・#36・#39） ｜ 川辺の制作街</title>
+<title>PISOLAの店内の再現（#24・#26・#30・#33・#36・#39・#43） ｜ 川辺の制作街</title>
 <style>
   * { box-sizing: border-box }
   body { max-width: 1500px; margin: auto; padding: 20px; background: #f8f4ec; color: #292d28; font: 1rem/1.5 system-ui,sans-serif }
@@ -27,8 +27,16 @@
   [hidden] { display: none }
   @media(max-width:620px){body{padding:12px}.pair,.mobile .pair,.triple,.mobile .triple{grid-template-columns:1fr}}
 </style>
-<header><h1>PISOLAの店内の再現（#24・#26・#30・#33・#36・#39）</h1><a href="walk.html">街を開く →</a></header>
-<p class="note"><strong>#39 全席にお客さんを座らせた（最新の実装）</strong>　16卓・52席のすべてに、顔のない箱のお客さんを座らせた（半個室16・右側16・中央4・窓際8・手前のブース8）。ユーザーは下の候補から<strong>案A（顔なし）と食器あり</strong>を選び、姿勢・髪・体つき・食器の直しを指示した。直したあとの全員分が、下の最初の節の「変更後」。姿勢は6種（食べる・グラスを持つ・話す・もたれる・腕を組む・ほおづえ）で、同じ卓に同じ姿勢はない。髪は5種（短い・生え際の後ろに下がった短髪・肩まで・後ろで丸めた・結んで下げた）と6色（白髪を含む）。大人の大きさは0.95〜1.05倍、子どもは2人（0.84倍）。食器は、料理の皿とグラス31人、食べ終わった皿とグラス12人、飲み物だけ9人。半個室の16人は体のすべての箱が席と同じ0.18倍で、手に持つグラスも体と同じ0.18倍。</p>
+<header><h1>PISOLAの店内の再現（#24・#26・#30・#33・#36・#39・#43）</h1><a href="walk.html">街を開く →</a></header>
+<p class="note"><strong>#43 52人がゆっくり動く・半個室の前後の仕切り（最新の実装。にぎやかさと回数は選んでいる途中）</strong>　動きは街を開いて見る：
+<a href="walk.html?debug=1&amp;lively=1&amp;motion=15#pisola">にぎやか・15回（既定）</a>、<a href="walk.html?debug=1&amp;lively=1&amp;motion=30#pisola">にぎやか・30回</a>、<a href="walk.html?debug=1&amp;lively=2&amp;motion=15#pisola">もっとにぎやか・15回</a>、<a href="walk.html?debug=1&amp;lively=2&amp;motion=30#pisola">もっとにぎやか・30回</a>、<a href="walk.html?debug=1&amp;motion=0#pisola">動かさない</a>。仕切りは、背もたれの後ろに床から梁の下まで足した（0.18倍）。下の最初の節が前と後。</p>
+<div class="wide"><table>
+  <tr><th>版（1280×800）</th><th>箱</th><th>三角形（1周）</th><th>描画の回数（1周）</th><th>フレーム間隔の中央値／95パーセンタイル</th><th>1回の更新</th></tr>
+  <tr><td>変更前 9a69fe6</td><td>3,939</td><td>43,132〜49,314</td><td>4〜9</td><td>16.7／16.9ms</td><td>—</td></tr>
+  <tr><td>#43（どの組み合わせも）</td><td>4,015（+76。うち動く箱616）</td><td>43,132〜50,226</td><td>5〜11</td><td>16.7／16.8〜16.9ms</td><td>0.4〜0.6ms（最大2.4ms）</td></tr>
+</table></div>
+<p class="note">仕切りの明るさ（輝度 0〜255、上の2つの視点の平均）は、新しい仕切り 7.2、今ある左右の仕切り 10.4 で、明るく浮かない。視点を1mm ずつ動かして撮った画像で行き来する画素は、5つの視点とも102万画素のうち0〜2。人・背もたれとの重なりは座標で0（背もたれとの隙間2.75cm）。視点：通路から (0.35, -2.9) から (-3.4, -0.9) を見る、部屋の中 (-0.75, -2.35) から (-3.2, -1.5) を見る。</p>
+<p class="note"><strong>#39 全席にお客さんを座らせた</strong>　16卓・52席のすべてに、顔のない箱のお客さんを座らせた（半個室16・右側16・中央4・窓際8・手前のブース8）。ユーザーは下の候補から<strong>案A（顔なし）と食器あり</strong>を選び、姿勢・髪・体つき・食器の直しを指示した。直したあとの全員分が、下の最初の節の「変更後」。姿勢は6種（食べる・グラスを持つ・話す・もたれる・腕を組む・ほおづえ）で、同じ卓に同じ姿勢はない。髪は5種（短い・生え際の後ろに下がった短髪・肩まで・後ろで丸めた・結んで下げた）と6色（白髪を含む）。大人の大きさは0.95〜1.05倍、子どもは2人（0.84倍）。食器は、料理の皿とグラス31人、食べ終わった皿とグラス12人、飲み物だけ9人。半個室の16人は体のすべての箱が席と同じ0.18倍で、手に持つグラスも体と同じ0.18倍。</p>
 <div class="wide"><table>
   <tr><th>窓</th><th>版</th><th>箱（まとめ描き）</th><th>描画の回数：入った直後／1周</th><th>三角形：入った直後／1周</th><th>フレーム間隔の中央値（FPS 換算）</th><th>95パーセンタイル</th><th>初めて入ったときの1フレーム</th></tr>
   <tr><td>1280×800</td><td>変更前 f7dc569</td><td>2,893</td><td>9／4〜9</td><td>36,762／34,420〜36,762</td><td>16.7／16.7ms（59.9）</td><td>16.8／16.8ms</td><td>100・117・50ms</td></tr>
@@ -186,6 +194,17 @@
 </div>
 
 <section class="desktop" data-size="desktop" aria-label="PCの画面">
+  <h2>#43 半個室の前後の仕切り（左：変更前 9a69fe6、右：変更後）</h2>
+  <h3>通路から（手前と奥の部屋のあいだ）</h3>
+  <div class="pair">
+    <figure><figcaption>変更前（背もたれの上から隣の部屋の人が見える）</figcaption><a href="pisola43-partition-before-along-1280x800.jpg"><img src="pisola43-partition-before-along-1280x800.jpg" alt="PC・通路から・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola43-partition-after-along-1280x800.jpg"><img src="pisola43-partition-after-along-1280x800.jpg" alt="PC・通路から・変更後。背もたれの後ろに床から梁の下までの仕切りがある"></a></figure>
+  </div>
+  <h3>入口の近くから部屋の中</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola43-partition-before-inside-1280x800.jpg"><img src="pisola43-partition-before-inside-1280x800.jpg" alt="PC・部屋の中・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola43-partition-after-inside-1280x800.jpg"><img src="pisola43-partition-after-inside-1280x800.jpg" alt="PC・部屋の中・変更後"></a></figure>
+  </div>
   <h2>#39 全席にお客さんを座らせた（左：変更前 f7dc569、右：変更後）</h2>
   <h3>入った直後</h3>
   <div class="pair">
@@ -434,6 +453,17 @@
 </section>
 
 <section class="mobile" data-size="mobile" aria-label="スマホ幅の画面" hidden>
+  <h2>#43 半個室の前後の仕切り（左：変更前 9a69fe6、右：変更後）</h2>
+  <h3>通路から（手前と奥の部屋のあいだ）</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola43-partition-before-along-375x812.jpg"><img src="pisola43-partition-before-along-375x812.jpg" alt="スマホ・通路から・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola43-partition-after-along-375x812.jpg"><img src="pisola43-partition-after-along-375x812.jpg" alt="スマホ・通路から・変更後"></a></figure>
+  </div>
+  <h3>入口の近くから部屋の中</h3>
+  <div class="pair">
+    <figure><figcaption>変更前</figcaption><a href="pisola43-partition-before-inside-375x812.jpg"><img src="pisola43-partition-before-inside-375x812.jpg" alt="スマホ・部屋の中・変更前"></a></figure>
+    <figure><figcaption>変更後</figcaption><a href="pisola43-partition-after-inside-375x812.jpg"><img src="pisola43-partition-after-inside-375x812.jpg" alt="スマホ・部屋の中・変更後"></a></figure>
+  </div>
   <h2>#39 全席にお客さんを座らせた（左：変更前 f7dc569、右：変更後）</h2>
   <h3>入った直後</h3>
   <div class="pair">

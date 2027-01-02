@@ -1990,6 +1990,19 @@ for(const zc of [(booth.z0+booth.mz)/2,(booth.mz+booth.z1)/2]){
  put(booth.mx,.12,zc,.06,2.5,1.6,'#4c3f33');
  for(let z=zc-.75;z<zc+.76;z+=.1)put(booth.mx,.12,z,.09,2.5,.02,'#6a5848');
 }
+// The same partition between the front and back booths (#43), behind the benches' backs, from the
+// middle post to each entrance post, floor to beam, so that all four are rooms of their own. Its
+// stripes are flat: a booth light hangs in this very plane, and the sides of raised ribs next to it
+// would shine as bright lines. They stand side by side before a core 2mm further in, and end inside
+// the posts; the benches' backs begin 2.75cm off its faces. The entrances on the aisles stay open.
+for(const [from,to] of [[booth.x0+.1,booth.mx-.04],[booth.mx+.04,booth.x1-.1]]){
+ put((from+to)/2,.12,booth.mz,to-from,2.5,.056,'#4c3f33');
+ for(let x=from;x<to-.001;x+=.1){
+  const dark=Math.min(.08,to-x),pale=Math.min(.02,to-x-dark);
+  put(x+dark/2,.12,booth.mz,dark,2.5,.06,'#4c3f33');
+  if(pale>.001)put(x+dark+pale/2,.12,booth.mz,pale,2.5,.06,'#6a5848');
+ }
+}
 shade='';
 solid(booth.mx,booth.mz,booth.x1-booth.x0,booth.z1-booth.z0);
 
@@ -2179,8 +2192,6 @@ const poses={
  // Chin on one hand, that elbow on the table.
  chin:(t,e,k)=>({lean:.17,nod:.06,right:{hand:[.05,.57*k,.33],elbow:[.15,t+.05,e+.05]},left:{hand:[.1,t+.045,e+.04],out:true}})
 };
-// The poses whose right arm moves (#43); the others join in with the head only.
-const inHand={eat:true,drink:true,talk:true};
 const up=new T.Vector3(0,1,0),spin=new T.Euler(),turnOf=new T.Quaternion(),spot=new T.Vector3(),unit=new T.Vector3();
 // A block given by its middle and size in a frame of its own (a matrix without scale).
 function block(frame,u,y,v,w,h,d,color,turned){
@@ -2232,12 +2243,12 @@ function hair(head,cut,color){
 }
 // One guest. The seat: x, z is the middle of the back, turn its heading (0 looks along +Z), S the
 // seat's top, F the floor, knee and ankle, edge and top of the table. to is the seat they look at.
-// A guest at a table that moves (#43) is returned with what the movement below needs: the head, and for
-// those eating, drinking or talking the arm in use and the glass in the hand. The rest stays still.
-function guest(seat,words,mirror,to,moves){
+// What the movement below (#43) needs is returned: the upper body, the head, both arms and the glass in
+// the hand, with where their blocks went. The legs and what stands on the table stay still.
+function guest(seat,words,mirror,to){
  const {x,z,turn,S,F,knee,ankle,edge,top,seatShade='',tableShade=''}=seat;
  const [pose,cut,tone,skin,shirt,legs,size,dish,sleeve]=words.split(' '),k=+size,t=top-S;
- const mine=moves?{seat,pose,k,head:[],arm:[],glass:[],limbs:[]}:null;
+ const mine={seat,pose,k,trunk:[],head:[],arms:[],glass:[]};
  const {lean,nod,hip=0,...arms}=poses[pose](t,edge,k),side=mirror?-1:1;
  const wear=cloth[shirt],bare=skins[skin],low=trousers[legs],small=(1+k)/2;
  const body=new T.Matrix4().makeRotationY(turn).setPosition(x,S,z);
@@ -2250,32 +2261,31 @@ function guest(seat,words,mirror,to,moves){
   limb(body,new T.Vector3(s*.09,.03,knee),new T.Vector3(s*.09,F-S+.05,ankle),.11,.088,low);
   block(body,s*.09,F-S+.029,ankle+.04,.096,.058,.2,'#3a302a');
  }
+ mover=mine.trunk;
  block(inBody,0,(.06+.53*k)/2,0,.36*k,.53*k-.06,.2*small,wear);
  block(inBody,0,.58*k,.004,.092,.1*k,.092,bare);
  // The head stays level however the body leans, and turns at most .75 towards the one looked at.
  const yaw=to?yawTo(seat,to):0,neck=at(0,.605*k,.012);
  const head=body.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(nod,yaw,0,'YXZ')).setPosition(neck));
- mover=mine&&mine.head;
+ mover=mine.head;
  block(head,0,.1175*small,.01,.2,.235*small,.21,bare);
  hair(head.clone().multiply(new T.Matrix4().setPosition(0,.235*(small-1),0)),cut,hairs[tone]);
- mover=null;
  for(const [name,s] of [['right',side],['left',-side]]){
   const {hand,elbow,out}=arms[name],from=at(s*.212*k,.5*k,0),grip=new T.Vector3(s*hand[0],hand[1],hand[2]);
   const bend=elbow?new T.Vector3(s*elbow[0],elbow[1],elbow[2]):elbowOf(from,grip,out?outward(s):dropped(s),k,new T.Vector3());
   const tip=grip.clone().addScaledVector(unit.copy(grip).sub(bend).normalize(),.07);
-  const used=mine&&name==='right'&&inHand[pose];
-  mover=used?mine.arm:null;
-  const limbs=[['from','bend',limb(body,from,bend,.092,.1,wear)]];
-  if(sleeve)limbs.push(['bend','tip',limb(body,bend,tip,.066,.066,bare)]);
-  else limbs.push(['bend','grip',limb(body,bend,grip,.078,.078,wear)],['grip','tip',limb(body,grip,tip,.064,.05,bare)]);
-  mover=null;
-  if(used)Object.assign(mine,{from,limbs,s,hand});
+  const arm={s,hand:grip,elbow:elbow&&bend,out:out?1:0,parts:[]};
+  mover=arm.parts;
+  arm.limbs=[['from','bend',limb(body,from,bend,.092,.1,wear)]];
+  if(sleeve)arm.limbs.push(['bend','tip',limb(body,bend,tip,.066,.066,bare)]);
+  else arm.limbs.push(['bend','grip',limb(body,bend,grip,.078,.078,wear)],['grip','tip',limb(body,grip,tip,.064,.05,bare)]);
+  mine.arms.push(arm);
  }
  // What stands before them: a dish of food and a glass, an emptied plate, or only a drink.
- mover=mine&&mine.glass;
+ mover=mine.glass;
  if(pose==='drink')block(body,side*.05,.53*k+.075,.375,.056,.1,.056,'#a9bfc2');
  mover=null;
- if(mine)Object.assign(mine,{body,neck,small,headFrame:head,yaw,nod,t,edge});
+ Object.assign(mine,{body,lean,hip,neck,small,yaw,nod,t,edge});
  shade=tableShade;
  // The booths' tables take almost full light, so what stands on them is darker there, to sit with the
  // guests rather than shine.
@@ -2289,20 +2299,17 @@ function guest(seat,words,mirror,to,moves){
  shade='';
  return mine;
 }
-// The tables whose guests move (#43), each {guests, speech, quiet}. Until the user has chosen the rate
-// on the iPhone, only two tables do: moving is true while they are placed.
+// The tables and their guests, for the movement below (#43).
 const tables=[];
-let moving=false;
 // Seats at one table, then its guests in the same order. For each: pose, hair (cut, colour), skin,
 // shirt, trousers, size, what is on the table, and "short" for short sleeves.
 function company(seats,...guests){
- const placed=guests.map((words,i)=>{
+ tables.push({guests:guests.map((words,i)=>{
   // Those talking or leaning back turn to the one beside them (or across a table for two); the rest
   // look across.
   const near=seats[i^1],facing=seats.length>2?seats[i^2]:near;
-  return guest(seats[i],words,i%2===1,words.startsWith('talk')||words.startsWith('back')?near:facing,moving);
- });
- if(moving)tables.push({guests:placed});
+  return guest(seats[i],words,i%2===1,words.startsWith('talk')||words.startsWith('back')?near:facing);
+ })});
 }
 // Two benches facing over a table: two seats on each, d from the table's middle.
 const benches=(x0,x1,z,d0,d1,rest)=>[[x0,z-d0,0],[x1,z-d0,0],[x0,z+d1,Math.PI],[x1,z+d1,Math.PI]].map(([x,z,turn])=>({x,z,turn,...rest}));
@@ -2310,9 +2317,7 @@ const benches=(x0,x1,z,d0,d1,rest)=>[[x0,z-d0,0],[x1,z-d0,0],[x0,z+d1,Math.PI],[
 const highBack={S:.442,F:.001,knee:.44,ankle:.46,edge:.42,top:.781};
 const rightSeats=z=>benches(5.306,6.156,z,.79,.79,highBack);
 company(rightSeats(4.6),'drink short brown 1 slate coal 1.02 salad','eat pony tea 0 rust ink .95 pizza short','back crop grey 2 cream earth 1.05 done','talk bun dark 1 teal stone .97 tomato short');
-moving=true;
 company(rightSeats(2.5),'eat short dark 1 navy earth 1.03 pasta','talk shoulder brown 0 cream denim .96 salad','chin bun black 0 ochre ink .97 done','drink crop white 1 moss coal 1 tomato');
-moving=false;
 company(rightSeats(.4),'fold pony brown 1 plum denim .98 drink','drink short tea 0 olive earth .84 pasta short','talk short black 2 brick coal 1.04 pizza','eat shoulder grey 1 sand ink .96 salad');
 company(rightSeats(-1.7),'back short dark 2 grey ink 1.05 done','eat bun white 0 teal stone .95 tomato short','chin short brown 1 rust denim 1.01 drink','talk shoulder black 1 slate earth .97 pasta');
 // The curtained booths (5), the pair by the window seats and the pair by the aisle. Lighter shirts,
@@ -2321,9 +2326,7 @@ const boothBench={S:.452,F:.125,knee:.38,ankle:.4,edge:.35,top:.761,seatShade:'b
 const boothSeats=(x,z)=>benches(x-.42,x+.42,z,.65,.65,boothBench);
 company(boothSeats(-3.52,-2.35),'talk short black 1 cream stone 1.04 pasta','eat shoulder brown 0 sky denim .95 pizza','back short grey 2 sand denim 1.02 done','fold bun tea 0 ochre stone .96 drink');
 company(boothSeats(-3.52,-.65),'chin shoulder black 0 rose denim .96 done','fold crop white 1 sage stone 1.03 drink','drink short brown 1 sky denim 1 pizza','back pony dark 1 ochre stone .97 salad short');
-moving=true;
 company(boothSeats(-1.68,-2.35),'eat short brown 1 sage stone 1.01 salad','drink bun grey 0 cream denim .95 tomato short','talk shoulder tea 1 grey stone .97 drink','chin short dark 2 rose denim 1.05 done short');
-moving=false;
 company(boothSeats(-1.68,-.65),'back pony tea 0 sky stone .98 done','talk short black 1 sand denim 1.04 pizza','fold short grey 2 cream stone 1.02 drink','eat shoulder dark 0 rose stone .96 pasta short');
 // The two tables in the middle (7): their feet stay short of the table's iron base.
 const middleChair={S:.491,F:.001,knee:.52,ankle:.3,edge:.3,top:.771};
@@ -2370,117 +2373,196 @@ for(const [key,items] of Object.entries(parts)){
 // moving; 0 is the still arrangement above. walk.js calls it a few times a second and only while
 // somebody can see it. What happens is worked out from a seed of its own, so it is the same each visit.
 //
-// Nobody repeats one movement like a machine: after each bite, sip or remark the arm rests for at
-// least 4 to 13 seconds, drawn anew each time, and only the head turns now and then. One person at a
-// table speaks at a time, and the others turn to the speaker and nod. About a third of the guests at
-// most move at once, small turns included, so that looking round does not make one dizzy; whoever
-// would be one too many waits a moment.
+// Everybody sways a little all the time. On top of that somebody eats, drinks, speaks or looks at the
+// others, and then pauses; the pauses are drawn anew each time, so that nobody repeats one movement like
+// a machine. One person at a table speaks at a time, and the others turn to the speaker and nod. Only
+// some of the guests make a gesture or turn at once, so that looking round does not make one dizzy;
+// whoever would be one too many waits a moment.
 const motion=(()=>{
+ // How busy the room is: 1, or 2 with ?debug=1&lively=2, to compare on the phone. hands and all are
+ // the shares of the guests who may use their arms at once, and up to which others may turn or nod. rest
+ // is the pause of the arms, gap that before any next movement and quiet that between two speakers at
+ // a table, in seconds; sway is the size of the constant swaying.
+ const level=(()=>{
+  const q=new URLSearchParams(location.search);
+  return q.get('debug')==='1'&&q.get('lively')==='2'
+   ?{hands:1/2,all:.7,rest:[.5,2],gap:[.2,1.2],quiet:[0,.8],sway:1.35}
+   :{hands:1/3,all:.5,rest:[1,4],gap:[.5,2.5],quiet:[.5,2],sway:1};
+ })();
  const crowd=tables.flatMap(table=>table.guests.map(g=>Object.assign(g,{table})));
- const most=Math.max(1,Math.round(crowd.length/3));
- // What changes in a guest: the hand (from the middle of the back, as in poses; out is 1 when the
- // elbow points out), the tilt of the glass, and the head.
- const fields=['across','up','ahead','out','tilt','yaw','nod'];
+ const most=Math.round(crowd.length*level.all),mostHands=Math.floor(crowd.length*level.hands);
+ // How readily each takes the word; those eating or drinking leave it to the others.
+ const speaks={talk:1,back:1,fold:.5,chin:.4};
+ // What changes in a guest: the right hand (from the middle of the back, as in poses; out is 1 when
+ // the elbow points out), the tilt of the glass, the head, the upper body (lean forward and roll to
+ // the side, on top of the pose), and loose: how much of the swaying is let through.
+ const fields=['across','up','ahead','out','tilt','yaw','nod','lean','roll','loose'];
  const point=new T.Vector3(),turned=new T.Quaternion(),scale=new T.Vector3(),matrix=new T.Matrix4(),angles=new T.Euler();
- const joints={from:null,bend:new T.Vector3(),grip:new T.Vector3(),tip:new T.Vector3()},pole=new T.Vector3();
+ const joints={from:new T.Vector3(),bend:new T.Vector3(),grip:new T.Vector3(),tip:new T.Vector3()},pole=new T.Vector3(),neck=new T.Vector3();
+ const trunk=new T.Matrix4(),head=new T.Matrix4(),shoulders=[new T.Vector3(),new T.Vector3()];
+ let dice=1177,last=0;
+ const chance=()=>{dice=(Math.imul(dice,1664525)+1013904223)>>>0;return dice/4294967296};
+ const between=(a,b)=>a+chance()*(b-a);
+ // The upper body and the head in the guest's own frame; the head stays level however the body leans.
+ const trunkOf=(g,lean,roll)=>trunk.makeRotationFromEuler(angles.set(g.lean+lean,0,roll,'ZXY')).setPosition(0,.03,.1+g.hip);
+ const headOf=(yaw,nod)=>head.makeRotationFromEuler(angles.set(nod,yaw,0,'YXZ')).setPosition(neck);
  for(const g of crowd){
-  const [across,high,ahead]=g.hand??[0,0,0];
-  g.still={across,up:high,ahead,out:0,tilt:0,yaw:g.yaw,nod:g.nod};
+  const {t,edge:e}=g,[{s,hand,out}]=g.arms;
+  g.still={across:s*hand.x,up:hand.y,ahead:hand.z,out,tilt:0,yaw:g.yaw,nod:g.nod,lean:0,roll:0,loose:1};
   // A chin resting on a hand turns less, and nods by lifting off the hand rather than into it.
-  g.sway=g.pose==='chin'?.35:1.5;
-  const back=g.headFrame.clone().invert();
-  for(const part of g.head)part.local=back.clone().multiply(new T.Matrix4().fromArray(movingMeshes[part.key].still,part.index*16));
-  if(g.hand){
-   const {t,edge:e}=g;
-   g.drop=dropped(g.s);g.wide=outward(g.s);
-   // The mouth, 1cm before the face, with the head as the guest holds it over the table.
-   const mouth=new T.Vector3(0,.075*g.small,.125).applyEuler(angles.set(g.nod+.05,g.yaw,0,'YXZ')).add(g.neck);
-   // The elbow stays low beside the neighbour's, but out over the table for eating: passing between
-   // the two near the table, the forearm would go through its edge.
-   g.rest={eat:{across:.1,up:t+.08,ahead:e-.02,out:.95},drink:{across:.1,up:t+.08,ahead:e-.01,out:.3,tilt:0},
-    talk:{across:.14,up:t+.07,ahead:e-.02,out:.3}}[g.pose];
-   g.plate={across:.06,up:t+.15,ahead:e+.04,out:.95};
-   g.bite={across:.06,up:mouth.y-.1,ahead:mouth.z+.075,out:.95};
-   g.sip={across:.05,up:mouth.y-.15,ahead:mouth.z+.085,out:.2};
+  // The body moves less over elbows on the table.
+  g.turns=g.pose==='chin'?.35:1.5;g.supple={chin:.25,eat:.6}[g.pose]??1;
+  // Two slow waves for each way of swaying, different for everybody: leaning, rolling, turning, nodding.
+  g.waves=[0,1,2,3].map(()=>[between(.7,1.2),between(0,6.28),between(1.5,2.3),between(0,6.28)]);
+  neck.copy(g.neck);
+  for(const [blocks,frame] of [[g.trunk,trunkOf(g,0,0)],[g.head,headOf(g.yaw,g.nod)]]){
+   const back=g.body.clone().multiply(frame).invert();
+   for(const part of blocks)part.local=back.clone().multiply(new T.Matrix4().fromArray(movingMeshes[part.key].still,part.index*16));
   }
+  for(const arm of g.arms){arm.drop=dropped(arm.s);arm.wide=outward(arm.s);arm.lap=arm.hand.y<.2}
+  // The elbow of an eating hand comes up a little, clear of the table as the body leans.
+  if(g.pose==='eat')g.arms[0].wide.y=.3;
+  // Sitting up from the bench's back, the elbow goes aside rather than back into it.
+  if(g.pose==='back')g.arms[0].wide.set(g.arms[0].s*.8,-.8,0);
+  // The mouth, 1cm before the face, with the body leaning and the head nodding that much more.
+  const mouth=(lean,nod)=>new T.Vector3(0,.605*g.k,.012).applyMatrix4(trunkOf(g,lean,0))
+   .add(new T.Vector3(0,.075*g.small,.125).applyEuler(angles.set(g.nod+nod,g.yaw,0,'YXZ')));
+  const bite=mouth(.06,.08),sip=mouth(0,-.02);
+  // Where the hand rests. The elbow stays low beside the neighbour's, but out over the table for
+  // eating: passing between the two near the table, the forearm would go through its edge.
+  g.rest={eat:{across:.15,up:t+.145,ahead:e-.05,out:.95},drink:{across:.1,up:t+.08,ahead:e-.01,out:.3},
+   talk:{across:.14,up:t+.07,ahead:e-.02,out:.3},back:{across:.14,up:hand.y,ahead:Math.min(hand.z,e-.13),out:0}}[g.pose];
+  g.plate={across:.06,up:t+.14,ahead:e+.05,out:.95};
+  g.bite={across:.06,up:bite.y-.1,ahead:bite.z+.075,out:.95};
+  g.sip={across:.05,up:sip.y-.15,ahead:sip.z+.085,out:.2};
+  // Where the hand goes while speaking: over the table, or for those leaning back, who sit up for it,
+  // just as far.
+  g.wave=g.pose==='talk'?{across:[.18,.27],up:[t+.14,t+.28],ahead:[e-.06,e-.01],out:[.15,.3],roll:[-.02,.02]}
+   :g.pose==='back'?{across:[.17,.26],up:[t+.15,t+.25],ahead:[e-.06,e-.02],out:[.8,1],lean:[.1,.15],roll:[-.02,.02]}:null;
+  // On its way between the lap and there the hand passes before the table's edge.
+  if(g.pose==='back')g.pass={across:.19,up:t+.1,ahead:e-.115,out:.8,lean:.07,roll:0};
  }
  // Each step of a movement starts and ends at rest, without a jerk.
  const ease=u=>u*u*u*(u*(u*6-15)+10);
- let dice=0,last=0;
- const chance=()=>{dice=(Math.imul(dice,1664525)+1013904223)>>>0;return dice/4294967296};
- const between=(a,b)=>a+chance()*(b-a);
- // Steps are [seconds, what it changes]; each begins where the one before ended.
+ // Steps are [seconds, what it changes]; each begins where the one before ended. A hand with far to go
+ // takes longer, so that no gesture is hasty.
  function act(g,time,...steps){
   g.keys=[{...g.now,at:time}];
-  for(const [seconds,change] of steps){const from=g.keys[g.keys.length-1];g.keys.push({...from,...change,at:from.at+seconds})}
+  for(const [seconds,change] of steps){
+   const from=g.keys[g.keys.length-1],to={...from,...change};
+   to.at=from.at+Math.max(seconds,4.2*Math.hypot(to.across-from.across,to.up-from.up,to.ahead-from.ahead));
+   g.keys.push(to);
+  }
   g.until=g.keys[g.keys.length-1].at;
  }
- const held=(g,yaw)=>Math.max(-.75,Math.min(.75,Math.max(g.yaw-g.sway,Math.min(g.yaw+g.sway,yaw))));
+ // Somebody with the first bite still before the face turns only a little.
+ const held=(g,yaw)=>{
+  const turns=g.pose==='eat'&&!g.now.out?.2:g.turns;
+  return Math.max(-.75,Math.min(.75,Math.max(g.yaw-turns,Math.min(g.yaw+turns,yaw))));
+ };
  // The farther the head turns, the longer it takes.
  const turnTime=(g,yaw)=>1.2+Math.abs(yaw-g.now.yaw)*1.8;
  const nod=(g,by)=>g.nod+(g.pose==='chin'?-.6*Math.abs(by):by);
  // What somebody does when their turn comes (g.due).
  function decide(g,time){
-  if(crowd.reduce((n,other)=>n+(other.keys&&other.until>time?1:0),0)>=most){g.due=time+between(.4,1.2);return}
-  const {table}=g,speech=table.speech,rested=time>=g.rested,dines=g.pose==='eat'||g.pose==='drink';
-  if(speech&&speech.by!==g&&time<speech.until-1.5&&!(dines&&rested&&(chance()<.3||time>g.rested+10))){
-   const yaw=held(g,yawTo(g.seat,speech.by.seat));
-   if(Math.abs(yaw-g.now.yaw)>.04)act(g,time,[turnTime(g,yaw),{yaw,nod:nod(g,.02)}]);
-   else{
-    const deep=between(.09,.15),once=[between(.7,.9),{nod:nod(g,deep)}],over=[between(.8,1.1),{nod:nod(g,.01)}];
-    if(chance()<.4)act(g,time,once,over,[.8,{nod:nod(g,deep*.6)}],[1,{nod:nod(g,0)}]);
-    else act(g,time,once,over);
-   }
-   g.due=g.until+between(.8,3);
-   return;
-  }
-  if(rested&&dines){
-   const first=Math.max(g.pose==='eat'?1.8:2.2,turnTime(g,g.yaw)),low=g.nod+.05;
+  let all=0,hands=0;
+  for(const other of crowd)if(other.keys&&other.until>time){all++;if(other.gesture)hands++}
+  const {table}=g,speech=table.speech&&time<table.speech.until?table.speech:null;
+  const free=hands<mostHands,rested=time>=g.rested,others=table.guests.filter(other=>other!==g);
+  const anyone=()=>held(g,yawTo(g.seat,others[Math.floor(chance()*others.length)].seat));
+  // Bending towards the side one looks to.
+  const towards=yaw=>-Math.sign(yaw)*lean(.01,.045);
+  // Somebody with the first bite still before the face, or both hands still close in the lap, keeps
+  // from leaning into them.
+  const close=g.pose==='eat'?!g.now.out:g.pose==='back'&&g.now.across<.1,lean=(a,b)=>between(a,b)*(close?0:1);
+  // The right hands of two on one bench are side by side: only one of them speaks with the hand at once.
+  const beside=table.guests.length>2?table.guests[table.guests.indexOf(g)^1]:null;
+  const room=!g.wave||free&&!(beside?.wave&&beside.gesture&&beside.until>time);
+  g.gesture=false;
+  if(rested&&free&&g.pose==='eat'&&(!speech||chance()<.6)){
    // The elbow starts low in the still arrangement. The first time the hand draws back from the table,
    // and the elbow comes out while the forearm is clear of its edge.
-   if(g.pose==='eat')act(g,time,...(g.now.out?[]:[[1.8,{across:.1,up:g.t+.1,ahead:g.edge-.06}],[1.6,{out:g.rest.out}]]),
-    [first,{...g.plate,yaw:g.yaw,nod:low+.03}],[between(.3,.7),{}],[between(2,2.5),{...g.bite,nod:low}],[between(.5,1),{}],[between(2.1,2.7),{...g.rest,nod:g.nod}]);
-   else act(g,time,[first,{...g.sip,yaw:g.yaw,nod:g.nod}],[between(.9,1.2),{tilt:-.6}],[between(.5,1.1),{}],
-    [between(.9,1.2),{tilt:0}],[between(2.2,2.8),{...g.rest}]);
-  }else if(rested&&!(speech&&time<speech.until)&&time>=table.quiet&&chance()<(g.pose==='talk'?1:.25)){
-   const others=table.guests.filter(other=>other!==g),to=others[Math.floor(chance()*others.length)],yaw=held(g,yawTo(g.seat,to.seat));
-   const steps=[[Math.max(1.8,turnTime(g,yaw)),g.hand?{...g.still,yaw}:{yaw}]];
-   for(let n=3+Math.floor(chance()*3);n>0;n--){
-    const change={nod:nod(g,between(-.01,.1)),yaw:held(g,yaw+between(-.07,.07))};
-    if(g.hand)Object.assign(change,{across:g.still.across+between(-.03,.03),up:g.still.up+between(-.03,.06),ahead:g.still.ahead+between(-.01,.03)});
-    steps.push([between(1.1,1.8),change]);
+   act(g,time,...(g.now.out?[]:[[1.4,{across:.15,up:g.rest.up,ahead:g.rest.ahead-.02,yaw:g.yaw,nod:g.nod-.06,roll:0}],[1.4,{out:g.rest.out}]]),
+    [Math.max(1.3,turnTime(g,g.yaw)),{...g.plate,yaw:g.yaw,nod:g.nod+.1,lean:.05,roll:0,loose:.3}],[between(.2,.5),{}],
+    [between(1.4,1.8),{...g.bite,nod:g.nod+.08,lean:.06}],[between(.4,.9),{}],[between(1.5,2),{...g.rest,nod:g.nod,lean:between(0,.03),loose:1}]);
+   g.gesture=true;
+  }else if(rested&&free&&g.pose==='drink'&&(!speech||chance()<.6)){
+   act(g,time,[Math.max(1.5,turnTime(g,g.yaw)),{...g.sip,yaw:g.yaw,nod:g.nod,lean:0,roll:0,loose:.15}],[between(.7,1),{tilt:-.85,nod:g.nod-.02}],
+    [between(.5,1.2),{}],[between(.7,1),{tilt:0,nod:g.nod}],[between(1.6,2.1),{...g.rest,lean:between(0,.03),loose:1}]);
+   g.gesture=true;
+  }else if(rested&&room&&(speech?g.wave&&chance()<.6:time>=table.quiet&&chance()<speaks[g.pose]*(table.speech?.by===g?.4:1))){
+   // While somebody else speaks, a shorter gesture in answer.
+   const yaw=speech?held(g,yawTo(g.seat,speech.by.seat)):anyone(),steps=[];
+   // A hand in the lap first draws back from under the table's edge.
+   if(g.pose==='back'&&g.now.ahead>g.rest.ahead)steps.push([.9,g.rest]);
+   if(g.pass)steps.push([1.5,g.pass]);
+   for(let n=(speech?2:4)+Math.floor(chance()*(speech?2:3));n>0;n--){
+    const change={nod:nod(g,between(-.02,.12)),yaw:held(g,yaw+between(-.1,.1)),lean:between(0,.06),roll:between(-.04,.04)};
+    for(const f in g.wave)change[f]=between(...g.wave[f]);
+    steps.push([steps.length?between(.9,1.5):Math.max(1.4,turnTime(g,yaw)),change]);
    }
-   steps.push([between(1.9,2.4),{nod:g.nod,...(g.hand?g.rest:{})}]);
-   act(g,time,...steps);
-   table.speech={by:g,until:g.until};table.quiet=g.until+between(2,8);
-   // The others notice one after another.
-   others.forEach((other,i)=>{const soon=time+.6+i*.7+between(0,.6);other.due=Math.min(other.due,Math.max(other.until,soon))});
+   if(g.pass)steps.push([1.3,g.pass]);
+   act(g,time,...steps,[between(1.5,2),{nod:g.nod,lean:between(0,.03),...(g.wave&&g.rest)}]);
+   g.gesture=!!g.wave;
+   if(!speech){
+    table.speech={by:g,until:g.until};table.quiet=g.until+between(...level.quiet);
+    // The others notice one after another.
+    others.forEach((other,i)=>{const soon=time+.5+i*.5+between(0,.5);other.due=Math.min(other.due,Math.max(other.until,soon))});
+   }
   }else{
-   const yaw=held(g,g.yaw+between(-.28,.28));
-   act(g,time,[turnTime(g,yaw)+.3,{yaw,nod:nod(g,between(-.01,.05))}]);
-   g.due=g.until+between(4,9);
+   if(all>=most){g.due=time+between(.2,.7);return}
+   if(speech&&speech.by!==g&&time<speech.until-1.5&&chance()<.85){
+    const yaw=held(g,yawTo(g.seat,speech.by.seat));
+    if(Math.abs(yaw-g.now.yaw)>.04)act(g,time,[turnTime(g,yaw),{yaw,nod:nod(g,.02),lean:lean(.01,.05),roll:towards(yaw)}]);
+    else{
+     const deep=between(.1,.17),once=[between(.7,.9),{nod:nod(g,deep)}],over=[between(.8,1.1),{nod:nod(g,.01)}];
+     if(chance()<.5)act(g,time,once,over,[.8,{nod:nod(g,deep*.6)}],[1,{nod:nod(g,0)}]);
+     else act(g,time,once,over);
+    }
+   }else{
+    // Looking at somebody at the table, or a little to the side, and sitting a little differently.
+    const yaw=chance()<.65?anyone():held(g,g.yaw+between(-.35,.35));
+    act(g,time,[turnTime(g,yaw)+.2,{yaw,nod:nod(g,between(-.01,.07)),lean:lean(0,.05),roll:towards(yaw)}]);
+   }
+   g.due=g.until+between(...level.gap);
    return;
   }
-  g.rested=g.until+between(4,13);g.due=g.until+between(2.5,7);
+  g.rested=g.until+between(...level.rest);g.due=g.until+between(...level.gap);
  }
  function lay(part){matrix.toArray(movingMeshes[part.key].mesh.instanceMatrix.array,part.index*16);movingMeshes[part.key].mesh.instanceMatrix.needsUpdate=true}
- function draw(g){
-  const now=g.now,{bend,grip,tip}=joints;
-  for(const part of g.head){
-   matrix.makeRotationFromEuler(angles.set(now.nod,now.yaw,0,'YXZ')).setPosition(g.neck).premultiply(g.body).multiply(part.local);
-   lay(part);
+ function draw(g,time){
+  const now=g.now,{from,bend,grip,tip}=joints,chin=g.pose==='chin';
+  // The swaying, from nothing at the very start. The body only sways forward of its pose (behind it is
+  // the bench), and a chin only up from its hand.
+  const size=now.loose*level.sway*ease(Math.min(1,time/2)),wave=i=>{const [a,b,c,d]=g.waves[i];return .6*Math.sin(a*time+b)+.4*Math.sin(c*time+d)};
+  trunkOf(g,g.supple*(now.lean+size*.0175*(1+wave(0))),g.supple*(now.roll+size*.03*wave(1)));
+  neck.set(0,.605*g.k,.012).applyMatrix4(trunk);
+  g.arms.forEach((arm,i)=>shoulders[i].set(arm.s*.212*g.k,.5*g.k,0).applyMatrix4(trunk));
+  headOf(now.yaw+size*.07*wave(2),now.nod+size*(chin?-.015*(1+wave(3)):.03*wave(3)));
+  for(const [blocks,frame] of [[g.trunk,trunk],[g.head,head]]){
+   frame.premultiply(g.body);
+   for(const part of blocks){matrix.multiplyMatrices(frame,part.local);lay(part)}
   }
-  if(!g.hand)return;
-  joints.from=g.from;grip.set(g.s*now.across,now.up,now.ahead);
-  elbowOf(g.from,grip,pole.copy(g.drop).lerp(g.wide,now.out),g.k,bend);
-  tip.copy(grip).addScaledVector(unit.copy(grip).sub(bend).normalize(),.07);
-  g.limbs.forEach(([a,b,{along,turned:first,stands,w,h}],i)=>{
-   unit.copy(joints[b]).sub(joints[a]);
-   const length=unit.length();
-   turned.setFromUnitVectors(along,unit.divideScalar(length)).multiply(first);
-   matrix.compose(point.copy(joints[a]).add(joints[b]).multiplyScalar(.5),turned,scale.set(w,stands?length:h,stands?h:length)).premultiply(g.body);
-   lay(g.arm[i]);
-  });
+  // The shoulders go with the body; the hands stay where they are put, but for the one under a chin.
+  // The left arm first, so that the right hand is at hand for its glass afterwards.
+  for(const side of [1,0]){
+   const arm=g.arms[side];
+   from.copy(shoulders[side]);
+   if(side)grip.copy(arm.hand);else grip.set(arm.s*now.across,now.up,now.ahead);
+   // Hands in the lap lie a little lighter, so that swaying does not press them into the legs.
+   if(arm.lap)grip.y+=.01*ease(Math.min(1,time/2));
+   if(chin&&!side)grip.add(neck).sub(g.neck);
+   if(arm.elbow)bend.copy(arm.elbow);
+   else elbowOf(from,grip,pole.copy(arm.drop).lerp(arm.wide,side?arm.out:now.out),g.k,bend);
+   tip.copy(grip).addScaledVector(unit.copy(grip).sub(bend).normalize(),.07);
+   arm.limbs.forEach(([a,b,{along,turned:first,stands,w,h}],i)=>{
+    unit.copy(joints[b]).sub(joints[a]);
+    const length=unit.length();
+    turned.setFromUnitVectors(along,unit.divideScalar(length)).multiply(first);
+    matrix.compose(point.copy(joints[a]).add(joints[b]).multiplyScalar(.5),turned,scale.set(w,stands?length:h,stands?h:length)).premultiply(g.body);
+    lay(arm.parts[i]);
+   });
+  }
   for(const part of g.glass){
    turned.setFromEuler(angles.set(now.tilt,0,0,'YXZ'));
    matrix.compose(point.set(0,.075,.065).applyQuaternion(turned).add(grip),turned,scale.set(.056,.1,.056)).premultiply(g.body);
@@ -2490,19 +2572,17 @@ const motion=(()=>{
  function reset(){
   dice=4303;last=0;
   for(const table of tables){table.speech=null;table.quiet=0}
-  for(const g of crowd){g.now={...g.still};g.keys=null;g.until=0;g.due=between(.8,9);g.rested=g.due}
+  for(const g of crowd){g.now={...g.still};g.keys=null;g.gesture=false;g.until=0;g.due=between(.2,4);g.rested=g.due}
   for(const {mesh,still} of Object.values(movingMeshes)){mesh.instanceMatrix.array.set(still);mesh.instanceMatrix.needsUpdate=true}
  }
  reset();
- // Returns whether anybody moved, so that the room is drawn again only then.
+ // Returns whether anybody moved, so that the room is drawn again only then: here somebody always does.
  function update(seconds){
   if(seconds===last)return false;
   if(seconds<last)reset();
   if(!(seconds>0))return true;
-  const moved=new Set();
   function settle(g,time){
    if(!g.keys)return;
-   moved.add(g);
    const keys=g.keys;
    if(time>=g.until){for(const f of fields)g.now[f]=keys[keys.length-1][f];g.keys=null;return}
    let i=1;
@@ -2517,10 +2597,9 @@ const motion=(()=>{
    if(!next||next.due>seconds)break;
    settle(next,next.due);decide(next,next.due);
   }
-  for(const g of crowd)settle(g,seconds);
-  for(const g of moved)draw(g);
+  for(const g of crowd){settle(g,seconds);draw(g,seconds)}
   last=seconds;
-  return moved.size>0;
+  return true;
  }
  return {update};
 })();
